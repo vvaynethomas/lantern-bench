@@ -1,0 +1,94 @@
+{
+ "schema": "lantern-bench/manifest-1",
+ "seed": {
+  "id": "LB-001",
+  "text": "A lighthouse whose beam finds lost things instead of ships."
+ },
+ "benchmark": {
+  "apps": 10,
+  "all_pages_live_seconds": 160,
+  "note": "Builders ran in parallel from t0; repos published and Pages enabled by t+103s; all ten URLs returned 200 by t+160s. Gameplay was smoke-tested only (load, one click and keys, no console errors)."
+ },
+ "apps": [
+  {
+   "id": "lb01-cubomania-keeper",
+   "title": "Lamp Keeper",
+   "transformation": "cubomania",
+   "blurb": "Reassemble lost objects from a 36-tile cut-up grid.",
+   "url": "https://vvaynethomas.github.io/lb01-cubomania-keeper/",
+   "repo": "https://github.com/vvaynethomas/lb01-cubomania-keeper"
+  },
+  {
+   "id": "lb02-stripomania-slider",
+   "title": "Stripomania Slider",
+   "transformation": "stripomania",
+   "blurb": "Slide shuffled strips back into a lighthouse night; daily seed.",
+   "url": "https://vvaynethomas.github.io/lb02-stripomania-slider/",
+   "repo": "https://github.com/vvaynethomas/lb02-stripomania-slider"
+  },
+  {
+   "id": "lb03-exquisite-corpse",
+   "title": "The Finder Lighthouse",
+   "transformation": "exquisite corpse",
+   "blurb": "Three-player folded drawing, plus a hidden-clause sentence mode.",
+   "url": "https://vvaynethomas.github.io/lb03-exquisite-corpse/",
+   "repo": "https://github.com/vvaynethomas/lb03-exquisite-corpse"
+  },
+  {
+   "id": "lb04-cutup-lost-and-found",
+   "title": "Lost & Found Cut-Up",
+   "transformation": "cut-up",
+   "blurb": "Beam cuts text into scraps; drag them into a poem.",
+   "url": "https://vvaynethomas.github.io/lb04-cutup-lost-and-found/",
+   "repo": "https://github.com/vvaynethomas/lb04-cutup-lost-and-found"
+  },
+  {
+   "id": "lb05-inverse-beam",
+   "title": "Inverse Beam",
+   "transformation": "inversion",
+   "blurb": "A beam of darkness reveals lost things in a bright field.",
+   "url": "https://vvaynethomas.github.io/lb05-inverse-beam/",
+   "repo": "https://github.com/vvaynethomas/lb05-inverse-beam"
+  },
+  {
+   "id": "lb06-keeper-parser",
+   "title": "Keeper Parser",
+   "transformation": "language-to-software",
+   "blurb": "Nine-room parser adventure with three puzzles and an ending.",
+   "url": "https://vvaynethomas.github.io/lb06-keeper-parser/",
+   "repo": "https://github.com/vvaynethomas/lb06-keeper-parser"
+  },
+  {
+   "id": "lb07-foghorn-sequencer",
+   "title": "Foghorn Sequencer",
+   "transformation": "synaesthesia",
+   "blurb": "Circular beam sequencer of foghorns, bells and buoys.",
+   "url": "https://vvaynethomas.github.io/lb07-foghorn-sequencer/",
+   "repo": "https://github.com/vvaynethomas/lb07-foghorn-sequencer"
+  },
+  {
+   "id": "lb08-lost-property-tycoon",
+   "title": "Lost Property Tycoon",
+   "transformation": "bureaucratisation",
+   "blurb": "Idle game of filing and returning lost things; Amnesty prestige.",
+   "url": "https://vvaynethomas.github.io/lb08-lost-property-tycoon/",
+   "repo": "https://github.com/vvaynethomas/lb08-lost-property-tycoon"
+  },
+  {
+   "id": "lb09-tide-of-forgotten",
+   "title": "Tide of the Forgotten",
+   "transformation": "liquefaction",
+   "blurb": "Condense a tide of particles back into lost objects.",
+   "url": "https://vvaynethomas.github.io/lb09-tide-of-forgotten/",
+   "repo": "https://github.com/vvaynethomas/lb09-tide-of-forgotten"
+  },
+  {
+   "id": "lb10-chimera-pairs",
+   "title": "Chimera Pairs",
+   "transformation": "chimera",
+   "blurb": "Memory game where half-matches breed new hybrid creatures.",
+   "url": "https://vvaynethomas.github.io/lb10-chimera-pairs/",
+   "repo": "https://github.com/vvaynethomas/lb10-chimera-pairs"
+  }
+ ]
+}
