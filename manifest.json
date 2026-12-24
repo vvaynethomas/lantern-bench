@@ -24,7 +24,8 @@
    "transformation": "stripomania",
    "blurb": "Slide shuffled strips back into a lighthouse night; daily seed.",
    "url": "https://vvaynethomas.github.io/lb02-stripomania-slider/",
-   "repo": "https://github.com/vvaynethomas/lb02-stripomania-slider"
+   "repo": "https://github.com/vvaynethomas/lb02-stripomania-slider",
+   "version": 2
   },
   {
    "id": "lb03-exquisite-corpse",
@@ -48,7 +49,8 @@
    "transformation": "inversion",
    "blurb": "A beam of darkness reveals lost things in a bright field.",
    "url": "https://vvaynethomas.github.io/lb05-inverse-beam/",
-   "repo": "https://github.com/vvaynethomas/lb05-inverse-beam"
+   "repo": "https://github.com/vvaynethomas/lb05-inverse-beam",
+   "version": 2
   },
   {
    "id": "lb06-keeper-parser",
@@ -64,7 +66,8 @@
    "transformation": "synaesthesia",
    "blurb": "Circular beam sequencer of foghorns, bells and buoys.",
    "url": "https://vvaynethomas.github.io/lb07-foghorn-sequencer/",
-   "repo": "https://github.com/vvaynethomas/lb07-foghorn-sequencer"
+   "repo": "https://github.com/vvaynethomas/lb07-foghorn-sequencer",
+   "version": 2
   },
   {
    "id": "lb08-lost-property-tycoon",
@@ -80,7 +83,8 @@
    "transformation": "liquefaction",
    "blurb": "Condense a tide of particles back into lost objects.",
    "url": "https://vvaynethomas.github.io/lb09-tide-of-forgotten/",
-   "repo": "https://github.com/vvaynethomas/lb09-tide-of-forgotten"
+   "repo": "https://github.com/vvaynethomas/lb09-tide-of-forgotten",
+   "version": 2
   },
   {
    "id": "lb10-chimera-pairs",
@@ -90,5 +94,13 @@
    "url": "https://vvaynethomas.github.io/lb10-chimera-pairs/",
    "repo": "https://github.com/vvaynethomas/lb10-chimera-pairs"
   }
- ]
+ ],
+ "deepened": {
+  "2026-12-24": [
+   "lb02-stripomania-slider",
+   "lb05-inverse-beam",
+   "lb07-foghorn-sequencer",
+   "lb09-tide-of-forgotten"
+  ]
+ }
 }
