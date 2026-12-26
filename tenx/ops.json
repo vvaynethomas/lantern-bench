@@ -1,0 +1,86 @@
+[
+ {
+  "id": "cubomania",
+  "name": "Cubomania",
+  "rule": "Cut the idea into a grid of tiles and make the player reassemble, swap or recombine tiles. The tiles are the interface.",
+  "angle": "a physical craft: tile, tessera, quilt, mosaic or tile-trading in some strange trade or place"
+ },
+ {
+  "id": "stripomania",
+  "name": "Stripomania",
+  "rule": "Slice the idea into strips that can be offset, slid or interleaved. Sliding strips is the core interaction.",
+  "angle": "a landscape, portrait or document seen through shutters, blinds, ribbons or railway-timetable strips"
+ },
+ {
+  "id": "exquisite-corpse",
+  "name": "Exquisite corpse",
+  "rule": "Make it a folded, pass-and-play or hidden-context creation where each contribution sees only a sliver of the previous one.",
+  "angle": "a party game between several people or creatures, domestic and comic rather than institutional"
+ },
+ {
+  "id": "cut-up",
+  "name": "Cut-up",
+  "rule": "Cut text into scraps that the player drags, shuffles and recombines into new meaning. Words are the material.",
+  "angle": "found language: overheard speech, signage, instructions, or a poem machine, with its own voice"
+ },
+ {
+  "id": "inversion",
+  "name": "Inversion",
+  "rule": "Invert the idea's central rule (dark where light was, the hunter becomes the hunted) and build a game around the inverted rule.",
+  "angle": "a chase, stealth or survival game where the usual roles are reversed, with action and risk"
+ },
+ {
+  "id": "language-to-software",
+  "name": "Language to software",
+  "rule": "Treat the idea as a sentence to be executed: a parser, command language or conversation that changes the world.",
+  "angle": "a conversation or spell-casting system with its own tiny grammar, set in an unexpected place"
+ },
+ {
+  "id": "synaesthesia",
+  "name": "Synaesthesia",
+  "rule": "Translate the idea into sound or rhythm played through WebAudio (start only after a click) with a visual that moves with it.",
+  "angle": "an instrument or music box with physical character, not an office"
+ },
+ {
+  "id": "bureaucratisation",
+  "name": "Bureaucratisation",
+  "rule": "Run the idea through deadpan procedure: forms, queues, stamps, idle or incremental progress with absurd official copy.",
+  "angle": "the one official-procedure app: forms, stamps and queues are welcome here and ONLY here"
+ },
+ {
+  "id": "liquefaction",
+  "name": "Liquefaction",
+  "rule": "Dissolve the idea into particles, fluid or drift that the pointer can condense, steer or sculpt on a canvas.",
+  "angle": "weather, sea, ink, smoke or sand: a sensory toy with almost no text"
+ },
+ {
+  "id": "chimera",
+  "name": "Chimera",
+  "rule": "Splice the idea with an unrelated thing into hybrids; a matching, breeding or collecting game over procedurally drawn hybrid creatures.",
+  "angle": "creatures, breeding or collecting, with bestiary-style entries"
+ },
+ {
+  "id": "haunting",
+  "name": "Haunting",
+  "rule": "Spare operator: the idea returns as a ghost of itself that changes each visit, remembering what the player did last time (localStorage).",
+  "angle": "a ghost story that changes on each visit"
+ },
+ {
+  "id": "scale-shift",
+  "name": "Scale shift",
+  "rule": "Spare operator: the same object at absurd scales; the player zooms between a speck and a cosmos and the rules change per scale.",
+  "angle": "cosmic and microscopic zooms"
+ },
+ {
+  "id": "automatism",
+  "name": "Automatism",
+  "rule": "Spare operator: the player draws or types without looking and the app interprets the scrawl into something playable.",
+  "angle": "drawing or typing without looking"
+ },
+ {
+  "id": "found-object",
+  "name": "Found object",
+  "rule": "Spare operator: a mundane everyday object repurposed as an instrument or machine with surprising controls.",
+  "angle": "a repurposed everyday machine"
+ }
+]
