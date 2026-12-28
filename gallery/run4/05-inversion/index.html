@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spine Out</title>
+<style>
+:root{--ink:#0d0a08;--paper:#e9d9b4;--amber:#ffb23e;--rust:#a8412a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--paper);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px 12px}
+h1{font-style:italic;font-weight:normal;letter-spacing:.08em;margin:2px 0 6px;font-size:1.5rem;color:var(--amber)}
+#hud{display:flex;gap:12px;align-items:center;width:min(100%,calc(74vh*360/520));font-size:.85rem;margin-bottom:6px}
+#bar{flex:1;height:10px;border:1px solid var(--paper);position:relative;min-width:0}
+#fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--amber)}
+#wrap{position:relative;width:min(100%,calc(74vh*360/520))}
+canvas{display:block;width:100%;height:auto;aspect-ratio:360/520;background:#050403;border:1px solid #4a3a22;touch-action:none}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;background:rgba(5,4,3,.86)}
+#ov[hidden]{display:none}
+#ov p{margin:0 0 14px;line-height:1.4;font-size:1.05rem}
+button{font:inherit;font-size:1.1rem;background:var(--amber);color:var(--ink);border:0;padding:10px 26px;cursor:pointer;letter-spacing:.06em}
+button:focus-visible{outline:3px solid var(--paper)}
+details{width:min(100%,360px);margin-top:8px;font-size:.85rem;opacity:.85}
+footer{margin-top:12px;font-size:.75rem;opacity:.7;text-align:center}
+</style>
+</head>
+<body>
+<h1>Spine Out</h1>
+<div id="hud"><span id="lv">Shelf 1</span><span id="pg">Leaves 0/3</span><div id="bar" title="Seen"><div id="fill"></div></div></div>
+<div id="wrap">
+<canvas id="c" width="360" height="520"></canvas>
+<div id="ov"><p id="ovt">You are a book on the run. Keep out of the lamplight, grab the loose leaves, then slip into the glowing slot.</p><button id="go">Slip away</button></div>
+</div>
+<details><summary>Controls and rules</summary>
+<p>Arrows or WASD move; on touch or mouse, hold and drag where you want to go. Standing still halves how fast you are read. If the bar fills, the readers catch you and you go back to the start, keeping your leaves. Collect all leaves to open the slot.</p></details>
+<footer>Seed TX-A-LIBRARY-WH · transformation: inversion</footer>
+<script>
+(function(){
+var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+var W=360,H=520;
+var ov=document.getElementById('ov'),ovt=document.getElementById('ovt'),go=document.getElementById('go');
+var fill=document.getElementById('fill'),lvEl=document.getElementById('lv'),pgEl=document.getElementById('pg');
+document.title='Spine Out - a book dodging readers';
+var LEVELS=[
+{shelves:[[70,130,110,14],[220,200,14,110],[70,300,110,14],[150,400,140,14]],
+ pages:[[40,60],[320,250],[110,350]],exit:[320,40],
+ readers:[{p:[[40,200],[190,200],[190,360],[40,360]],r:105}]},
+{shelves:[[60,110,120,14],[240,110,14,120],[100,230,160,14],[40,330,14,100],[160,330,14,100],[240,400,100,14],[240,310,100,14]],
+ pages:[[30,40],[330,170],[200,370],[100,470]],exit:[320,40],
+ readers:[{p:[[30,160],[200,160],[200,290],[30,290]],r:110},{p:[[130,60],[330,60],[330,100],[130,100]],r:100}]},
+{shelves:[[50,100,100,14],[210,100,100,14],[165,170,14,110],[50,260,100,14],[210,260,100,14],[100,380,14,100],[250,380,14,100],[150,440,60,14]],
+ pages:[[30,40],[330,40],[180,320],[30,320],[330,480]],exit:[180,490],
+ readers:[{p:[[180,40],[180,140],[100,140],[100,40]],r:100},{p:[[40,210],[320,210]],r:115},{p:[[40,330],[320,330],[320,420],[40,420]],r:105}]}
+];
+var lvl=0,pl,readers,shelves,pages,got,exitP,seen,caught,t,total,state='title',grace,keys={},tgt=null,ac=null,flash=0,msg='',msgT=0;
+var best=0;try{best=+localStorage.getItem('spineout_best')||0}catch(e){}
+function beep(f,d,ty){if(!ac)return;try{var o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.value=.06;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function load(n){
+ lvl=n;var L=LEVELS[n];shelves=L.shelves;pages=L.pages.map(function(p){return{x:p[0],y:p[1],on:true}});got=0;exitP=L.exit;
+ readers=L.readers.map(function(r){return{x:r.p[0][0],y:r.p[0][1],p:r.p,i:1,a:0,r:r.r,sp:42+n*6}});
+ pl={x:30,y:490};seen=0;t=0;grace=0;
+ lvEl.textContent='Shelf '+(n+1);upd();
+}
+function upd(){pgEl.textContent='Leaves '+got+'/'+pages.length}
+function blocked(x,y){for(var i=0;i<shelves.length;i++){var s=shelves[i];if(x>s[0]&&x<s[0]+s[2]&&y>s[1]&&y<s[1]+s[3])return true}return false}
+function hitRect(x,y,r){if(x<r||y<r||x>W-r||y>H-r)return true;for(var i=0;i<shelves.length;i++){var s=shelves[i];var cx=Math.max(s[0],Math.min(x,s[0]+s[2])),cy=Math.max(s[1],Math.min(y,s[1]+s[3]));if((x-cx)*(x-cx)+(y-cy)*(y-cy)<r*r)return true}return false}
+function ray(x,y,a,max){var dx=Math.cos(a),dy=Math.sin(a);for(var d=0;d<max;d+=4){if(blocked(x+dx*d,y+dy*d)||x+dx*d<0||x+dx*d>W||y+dy*d<0||y+dy*d>H)return d}return max}
+function sees(r){var dx=pl.x-r.x,dy=pl.y-r.y,d=Math.hypot(dx,dy);if(d>r.r)return false;var da=Math.atan2(dy,dx)-r.a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>0.5)return false;return ray(r.x,r.y,Math.atan2(dy,dx),d)>=d-2}
+function start(){
+ if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ if(ac&&ac.resume)ac.resume();
+ if(state==='title'||state==='won'){total=0;caught=0;load(0)}else{load(lvl)}
+ state='play';ov.hidden=true;beep(330,.15);
+}
+go.addEventListener('click',function(){
+ if(state==='clear'){load(lvl+1);state='play';ov.hidden=true;beep(330,.15)}else start();
+});
+function say(s){msg=s;msgT=2}
+function caughtNow(){caught++;seen=0;pl.x=30;pl.y=490;grace=3;flash=.5;beep(110,.4,'sawtooth');say('Read! Back to the start.');
+ readers.forEach(function(r){r.x=r.p[0][0];r.y=r.p[0][1];r.i=1})}
+function step(dt){
+ t+=dt;total+=dt;if(grace>0)grace-=dt;if(flash>0)flash-=dt;if(msgT>0)msgT-=dt;
+ var vx=0,vy=0;
+ if(keys.ArrowLeft||keys.a)vx--;if(keys.ArrowRight||keys.d)vx++;if(keys.ArrowUp||keys.w)vy--;if(keys.ArrowDown||keys.s)vy++;
+ if(!vx&&!vy&&tgt){var dx=tgt.x-pl.x,dy=tgt.y-pl.y,d=Math.hypot(dx,dy);if(d>5){vx=dx/d;vy=dy/d}}
+ var m=Math.hypot(vx,vy),moving=m>0;
+ if(moving){vx/=m;vy/=m;var sp=85*dt,nx=pl.x+vx*sp,ny=pl.y+vy*sp;if(!hitRect(nx,pl.y,6))pl.x=nx;if(!hitRect(pl.x,ny,6))pl.y=ny}
+ readers.forEach(function(r){var w=r.p[r.i],dx=w[0]-r.x,dy=w[1]-r.y,d=Math.hypot(dx,dy);
+  if(d<3){r.i=(r.i+1)%r.p.length}else{r.x+=dx/d*r.sp*dt;r.y+=dy/d*r.sp*dt;var ta=Math.atan2(dy,dx),da=Math.atan2(Math.sin(ta-r.a),Math.cos(ta-r.a));r.a+=da*Math.min(1,dt*4)}});
+ var lit=false;readers.forEach(function(r){if(sees(r))lit=true});
+ var rate=(0.4+lvl*0.1)*(moving?1:.5)*(t<20?.6:1);
+ if(lit&&grace<=0)seen+=rate*dt;else if(!lit)seen-=0.5*dt;
+ seen=Math.max(0,seen);
+ if(seen>=1)caughtNow();
+ pages.forEach(function(p){if(p.on&&Math.hypot(p.x-pl.x,p.y-pl.y)<13){p.on=false;got++;upd();beep(660+got*80,.15);say('A leaf!')}});
+ if(got===pages.length&&Math.hypot(exitP[0]-pl.x,exitP[1]-pl.y)<16){
+  beep(880,.3);
+  if(lvl<LEVELS.length-1){state='clear';ovt.textContent='Shelf '+(lvl+1)+' cleared. The readers are never far behind.';go.textContent='Next shelf';ov.hidden=false}
+  else{state='won';var tm=Math.round(total);var nb='';if(!best||tm<best){best=tm;nb=' New best!';try{localStorage.setItem('spineout_best',best)}catch(e){}}
+   ovt.textContent='Spine out! You escaped in '+tm+'s, read '+caught+' time'+(caught===1?'':'s')+'.'+nb+' Best: '+best+'s.';go.textContent='Run again';ov.hidden=false}
+ }
+ fill.style.width=Math.min(100,seen*100)+'%';
+}
+function draw(){
+ ctx.fillStyle='#050403';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#16100a';for(var y=0;y<H;y+=26){ctx.fillRect(0,y,W,1)}
+ shelves.forEach(function(s){ctx.fillStyle='#2b1d12';ctx.fillRect(s[0],s[1],s[2],s[3]);ctx.fillStyle='#5a3a1f';ctx.fillRect(s[0],s[1],s[2],3);
+  ctx.fillStyle='#7a2d1f';for(var i=s[0]+3;i<s[0]+s[2]-3;i+=7){if(s[2]>=s[3])ctx.fillRect(i,s[1]+5,4,s[3]-8)}});
+ readers.forEach(function(r){
+  ctx.beginPath();ctx.moveTo(r.x,r.y);for(var k=-8;k<=8;k++){var a=r.a+k*0.5/8,d=ray(r.x,r.y,a,r.r);ctx.lineTo(r.x+Math.cos(a)*d,r.y+Math.sin(a)*d)}ctx.closePath();
+  var g=ctx.createRadialGradient(r.x,r.y,4,r.x,r.y,r.r);g.addColorStop(0,'rgba(255,200,90,.6)');g.addColorStop(1,'rgba(255,170,60,.06)');ctx.fillStyle=g;ctx.fill();
+ });
+ pages.forEach(function(p){if(p.on){ctx.fillStyle='#e9d9b4';ctx.save();ctx.translate(p.x,p.y);ctx.rotate(.3);ctx.fillRect(-5,-7,10,14);ctx.restore()}});
+ var open=got===pages.length,pulse=1+Math.sin(performance.now()/200)*.2;
+ ctx.beginPath();ctx.arc(exitP[0],exitP[1],(open?14:9)*pulse,0,7);ctx.fillStyle=open?'#7dffb0':'#233';ctx.fill();
+ readers.forEach(function(r){ctx.fillStyle='#ffd37a';ctx.beginPath();ctx.arc(r.x,r.y,8,0,7);ctx.fill();ctx.fillStyle='#050403';ctx.beginPath();ctx.arc(r.x+Math.cos(r.a)*3,r.y+Math.sin(r.a)*3,3,0,7);ctx.fill()});
+ var blink=grace>0&&Math.floor(performance.now()/100)%2;
+ if(!blink){ctx.fillStyle=seen>.6?'#d9543a':'#a8412a';ctx.fillRect(pl.x-6,pl.y-8,12,16);ctx.fillStyle='#e9d9b4';ctx.fillRect(pl.x-4,pl.y-6,2,12);ctx.fillRect(pl.x-1,pl.y-6,5,2)}
+ if(flash>0){ctx.fillStyle='rgba(255,60,30,'+flash*.5+')';ctx.fillRect(0,0,W,H)}
+ if(msgT>0){ctx.fillStyle='#e9d9b4';ctx.font='italic 16px Georgia';ctx.textAlign='center';ctx.fillText(msg,W/2,H/2);}
+}
+var last=0;
+function loop(ts){var dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(state==='play')step(dt);if(pl)draw();requestAnimationFrame(loop)}
+load(0);requestAnimationFrame(loop);
+window.addEventListener('keydown',function(e){var k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(k.indexOf('Arrow')===0)e.preventDefault()});
+window.addEventListener('keyup',function(e){var k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+function pt(e){var r=cv.getBoundingClientRect();tgt={x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+cv.addEventListener('pointerdown',function(e){pt(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+cv.addEventListener('pointermove',function(e){if(tgt)pt(e)});
+function rel(){tgt=null}
+cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
+})();
+</script>
+</body>
+</html>

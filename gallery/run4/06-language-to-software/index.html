@@ -1,0 +1,155 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Caldera Baths</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff2cf;color:#302345;font-family:Georgia,serif;text-align:center}
+main{width:min(100%,740px);margin:auto;padding:20px 15px 8px}
+header,aside{display:flex;align-items:center;justify-content:space-between}
+small,aside,button,footer,summary{font: bold 12px/1.4 'Courier New',monospace;letter-spacing:.06em}
+small{color:#a33825}
+h1{font-size:clamp(31px,6vw,54px);font-weight:normal;letter-spacing:-.055em;margin:0 0 10px}
+aside{border-top:2px solid;padding:8px 0;text-transform:uppercase}
+svg{width:100%;display:block;border-radius:48% 48% 4px 4px / 18% 18% 4px 4px;background:#ff9566}
+#steam{animation:rise 4s ease-in-out infinite alternate}
+#spirit{animation:bob 3s ease-in-out infinite alternate;transform-origin:center}
+@keyframes rise{to{transform:translate(6px,-12px);opacity:.45}}
+@keyframes bob{to{transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+h2{font-weight:normal;font-size:clamp(21px,4vw,29px);margin:14px 0 4px}
+p{margin:6px auto 12px;line-height:1.35;font-size:17px}
+#reply{color:#893121;min-height:2.7em;max-width:540px}
+#words{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{cursor:pointer;border:1.5px solid #302345;border-radius:5px;min-height:44px;background:transparent;color:inherit;padding:6px 2px;font-size:14px;touch-action:manipulation}
+button[aria-pressed=true],button:hover{background:#302345;color:#fff2cf}
+button:focus-visible,summary:focus-visible{outline:3px solid #007568;outline-offset:2px}
+#cast{width:100%;margin:12px 0;background:#ae3524;color:#fff6dc;border:none;font:italic 21px Georgia;letter-spacing:0;min-height:50px}
+#cast:hover{background:#872519}
+details{margin:6px 0}
+summary{cursor:pointer}
+footer{font-size:10px;letter-spacing:0;padding:12px 6px;color:#63546a}
+[hidden]{display:none!important}
+@media(max-width:500px){main{padding-top:12px}header{display:block}h1{margin:3px 0 7px}p{font-size:16px}button{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>The Caldera Baths</h1><small>✳ &nbsp; NIGHT SHIFT</small></header>
+<aside><span id="depth"></span><span id="marks"></span></aside>
+<svg viewBox="0 0 700 245" role="img" aria-label="A masked steam spirit rises from a turquoise volcanic pool under a sunlit plume">
+<defs>
+<pattern id="tiles" width="38" height="24" patternUnits="userSpaceOnUse"><path fill="#493555" stroke="#302345" stroke-width="3" d="M0 0H38V24H0Z"/></pattern>
+<path id="curl" d="M0 0q-28-22 0-48t0-47" fill="none" stroke="#fff2cf" stroke-width="10" stroke-linecap="round"/>
+</defs>
+<circle cx="350" cy="92" r="83" fill="#ffda82"/>
+<path fill="#c75039" d="M0 110L143 49 225 111 291 86 450 130 550 57 700 119V200H0"/>
+<path fill="#302345" d="M0 44L78 77 144 138 212 119 300 166 419 155 528 108 568 122 650 57 700 41V210H0"/>
+<path fill="url(#tiles)" d="M0 159H700V245H0Z"/>
+<ellipse cx="350" cy="211" rx="325" ry="46" fill="#fff2cf"/>
+<ellipse id="pool" cx="350" cy="218" rx="317" ry="44" fill="#47b9aa"/>
+<g id="steam"><use href="#curl" x="175" y="181"/><use href="#curl" x="526" y="172"/><use href="#curl" transform="translate(575 184) scale(.6)"/></g>
+<g id="spirit">
+<path id="body" fill="#fff2cf" d="M220 201Q264 182 263 132Q255 82 325 67Q364 60 337 27Q411 42 394 83Q449 91 439 146Q431 185 480 201Q348 216 220 201"/>
+<path fill="#302345" d="M280 111Q350 81 420 111L407 150Q350 183 293 150Z"/>
+<g fill="#ffcf70"><circle cx="319" cy="130" r="11"/><circle cx="381" cy="130" r="11"/></g>
+<text id="sigil" x="350" y="103" text-anchor="middle" font-size="34" fill="#b23723">✦</text>
+<path id="mouth" stroke="#fff2cf" stroke-width="4" fill="none" d="M338 148h24"/>
+</g>
+<path d="M100 210h78m15 18h119m83-7h75m40-17h80M312 194h77" stroke="#fff2cf" stroke-linecap="round" stroke-width="5"/>
+</svg>
+<section aria-live="polite">
+<h2 id="name"></h2>
+<p id="riddle"></p>
+<p id="reply"></p>
+</section>
+<div id="words"></div>
+<button id="cast"></button>
+<details><summary>How to speak steam</summary>
+<p>Choose an action and a substance, then speak. Each spirit accepts two spells. A wrong word earns a hint. Your first answer at each pool leaves a memory in the next spirit. Try another route for a different reading.</p>
+<p>Keys 1–3 choose the action, 4–6 the substance. Enter speaks from outside the buttons. Tab and Space work too.</p>
+</details>
+</main>
+<footer>Seed TX-A-LIBRARY-WH · transformation: language to software</footer>
+<script>
+const $=id=>document.getElementById(id);
+const verbs=['Wake','Bind','Free'], things=['ash','salt','rain'];
+const baths=[
+['The Sleeper','“Wake what falls from clouds, or free what remains after fire.”',[2,6],'✦','#47b9aa'],
+['The Mason','“Give the sea’s white crystals a chain, or stir the grey dust to life.”',[4,0],'◆','#75b7ca'],
+['The Orchard','“Let the storm escape, or rouse the taste of tears.”',[8,1],'❀','#99bc70'],
+['The Kiln','“Hold the dead flame still, or release the sea from its crust.”',[3,7],'▲','#e89261'],
+['The Drought','“Catch a downpour, or breathe life into a cold hearth.”',[5,0],'☀','#b998d7'],
+['The Last Mirror','“Unshackle what you wept, or summon what the sky weeps.”',[7,2],'☾','#5dcac2']
+];
+const memory=['You hear a pulse in ruins','You wake old wounds','You call the weather by name','You keep the past close','You save even your tears','You try to hold the sky','You let endings scatter','You let sorrow go','You give storms their freedom'];
+const hints=['stir it to life','hold it fast','let it go'];
+const clues=['fire’s grey remains','the grit in seawater','water from clouds'];
+let level=0,v=-1,n=-1,historySpells=[],phase='play',start=0;
+const tiles=[...verbs,...things].map((word,i)=>{
+ const b=document.createElement('button');
+ b.textContent=word;b.title='Key '+(i+1);
+ b.onclick=()=>{if(!start)start=Date.now();if(i<3)v=i;else n=i-3;paint()};
+ $('words').append(b);return b
+});
+function paint(){
+ tiles.forEach((b,i)=>b.setAttribute('aria-pressed',i<3?i===v:i-3===n));
+ $('cast').textContent='Speak  ·  '+(verbs[v]||'…')+' '+(things[n]||'…')+'  ↗';
+}
+function show(){
+ const [name,riddle,,symbol,color]=baths[level];
+ phase='play';v=n=-1;
+ $('words').hidden=false;
+ $('depth').textContent='Pool 0'+(level+1)+' / 06';
+ $('marks').textContent='● '.repeat(level)+'◉ '+'○ '.repeat(5-level);
+ $('pool').setAttribute('fill',color);
+ $('sigil').textContent=symbol;
+ $('mouth').setAttribute('d','M338 148h24');
+ $('name').textContent=name;
+ $('riddle').textContent=riddle;
+ $('reply').textContent=level?'“'+memory[historySpells[level-1]]+'. I felt it in the water.”':'Choose a word from each row to open the next pool.';
+ paint()
+}
+function finish(){
+ phase='end';
+ const counts=verbs.map((_,i)=>historySpells.filter(x=>Math.floor(x/3)===i).length);
+ const best=counts.indexOf(Math.max(...counts));
+ const tie=counts.filter(x=>x===counts[best]).length>1;
+ $('name').textContent=tie?'The Tidewalker':['The Bell Ringer','The Knot Keeper','The Open Hand'][best];
+ $('depth').textContent='Dawn · all pools open';
+ $('riddle').textContent=tie?'“You change your mind with the water. That is how rivers find the sea.”':['“You listen for sleeping things. Tomorrow, something will wake for you.”','“You hold the pieces together. Tonight the mountain holds you.”','“You know when to let go. Even the mountain exhales.”'][best];
+ $('reply').textContent=historySpells.map(x=>verbs[Math.floor(x/3)]+' '+things[x%3]).join('  ·  ');
+ $('cast').textContent='Return at dusk ↻';
+}
+$('cast').onclick=()=>{
+ if(phase==='end'){level=0;historySpells=[];start=0;show();return}
+ if(phase==='next'){
+ if(level===5){
+ if(Date.now()-start<20000){$('reply').textContent='The mirror clears in '+Math.ceil((20000-Date.now()+start)/1000)+' seconds.';return}
+ finish();return}
+ level++;show();return}
+ if(v<0||n<0){$('reply').textContent=v<0?'Choose an action from the top row.':'Choose ash, salt or rain from the bottom row.';return}
+ const answers=baths[level][2],spell=v*3+n;
+ if(!answers.includes(spell)){
+ const match=answers.find(x=>Math.floor(x/3)===v);
+ $('reply').textContent=match===undefined?'“Try another action. For one answer, '+hints[Math.floor(answers[0]/3)]+'.”':'“Yes, '+verbs[v].toLowerCase()+' it. Look for '+clues[match%3]+'.”';
+ return}
+ historySpells.push(spell);phase='next';
+ $('mouth').setAttribute('d','M338 144q12 16 24 0');
+ $('words').hidden=true;
+ $('marks').textContent='● '.repeat(level+1)+'○ '.repeat(5-level);
+ $('riddle').textContent=verbs[v]+' '+things[n]+'  ·  Pool opened';
+ $('reply').textContent='“'+memory[spell]+'. I will pass that on.”';
+ $('cast').textContent=level===5?'Read my reflection →':'Descend to the next pool ↓';
+};
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(phase==='play'&&/^[1-6]$/.test(e.key)){tiles[Number(e.key)-1].click();$('cast').focus()}
+ if(e.key==='Enter'&&!e.target.closest('button,summary')){e.preventDefault();$('cast').click()}
+});
+show();
+</script>
+</body>
+</html>

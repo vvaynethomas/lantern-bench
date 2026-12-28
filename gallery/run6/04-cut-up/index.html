@@ -1,0 +1,225 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hiss &amp; Make Up</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#65ffa2;font:15px/1.45 "Courier New",monospace;text-shadow:0 0 7px #65ffa255}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0003 2px 3px);z-index:10}
+main{width:min(950px,94%);margin:3vh auto}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:clamp(24px,5vw,48px);line-height:1;margin:8px 0;letter-spacing:-.06em}
+small,footer,summary,.label{font-size:12px}
+pre{margin:0;font:inherit;line-height:1;white-space:pre;overflow:hidden}
+#scope{display:block;width:min(100%,640px);height:auto;margin:14px auto}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+section{border:1px dashed #65ffa283;padding:16px;position:relative;min-width:0}
+section:before,section:after{content:"+";position:absolute;top:-11px;left:-5px;background:black}
+section:after{left:auto;right:-5px}
+.label{letter-spacing:2px;font-weight:bold}
+button,select{font:inherit;color:inherit;background:black;border:1px solid #65ffa28a;border-radius:0;padding:8px;cursor:pointer;min-height:39px}
+button:hover,select:hover,.over{border-color:#65ffa2;background:#65ffa222}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid;outline-offset:2px}
+.primary,.primary:hover{background:#65ffa2;color:black;font-weight:bold;border-color:#65ffa2}
+#bank{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.scrap{touch-action:none;user-select:none;text-align:left;border-style:dashed;line-height:1.2;font-size:14px}
+.used{opacity:.48}
+#mix{margin:12px 0;display:grid;gap:5px}
+.line{display:grid;grid-template-columns:1fr auto;gap:5px}
+.line .scrap{background:#65ffa212;border-style:solid}
+.line.over .scrap{border-color:#65ffa2;background:#65ffa244}
+.ghost{position:fixed;pointer-events:none;z-index:8;background:#65ffa2;color:black;padding:6px;max-width:190px;transform:translate(-50%,-110%)}
+#send{flex:1}
+#signal{margin:14px 0;font-weight:bold;min-height:24px}
+#signal:after{content:"█";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#log{max-height:230px;overflow:auto;margin:8px 0 14px}
+.record{display:flex;gap:8px;width:100%;text-align:left;font-size:13px;border:0;border-bottom:1px dotted #65ffa262;align-items:center}
+.record b{white-space:nowrap}
+select{width:100%;margin:4px 0 8px;font-size:14px}
+#claim,#next{width:100%}
+details,footer{margin-top:16px}
+summary{cursor:pointer}
+footer{opacity:.75;border-top:1px dashed;padding:10px 0}
+[hidden]{display:none!important}
+@media(max-width:720px){
+main{margin:12px auto}.grid{grid-template-columns:1fr;gap:16px}section{padding:10px}
+body{font-size:14px}.scrap{font-size:13px;padding:6px}#bank{gap:4px;margin:8px 0}
+#mix{margin:8px 0}#scope{margin:8px 0}#signal{margin:6px 0}#log{max-height:130px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>88.6 FM // ROOFTOP RELAY</small><h1>HISS &amp; MAKE UP</h1></div><div id="round"></div></header>
+<canvas id="scope" width="640" height="80" aria-hidden="true"></canvas>
+<p>Remix the confession and test it. Name the rule that gets it on air.</p>
+<div class="grid">
+<section>
+<div class="row"><b class="label">01 / OPEN MICS</b><small>TAP OR DRAG</small></div>
+<div id="bank"></div>
+<div class="row"><b class="label">02 / TAPE LOOP</b><button id="shuffle">↻ Remix</button></div>
+<div id="mix"></div>
+<div class="row"><button id="send" class="primary">▶ TEST SIGNAL</button><button id="clear">Cut all</button></div>
+<div id="signal" role="status"></div>
+<small>One cause, one loss, one fix. Tap a tape line to cut it.</small>
+</section>
+<section>
+<div class="row"><b class="label">03 / PLAYBACK</b><small id="count"></small></div>
+<div id="log"></div>
+<div id="theory">
+<label class="label" for="link">04 / WHICH PAIR MUST FIT?</label>
+<select id="link"><option value="">[ Choose a connection ]</option><option>Cause explains loss</option><option>Fix repairs loss</option><option>Fix counters cause</option></select>
+<div id="orderBox" hidden><label for="order">Which line must come first?</label>
+<select id="order"><option value="">[ Choose opening ]</option><option>Cause</option><option>Loss</option><option>Fix</option></select></div>
+<button id="claim">[ NAME RULE ]</button>
+<p id="note" role="status"></p>
+</div>
+<div id="won" hidden><h2>LIVE ON AIR</h2><p id="poem"></p><p id="score"></p><button class="primary" id="next">Tune to next roof &gt;&gt;</button></div>
+</section>
+</div>
+<details><summary>[ + ] Operator manual</summary>
+<p>Three voices call in from the same block. Rain, wind and frost each owe someone a repair. A pair fits when both scraps belong to the same incident. The third can tell a different story.</p>
+<p>Tap a scrap to replace its part, or drag it onto the tape. Use ↑ to move a line up, wrapping around at the top. Replay any test by tapping its entry.</p>
+<p>Each satisfied condition lights one bar. From roof 2 onward a second condition governs the opening line. Try changing only one thing. Find a full signal and a weaker one before naming the rule. A wrong call needs a fresh test. Fewer tests earn a cleaner broadcast.</p>
+</details>
+<footer>Seed TX-AN-APOLOGY-F · transformation: cut-up · mechanic: hidden-rule induction</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const words=[
+"I flooded the hall.","I tore off the roof.","I froze the pipes.",
+"Your rug floats.","Your attic sees stars.","Your taps went quiet.",
+"I’ll pump it dry.","I’ll nail back the tin.","I’ll thaw the mains."
+];
+const types=['Cause','Loss','Fix'],pairs=[[0,1],[1,2],[0,2]];
+let roof=0,rule=-1,first=-1,tape=[],historyList=[],locked=false,fresh=false,misses=0;
+const random=n=>Math.floor(Math.random()*n);
+function shuffled(a){
+ for(let i=a.length-1;i>0;i--){let j=random(i+1);[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+const kind=i=>Math.floor(i/3);
+const say=t=>$('signal').textContent=t+' ';
+function scope(level){
+ const ctx=document.getElementById("scope").getContext('2d');ctx.clearRect(0,0,640,80);ctx.fillStyle='#65ffa2';
+ for(let x=0;x<64;x++){
+ let h=Math.round((1+level)*Math.abs(Math.sin(x*1.71)*Math.cos(x*.23))*2);
+ for(let y=0;y<5;y++)if(Math.abs(y-2)<=h)ctx.fillRect(x*10+4,y*16+2,h?2:6,h?12:2)
+ }
+
+}
+function button(txt,cls,fn){
+ let b=document.createElement('button');b.textContent=txt;b.className=cls;b.addEventListener('click',fn);return b
+}
+function scrap(i,fn){
+ let b=button(words[i],'scrap',fn);b.dataset.id=i;b.setAttribute('aria-label',types[kind(i)]+' '+words[i]);return b
+}
+function insert(i,pos){
+ if(locked)return;
+ let old=tape.findIndex(n=>kind(n)===kind(i));
+ if(old>=0)tape.splice(old,1);
+ tape.splice(pos??(old<0?tape.length:old),0,i);draw()
+}
+function draw(){
+ $('mix').replaceChildren();
+ for(let p=0;p<3;p++){
+ let line=document.createElement('div');line.className='line';line.dataset.pos=p;
+ let i=tape[p];
+ if(i===undefined){let empty=button('··· empty cut ···','scrap',()=>{});empty.disabled=true;line.append(empty)}
+ else{
+ let up=button('↑','',()=>{insert(i,(p+2)%3);$('mix').children[(p+2)%3].lastChild.focus()});
+ up.setAttribute('aria-label','Move line '+(p+1)+' up');
+ line.append(scrap(i,()=>{tape.splice(p,1);draw()}),up)
+ }
+ $('mix').append(line)
+ }
+ for(let b of $('bank').children)b.classList.toggle('used',tape.includes(+b.dataset.id));
+ say(tape.length===3?'READY TO TEST':tape.length+'/3 CUTS');scope(0)
+}
+function report(){
+ $("theory").hidden=!historyList.length;
+ const max=roof===1?1:2;
+ $('count').textContent=historyList.length+' TESTS';
+ $('log').replaceChildren();
+ for(let item of historyList){
+ let b=button('','record',()=>{if(!locked){tape=item.t.slice();draw();say('REPLAY '+item.s+'/'+max)}});
+ let n=document.createElement('b');n.textContent=item.s+'/'+max;
+ b.append(n,item.t.map(i=>words[i]).join(' '));$('log').append(b)
+ }
+ $('log').scrollTop=0;
+ if(!historyList.length)$('log').textContent='No recordings yet.';
+ $('note').textContent=!historyList.some(h=>h.s===max)?'Find a full signal ('+max+'/'+max+').':!historyList.some(h=>h.s<max)?'Now find a weaker signal.':'Compare the recordings and call the rule.'
+}
+function start(){
+ roof++;rule=rule<0?random(3):(rule+1+random(2))%3;first=roof===1?-1:random(3);
+ locked=fresh=false;misses=0;historyList=[];tape=[0,4,8];
+ $('round').textContent='ROOF '+String(roof).padStart(2,'0');
+ $('bank').replaceChildren();
+ for(let k=0;k<3;k++)for(let i of shuffled([3*k,3*k+1,3*k+2]))$('bank').append(scrap(i,()=>insert(i)));
+ $('link').selectedIndex=$('order').selectedIndex=0;
+ $('orderBox').hidden=roof===1;$('won').hidden=true;$('theory').hidden=false;
+ document.querySelector('section').inert=false;
+ draw();report()
+}
+$('send').addEventListener('click',()=>{
+ if(tape.length!==3)return say('NEED ALL THREE PARTS');
+ if(historyList.some(h=>h.t.join()===tape.join()))return say('ALREADY TESTED — EDIT TAPE');
+ let [a,b]=pairs[rule].map(k=>tape.find(i=>kind(i)===k)%3);
+ let s=Number(a===b)+Number(kind(tape[0])===first),max=first<0?1:2;
+ historyList.unshift({s,t:tape.slice()});fresh=true;report();scope(s);
+ say(s+'/'+max+(s===max?' ON AIR':' BLOCKED'))
+});
+$('claim').addEventListener('click',()=>{
+ let max=roof===1?1:2;
+ if(!historyList.some(h=>h.s===max)||!historyList.some(h=>h.s<max))return report();
+ let msg=$('note');
+ if(!fresh)return msg.textContent='Test a new cut to call again.';
+ if(!$('link').value||(roof>1&&!$('order').value))return msg.textContent='Complete your rule first.';
+ if($('link').selectedIndex-1!==rule||$('order').selectedIndex-1!==first){
+ misses++;fresh=false;return msg.textContent='Wrong call. Test a new cut before retrying.'
+ }
+ locked=true;$('theory').hidden=true;$('won').hidden=false;
+ tape=historyList.find(h=>h.s===max).t.slice();draw();say('TRANSMITTING');scope(max);
+ document.querySelector('section').inert=true;
+ $('poem').textContent=tape.map(i=>words[i]).join(' ');
+ $('score').textContent=(historyList.length+misses<=4?'Crystal clear':historyList.length+misses<=8?'Light hiss':'Heavy static')+' // '+historyList.length+' tests, '+misses+' wrong calls.';
+ $('next').focus()
+});
+$('next').addEventListener('click',()=>{start();$('send').focus()});
+$('clear').addEventListener('click',()=>{tape=[];draw()});
+$('shuffle').addEventListener('click',()=>{tape=shuffled([random(3),3+random(3),6+random(3)]);draw()});
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+ let b=e.target.closest('[data-id]');
+ if(!b||locked||e.button!==0||drag)return;
+ drag={b,i:+b.dataset.id,x:e.clientX,y:e.clientY,id:e.pointerId};
+ b.setPointerCapture(e.pointerId)
+});
+document.addEventListener('pointermove',e=>{
+ let d=drag;if(!d||e.pointerId!==d.id)return;
+ if(!d.g&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
+ if(!d.g){d.g=document.createElement('div');d.g.className='ghost';d.g.textContent=words[d.i];document.body.append(d.g)}
+ d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px';
+ d.target?.classList.remove('over');
+ d.target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.line');
+ d.target?.classList.add('over')
+});
+function endDrag(e){
+ let d=drag;if(!d||e.pointerId!==d.id)return;drag=null;
+ if(!d.g)return;
+ d.g.remove();d.target?.classList.remove('over');
+ if(e.type==='pointerup'){
+ let stop=ev=>{ev.stopImmediatePropagation();document.removeEventListener('click',stop,true)};
+ document.addEventListener('click',stop,true);setTimeout(()=>document.removeEventListener('click',stop,true),100);
+ if(d.target)insert(d.i,+d.target.dataset.pos)
+ }
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+start()
+</script>
+</body>
+</html>

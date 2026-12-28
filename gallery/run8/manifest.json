@@ -1,0 +1,94 @@
+{
+  "run": "run8",
+  "prompt": "An apology factory run by the weather",
+  "generated": "2026-12-27T20:39:44.272Z",
+  "elapsed_seconds": 223.7,
+  "built": 10,
+  "passing": 10,
+  "builders": [
+    "claude",
+    "codex"
+  ],
+  "apps": [
+    {
+      "id": "01-cubomania",
+      "title": "Grout & Gale: the setters' sway",
+      "transformation": "cubomania",
+      "mechanic": "stacking-tower",
+      "pass": true,
+      "path": "01-cubomania/index.html"
+    },
+    {
+      "id": "02-stripomania",
+      "title": "Raincheck Bay",
+      "transformation": "stripomania",
+      "mechanic": "economy-tycoon",
+      "pass": true,
+      "path": "02-stripomania/index.html"
+    },
+    {
+      "id": "03-exquisite-corpse",
+      "title": "Drizzle & Sorry: The Folded Apology Party",
+      "transformation": "exquisite-corpse",
+      "mechanic": "sacrifice-ritual",
+      "pass": true,
+      "path": "03-exquisite-corpse/index.html"
+    },
+    {
+      "id": "04-cut-up",
+      "title": "Static Mill",
+      "transformation": "cut-up",
+      "mechanic": "hidden-rule",
+      "pass": true,
+      "path": "04-cut-up/index.html"
+    },
+    {
+      "id": "05-inversion",
+      "title": "Gale Drover",
+      "transformation": "inversion",
+      "mechanic": "swarm-herding",
+      "pass": true,
+      "path": "05-inversion/index.html"
+    },
+    {
+      "id": "06-language-to-software",
+      "title": "Undertone • The Pit Organ",
+      "transformation": "language-to-software",
+      "mechanic": "simultaneous-commit",
+      "pass": true,
+      "path": "06-language-to-software/index.html"
+    },
+    {
+      "id": "07-synaesthesia",
+      "title": "Tumble-Bell Meadow",
+      "transformation": "synaesthesia",
+      "mechanic": "chain-reaction",
+      "pass": true,
+      "path": "07-synaesthesia/index.html"
+    },
+    {
+      "id": "08-bureaucratisation",
+      "title": "Sob & Sons",
+      "transformation": "bureaucratisation",
+      "mechanic": "word-forge",
+      "pass": true,
+      "path": "08-bureaucratisation/index.html"
+    },
+    {
+      "id": "09-liquefaction",
+      "title": "Squall Seam — brass valve board",
+      "transformation": "liquefaction",
+      "mechanic": "graph-surgery",
+      "pass": true,
+      "path": "09-liquefaction/index.html"
+    },
+    {
+      "id": "10-chimera",
+      "title": "Silk & Perjury",
+      "transformation": "chimera",
+      "mechanic": "dialogue-tree",
+      "pass": true,
+      "path": "10-chimera/index.html"
+    }
+  ]
+}

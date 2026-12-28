@@ -1,0 +1,208 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Another Year for Chair Six</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#103f39;background:#d7f4e9;font:16px Arial,Helvetica,sans-serif}
+main,footer{width:min(850px,96%);margin:18px auto}
+main{background:white;border:1px solid #82bcab;box-shadow:5px 6px #aedccb}
+header,section,details{padding:16px 24px;border-bottom:1px solid #add8ca}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+small,b,button,summary,footer,.tag{font: bold 12px/1.35 Consolas,monospace;letter-spacing:.06em}
+.tag{background:#ca2342;color:white;padding:4px 8px;white-space:nowrap}
+h1{font-size:clamp(26px,5vw,44px);letter-spacing:-.05em;margin:8px 0 0}
+table{width:100%;table-layout:fixed;text-align:left;border-collapse:collapse;background:#effcf7}
+td,th{padding:6px 3%;border-right:1px solid #add8ca}
+th{font: bold 11px monospace;color:#32695c;padding-bottom:0}
+td{font-weight:bold;font-variant-numeric:tabular-nums}
+blockquote{margin:8px 0;font-size:21px;font-weight:bold;letter-spacing:-.02em}
+p{margin:8px 0;line-height:1.4}
+#monitor{background-color:#e6fcf2;background-image:linear-gradient(#94d8bf55 1px,transparent 1px),linear-gradient(90deg,#94d8bf55 1px,transparent 1px);background-size:12px 12px;border:1px solid #95cfbb;margin-top:10px}
+svg{display:block;width:100%;height:78px}
+#ticks,#line,#tray{display:grid;gap:7px}
+#ticks{text-align:center;gap:0;font:bold 12px monospace;padding-bottom:4px}
+#ticks span:nth-child(even){border-left:1px solid #aadcc8}
+button,summary{cursor:pointer}
+button{background:white;border:1px solid #589e8b;color:inherit;min-height:38px;padding:6px}
+button:hover{background:#d9f7ed}
+button:focus-visible,summary:focus-visible{outline:3px solid #d32649;outline-offset:2px}
+#line{margin:9px 0 15px}
+#line button{height:62px;border:1px dashed #6ea796;background:#effaf6}
+#tray{grid-template-columns:repeat(3,1fr);margin:10px 0 14px}
+button.scrap,#line .scrap{background:white;border:1px solid #8db9ad;border-left:4px solid #157967;box-shadow:1px 3px #bee2d6;font:bold 17px Arial;letter-spacing:-.03em;touch-action:none;user-select:none;min-height:49px}
+#tray button:nth-child(odd){transform:rotate(-1deg)}
+button.joy,#line .joy{background:#ffedf1;border-left-color:#cb2242}
+button.calm,#line .calm{background:#cef7ed}
+button:disabled{opacity:.4;cursor:default}
+#send,#again{background:#006854;color:white;padding:12px 20px;font-size:14px}
+#hint{font-size:14px;flex:1}
+#ghost{position:fixed;z-index:10;pointer-events:none;background:white;padding:12px;box-shadow:2px 3px 10px #29574e66}
+details{font-size:15px}
+footer{text-align:center;font-weight:normal;letter-spacing:0}
+[hidden]{display:none!important}
+@media(max-width:550px){
+main,footer{margin:7px auto}
+section,header,details{padding:11px}
+small,b,.tag{font-size:10px}
+blockquote{font-size:18px}
+td{font-size:14px}
+button.scrap,#line .scrap{font-size:15px;padding:3px}
+#line,#tray{gap:5px}
+#send{padding:10px}
+body{font-size:14px}
+svg{height:63px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="row"><small>✚ &nbsp; PAEDIATRIC AUDIOLOGY / 06</small><span class="tag" id="status">● LIVE MIC</span></div>
+<h1>Another Year for Chair Six</h1>
+</header>
+<table><tr><th>PATIENT</th><th>CHAIR AGE</th><th>LAST TONE</th></tr>
+<tr><td>Nell · 6 yrs</td><td id="age"></td><td id="tone"></td></tr></table>
+<section>
+<div class="row"><b>CEILING SPEAKER</b><small id="meter"></small></div>
+<blockquote id="voice" aria-live="polite"></blockquote>
+<div id="monitor">
+<svg viewBox="0 0 800 90" preserveAspectRatio="none" aria-label="Two repeats of the speaker's chant" role="img" id="trace"></svg>
+<div id="ticks"></div>
+</div>
+<p id="goal">Give the empty chair three birthdays. Put Chair Six on the repeating tall spike and Nell on a quiet beat.</p>
+</section>
+<section id="play">
+<div class="row"><b>YOUR REPLY · NEXT CYCLE</b><button id="clear">Clear</button></div>
+<div id="line"></div>
+<div class="row"><b>OVERHEARD · TAP OR DRAG</b><button id="shuffle">↝ Shuffle</button></div>
+<div id="tray"></div>
+<div class="row"><span id="hint" role="status"></span><button id="send">Speak →</button></div>
+</section>
+<section id="finish" hidden><p id="story"></p><button id="again">Reconnect</button></section>
+<details><summary>Ward protocol</summary>
+<p>Something in the ceiling learned the birthday chant. It ages whoever it hears on the loud beat. The chart shows two identical cycles. Count from 1 again for your reply.</p>
+<p>Use both names, one coloured feeling and, for four beats, one plain instruction. Tap scraps in order or drag them into place. Tap a placed scrap to lift it. Drag between slots to exchange them. Keyboard players can Tab and press Enter.</p>
+<p>Each reply uses one dose. Laughter makes the next chant rush in threes. Hushing stretches it to four. Each birthday moves the accent one place later, wrapping around. If the speaker hears Nell or an instruction on the spike, rewind to recover the dose. Rewind also lets you try another tone.</p>
+</details>
+</main>
+<footer>Seed TX-COSMIC-HORRO · transformation: cut-up · mechanic: bluffing a conversation</footer>
+<script>
+const $=id=>document.getElementById(id);
+const words=['Nell!','Chair Six!','Laugh!','Hush…','Clap twice!','Eyes shut!'];
+let order=[0,3,4,1,5,2],state,slots,historyStack,drag;
+function reset(){
+ state={age:0,n:4,peak:1,last:'—',joy:2,calm:2,voice:'“Who’s a year older? Say both names for me.”'};
+ historyStack=[];fresh();
+}
+function fresh(){slots=Array(state.n).fill(null);render()}
+function chart(){
+ let path='',ticks='';
+ for(let i=0;i<state.n*2;i++){
+ const w=400/state.n,x=w*(i+.5),high=i%state.n===state.peak;
+ path+='<path fill="none" stroke="'+(high?'#cb2344':'#00765c')+'" stroke-width="3" d="M '+(x-w/2)+' 64 H '+(x-23)+' q 6 -10 12 0 l 5 5 6 -'+(high?64:20)+' 6 '+(high?76:30)+' 6 -'+(high?17:15)+' H '+(x+w/2)+'"/>';
+ ticks+='<span>'+(i%state.n+1)+'</span>';
+ }
+ $('trace').innerHTML=path;$('trace').setAttribute('aria-label','Two cycles of '+state.n+' beats, loud on '+(state.peak+1));
+ $('ticks').style.gridTemplateColumns='repeat('+state.n*2+',1fr)';$('ticks').innerHTML=ticks;
+}
+function button(id,index){
+ const el=document.createElement('button'),placed=index>=0;
+ el.textContent=id===null?index+1:words[id];
+ if(id!==null){
+ el.className='scrap '+(id===2?'joy':id===3?'calm':'');
+ if(!placed&&[2,3].includes(id)){
+ let count=id===2?state.joy:state.calm;
+ el.textContent+=' ×'+count;el.disabled=!count;
+ }
+ el.addEventListener('pointerdown',e=>{
+ if(e.button!==0||drag)return;
+ drag={id,index,x:e.clientX,y:e.clientY,p:e.pointerId,el};
+ el.setPointerCapture(e.pointerId);
+ });
+ }
+ if(placed){el.dataset.slot=index;el.setAttribute('aria-label','Beat '+(index+1)+' '+el.textContent)}
+ el.addEventListener('click',()=>{
+ if(placed){slots[index]=null;render()}
+ else place(id,-1,slots.indexOf(null));
+ });
+ return el;
+}
+function place(id,from,to){
+ if(to<0){$('hint').textContent='Lift a scrap first.';return}
+ if(from>=0)slots[from]=slots[to];
+ else if((id===2||id===3)&&slots.some((v,i)=>i!==to&&(v===2||v===3))){
+ $('hint').textContent='One feeling only. Lift the other colour.';return
+ }
+ slots[to]=id;render();
+}
+document.addEventListener('pointermove',e=>{
+ if(!drag||drag.p!==e.pointerId)return;
+ if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){
+ const g=drag.ghost=document.createElement('div');g.id='ghost';g.textContent=words[drag.id];document.body.append(g);
+ }
+ if(drag.ghost){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY-35+'px'}
+});
+function drop(e){
+ if(!drag||drag.p!==e.pointerId)return;
+ const d=drag;drag=null;
+ if(!d.ghost)return;
+ d.ghost.remove();
+ d.el.addEventListener('click',ev=>ev.stopImmediatePropagation(),{capture:true,once:true});
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');
+ if(e.type==='pointercancel')render();
+ else if(target)place(d.id,d.index,+target.dataset.slot);
+ else{if(d.index>=0)slots[d.index]=null;render()}
+}
+document.addEventListener('pointerup',drop);
+document.addEventListener('pointercancel',drop);
+function render(){
+ const s=state,won=s.age===3;
+ $('age').textContent=s.age+' / 3 yrs';$('tone').textContent=s.last;
+ $('voice').textContent=s.voice;$('meter').textContent=s.n+' BEATS / CYCLE';
+ $('play').hidden=won;$('finish').hidden=!won;$('goal').hidden=won;
+ $('status').textContent=won?'MIC OFF':s.miss?'REWIND':'● LIVE MIC';
+ chart();
+ if(won){
+ $('story').textContent=s.last==='Laughter'?'Nell laughs all the way down the corridor. Behind her, six wooden legs kick under the table. The chair has learned to run.':'Nell slips out asleep on your shoulder. In the empty room the nurse measures Chair Six against the doorframe. It has grown past the moon.';
+ return
+ }
+ $('line').style.gridTemplateColumns='repeat('+s.n+',1fr)';
+ $('line').replaceChildren(...slots.map((v,i)=>button(v,i)));
+ $('tray').replaceChildren(...order.filter(id=>!slots.includes(id)).map(id=>button(id,-1)));
+ $('clear').textContent=slots.every(v=>v===null)&&historyStack.length?'↶ Rewind':'Clear';
+ const need=!slots.includes(0)||!slots.includes(1)?'Add both names.':!slots.includes(2)&&!slots.includes(3)?'Add Laugh or Hush.':slots.includes(null)?'Add a plain instruction.':'';
+ $('hint').textContent=s.miss?'Rewind to take back that reply.':need|| (slots.includes(2)?'Laugh → next cycle of 3':'Hush → next cycle of 4');
+ $('send').disabled=!!need||!!s.miss;
+ if(s.miss){$('clear').textContent='↶ Rewind';$('tray').replaceChildren();$('line').replaceChildren()}
+}
+$('clear').addEventListener('click',()=>{
+ if((state.miss||slots.every(v=>v===null))&&historyStack.length)state=historyStack.pop();
+ fresh();
+});
+$('shuffle').addEventListener('click',()=>{
+ for(let i=order.length-1;i>0;i--){
+ let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];
+ }
+ render();
+});
+$('send').addEventListener('click',()=>{
+ const s=state,joy=slots.includes(2),heard=slots[s.peak];
+ historyStack.push({...s});
+ s[joy?'joy':'calm']--;s.last=joy?'Laughter':'Whisper';
+ if(heard!==1){
+ s.miss=true;s.voice='“'+words[heard]+' That’s what I heard on beat '+(s.peak+1)+'. Shall I put that on the cake?”';
+ }else{
+ s.age++;s.n=joy?3:4;s.peak=(s.peak+1)%s.n;
+ s.voice=s.age===3?'“Three today. You can go now, Nell.”':s.age===1?(joy?'“Funny. Its little feet don’t touch the floor. Again!”':'“Quiet, then. I hear a heartbeat in the wood. Again.”'):(joy?'“Two! It’s laughing back. Who gets the last slice?”':'“Two. It whispered my name. One more time?”');
+ }
+ fresh();
+});
+$('again').addEventListener('click',reset);
+window.__tenx={progress:()=>state.age/3,ended:()=>state.age===3?'won':null};
+reset();
+</script>
+</body>
+</html>

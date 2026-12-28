@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Dead Letter Menagerie</title>
+<style>
+:root{--paper:#f1e6c8;--paper2:#e6d6ae;--ink:#2b2118;--red:#b03a2e;--teal:#2f6f6a;--desk:#4a3a2c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--desk);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 38px);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 28px}
+h1{margin:4px 0 2px;font-size:clamp(1.5rem,6vw,2.3rem);color:#f6e9c4;letter-spacing:.02em;text-align:center}
+.sub{text-align:center;color:#d9c79b;font-style:italic;margin:0 0 12px;font-size:.95rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-family:"Courier New",monospace;color:#f6e9c4;font-size:.9rem;margin-bottom:10px}
+.ink{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.drop{width:9px;height:14px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:#6fa3d8;border:1px solid #1d3550}
+.drop.off{background:transparent;border-color:#7d6c55}
+.letter{background:var(--paper);border:2px solid var(--ink);padding:14px 16px 16px;transform:rotate(-.6deg);box-shadow:4px 5px 0 rgba(0,0,0,.35);position:relative;background-image:repeating-linear-gradient(transparent 0 25px,rgba(60,40,20,.12) 25px 26px)}
+.letter .to{font-family:"Courier New",monospace;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:#6b5a42}
+.letter blockquote{margin:6px 0 10px;font-size:1.08rem;line-height:1.5;font-style:italic}
+.want{display:inline-block;border:2px dashed var(--red);color:var(--red);padding:5px 9px;font-family:"Courier New",monospace;font-weight:bold;font-size:.92rem;transform:rotate(.8deg);background:rgba(255,255,255,.35)}
+.mark{position:absolute;right:10px;top:8px;width:64px;height:64px;border:2px solid rgba(43,33,24,.45);border-radius:50%;display:grid;place-items:center;text-align:center;font:bold 9px "Courier New",monospace;color:rgba(43,33,24,.5);transform:rotate(14deg);line-height:1.1}
+.stampfx{position:absolute;inset:0;display:none;place-items:center;font:bold clamp(1.6rem,8vw,2.6rem) "Courier New",monospace;letter-spacing:.1em;pointer-events:none}
+.stampfx span{border:4px solid;padding:2px 12px;transform:rotate(-10deg);background:rgba(241,230,200,.85)}
+.stampfx.show{display:grid;animation:slam .9s ease-out forwards}
+.stampfx.ok{color:var(--teal)}.stampfx.no{color:var(--red)}
+@keyframes slam{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
+h2{font-size:1rem;color:#f6e9c4;margin:16px 0 8px;font-weight:normal;letter-spacing:.1em;text-transform:uppercase;font-family:"Courier New",monospace}
+.pen{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
+.card{background:var(--paper2);border:2px solid var(--ink);padding:4px 4px 6px;cursor:pointer;font:inherit;color:inherit;text-align:center;box-shadow:3px 3px 0 rgba(0,0,0,.35);position:relative;min-width:0}
+.card:hover{background:#efdfb4}
+.card.sel{background:#fff3b8;outline:3px solid var(--teal);outline-offset:1px}
+.card.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg)}70%{transform:scale(1.1)}100%{transform:none}}
+.card svg{width:100%;height:auto;display:block}
+.card .k{position:absolute;left:4px;top:2px;font:bold 11px "Courier New",monospace;color:#6b5a42}
+.card b{display:block;font-size:.8rem;text-transform:capitalize}
+.card small{display:block;font-size:.68rem;color:#6b5a42;line-height:1.2;font-family:"Courier New",monospace}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button.act{flex:1 1 140px;font:bold 1rem "Courier New",monospace;padding:12px;border:2px solid var(--ink);background:var(--teal);color:#fff;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+button.act.red{background:var(--red)}
+button.act:disabled{background:#8a8070;color:#d4cbb6;cursor:not-allowed;box-shadow:none}
+button.act:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.4)}
+.msg{min-height:3em;margin:12px 0 0;color:#f6e9c4;font-style:italic;line-height:1.4}
+.ledger{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.ledger div{font:.62rem "Courier New",monospace;border:1px solid #8b7a5c;color:#8b7a5c;padding:3px 1px;text-align:center;min-height:2.4em;overflow:hidden;word-break:break-word;display:grid;place-items:center}
+.ledger div.on{background:var(--paper);color:var(--ink);border-color:var(--ink);text-transform:capitalize}
+.end{background:var(--paper);border:3px double var(--ink);padding:16px;text-align:center;margin-top:12px}
+.end h3{margin:0 0 6px;font-size:1.4rem}
+footer{margin-top:22px;text-align:center;font:.78rem "Courier New",monospace;color:#cdb98a}
+:focus-visible{outline:3px solid #ffd35c;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Dead Letter Menagerie</h1>
+  <p class="sub">Unsent apologies pile up here. We splice them into beasts and deliver them anyway.</p>
+  <div class="bar"><span id="stat"></span><span class="ink" id="ink" aria-label="ink"></span></div>
+  <div class="letter" id="letter">
+    <div class="mark" id="mark">DEAD<br>LETTER<br>OFFICE</div>
+    <div class="to" id="to"></div>
+    <blockquote id="txt"></blockquote>
+    <div class="want" id="want"></div>
+    <div class="stampfx" id="fx"><span id="fxt"></span></div>
+  </div>
+  <h2>The Pen <span style="text-transform:none;letter-spacing:0">(pick 1 to deliver, 2 to breed)</span></h2>
+  <div class="pen" id="pen"></div>
+  <div class="btns">
+    <button class="act" id="breed">Splice [B]</button>
+    <button class="act red" id="deliver">Deliver [D]</button>
+  </div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div id="endbox"></div>
+  <h2>Field guide <span id="lc" style="text-transform:none;letter-spacing:0"></span></h2>
+  <div class="ledger" id="ledger"></div>
+  <footer>Seed TX-A-POSTAL-SER · transformation: chimera</footer>
+</div>
+<script>
+(function(){
+var HN=['owl','fox','moth','kettle','clock'],BN=['teapot','shell','envelope','pear','bell'],AN=['wings','oars','antlers','keys','ribbons'],TN=['fern','quill','spring','flame','tin can'],CN=['rust','moss','indigo','rose','saffron'];
+var SL=[['h','head',HN],['b','body',BN],['a','limbs',AN],['t','tail',TN]];
+var COL=[{m:'#c4572e',a:'#f0c27a'},{m:'#6b8f3a',a:'#e8e0a0'},{m:'#35508a',a:'#bcd0f0'},{m:'#d4708a',a:'#fbe0e6'},{m:'#e0a21c',a:'#fff2c0'}];
+var LET=[
+['Margit, my sister','I should have come to the wedding. I had the train ticket in my hand for an hour.'],
+['Mr. Okafor, old coach','You were right about the left foot. I never told you because I was busy being right about everything else.'],
+['The woman at number 9','I took your parcels in for a year and then I stopped, and never said why. It was shame, not spite.'],
+['Dev, college roommate','I laughed along when they did the impression of you. I still hear it.'],
+['Grandmother Ilse','The recipe was not lost. I threw it out in a temper and have been saying "lost" since.'],
+['Whoever owns the green bicycle','It was me who dented it. I left a note, then took the note back.'],
+['Teodor, my first boss','I said the numbers were yours. They were mine. They are still wrong.'],
+['The girl from the bus','I said I would write. It has been eleven years and I know your street by heart.'],
+['Papa','I was not too busy. I was afraid that you would be smaller than I remembered.'],
+['Captain Reyes, retired','I borrowed your good umbrella in the storm of 2009. It is still in my hall, still wet.'],
+['Anneliese','You asked if I was happy for you. I said yes. The yes was a draft.'],
+['My former landlord','The cat was not a stray. It was mine, and I left it with you.']];
+var S={ink:16,score:0,done:0,pen:[],sel:[],letter:null,left:[],over:false,uid:0};
+var save={best:0,seen:[]};
+try{var raw=localStorage.getItem('dlm_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.best==='number'&&Array.isArray(p.seen))save=p}}catch(e){}
+function persist(){try{localStorage.setItem('dlm_v1',JSON.stringify(save))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function randG(){return{h:rnd(5),b:rnd(5),a:rnd(5),t:rnd(5),c:rnd(5),id:++S.uid}}
+function sp(g){return g.h*5+g.b}
+function nm(g){return HN[g.h]+'-'+BN[g.b]}
+function note(g){if(save.seen.indexOf(sp(g))<0){save.seen.push(sp(g));persist();return true}return false}
+var ST='stroke="#2b2118" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+function art(g){
+var c=COL[g.c],M=c.m,A=c.a,I='#2b2118',o='';
+var tails=[
+'<path d="M68 72 Q92 66 90 42 M82 62 l9 -2 M87 53 l8 -2 M89 46 l7 -4 M80 65 l4 6" fill="none"/>',
+'<path d="M68 72 Q90 70 92 40 Q76 48 68 72Z" fill="'+A+'"/><path d="M68 72 L90 44" fill="none"/>',
+'<path d="M68 72 l10 -6 l-2 -8 l12 -4 l-2 -8 l8 -4" fill="none" stroke-width="3.5"/>',
+'<path d="M68 74 Q92 76 88 52 Q84 60 80 56 Q82 46 74 42 Q76 60 68 62Z" fill="'+A+'"/>',
+'<path d="M68 72 Q80 86 86 72" fill="none"/><rect x="82" y="58" width="12" height="15" rx="2" fill="'+A+'"/>'];
+var apps=[
+'<ellipse cx="25" cy="56" rx="15" ry="8" transform="rotate(-30 25 56)" fill="'+A+'"/><ellipse cx="75" cy="56" rx="15" ry="8" transform="rotate(30 75 56)" fill="'+A+'"/>',
+'<path d="M32 52 L12 74 M68 52 L88 74" fill="none"/><ellipse cx="11" cy="77" rx="4" ry="8" transform="rotate(40 11 77)" fill="'+A+'"/><ellipse cx="89" cy="77" rx="4" ry="8" transform="rotate(-40 89 77)" fill="'+A+'"/>',
+'<path d="M40 24 L33 6 M36 13 L27 11 M60 24 L67 6 M64 13 L73 11" fill="none" stroke-width="3"/>',
+'<path d="M30 54 L22 76 M70 54 L78 76 M22 70 h5 M78 70 h-5" fill="none"/><circle cx="30" cy="52" r="5" fill="'+A+'"/><circle cx="70" cy="52" r="5" fill="'+A+'"/>',
+'<path d="M32 52 Q14 58 24 70 Q30 78 18 88 M68 52 Q86 58 76 70 Q70 78 82 88" fill="none" stroke="'+A+'" stroke-width="6"/>'];
+var bodies=[
+'<ellipse cx="50" cy="62" rx="24" ry="20" fill="'+M+'"/><path d="M26 58 q-13 0 -8 13 q3 4 9 0" fill="none"/><ellipse cx="50" cy="68" rx="12" ry="8" fill="'+A+'" opacity=".6" stroke="none"/>',
+'<circle cx="50" cy="62" r="22" fill="'+M+'"/><path d="M50 62 a4 4 0 1 1 6 4 a9 9 0 1 1 -14 -8 a14 14 0 1 1 22 12" fill="none" stroke="'+A+'"/>',
+'<rect x="28" y="46" width="44" height="34" rx="2" fill="'+A+'"/><path d="M28 46 L50 66 L72 46 M28 80 L44 62 M72 80 L56 62" fill="none"/><circle cx="50" cy="66" r="5" fill="'+M+'"/>',
+'<path d="M50 44 Q58 44 60 54 Q76 62 70 76 Q50 90 30 76 Q24 62 40 54 Q42 44 50 44Z" fill="'+M+'"/>',
+'<path d="M34 80 Q34 44 50 44 Q66 44 66 80 L72 85 L28 85Z" fill="'+M+'"/><circle cx="50" cy="88" r="4" fill="'+A+'"/>'];
+var heads=[
+'<path d="M35 22 L37 8 L47 17 M65 22 L63 8 L53 17" fill="'+M+'"/><circle cx="50" cy="30" r="15" fill="'+M+'"/><circle cx="43" cy="28" r="6" fill="#fff"/><circle cx="57" cy="28" r="6" fill="#fff"/><circle cx="43" cy="28" r="2.5" fill="'+I+'"/><circle cx="57" cy="28" r="2.5" fill="'+I+'"/><path d="M47 34 L53 34 L50 41Z" fill="'+A+'"/>',
+'<path d="M33 10 L46 20 L36 28Z M67 10 L54 20 L64 28Z" fill="'+M+'"/><path d="M34 22 Q50 17 66 22 Q62 40 50 47 Q38 40 34 22Z" fill="'+M+'"/><path d="M41 36 Q50 30 59 36 Q55 44 50 47 Q45 44 41 36Z" fill="'+A+'"/><circle cx="43" cy="28" r="2" fill="'+I+'"/><circle cx="57" cy="28" r="2" fill="'+I+'"/><circle cx="50" cy="44" r="2.5" fill="'+I+'"/>',
+'<path d="M44 21 Q40 8 31 8 M56 21 Q60 8 69 8" fill="none"/><circle cx="50" cy="31" r="12" fill="'+M+'"/><circle cx="45" cy="29" r="4.5" fill="'+A+'"/><circle cx="55" cy="29" r="4.5" fill="'+A+'"/><circle cx="45" cy="29" r="1.6" fill="'+I+'"/><circle cx="55" cy="29" r="1.6" fill="'+I+'"/>',
+'<path d="M64 29 L77 21" fill="none" stroke-width="5"/><rect x="35" y="19" width="30" height="26" rx="11" fill="'+M+'"/><circle cx="50" cy="16" r="3.5" fill="'+A+'"/><path d="M43 11 q-4 -4 0 -8 M55 11 q4 -4 0 -8" fill="none"/><circle cx="44" cy="32" r="2" fill="'+I+'"/><circle cx="56" cy="32" r="2" fill="'+I+'"/><path d="M45 39 q5 3 10 0" fill="none"/>',
+'<circle cx="50" cy="31" r="16" fill="#fff8e8" stroke="'+M+'" stroke-width="5"/><circle cx="50" cy="31" r="16" fill="none"/><path d="M50 31 L50 21 M50 31 L58 35" fill="none"/><circle cx="50" cy="31" r="2" fill="'+I+'"/>'];
+return '<svg viewBox="0 0 100 100" '+ST+' role="img" aria-label="'+nm(g)+'">'+tails[g.t]+bodies[g.b]+apps[g.a]+heads[g.h]+'</svg>';
+}
+function cap(g){return HN[g.h]+' · '+BN[g.b]+' · '+AN[g.a]+' · '+TN[g.t]+' · '+CN[g.c]}
+function breedGene(a,b){
+var g={id:++S.uid},k=['h','b','a','t','c'];
+k.forEach(function(x){g[x]=Math.random()<.5?a[x]:b[x];if(Math.random()<.18)g[x]=rnd(5)});
+return g}
+function newLetter(){
+var l=S.left.pop(),slots=shuffle([0,1,2,3]).slice(0,2),req=[];
+var g0=S.pen[rnd(S.pen.length)];
+req.push({k:SL[slots[0]][0],i:slots[0],v:g0[SL[slots[0]][0]]});
+req.push({k:SL[slots[1]][0],i:slots[1],v:rnd(5)});
+S.letter={to:l[0],text:l[1],req:req,col:Math.random()<.5?rnd(5):-1};
+}
+function wantText(){
+var L=S.letter,p=L.req.map(function(r){return SL[r.i][2][r.v]+' '+SL[r.i][1]});
+return 'WANTED: '+p.join(' + ')+(L.col>=0?' (bonus: '+CN[L.col]+')':'')}
+function render(){
+$('stat').textContent='Letter '+Math.min(S.done+1,6)+'/6 · Score '+S.score+' · Best '+save.best;
+var d='';for(var i=0;i<20;i++)d+='<i class="drop'+(i<S.ink?'':' off')+'"></i>';
+$('ink').innerHTML=d;$('ink').title='Ink: '+S.ink;
+if(S.letter){$('to').textContent='To: '+S.letter.to;$('txt').textContent='"'+S.letter.text+'"';$('want').textContent=wantText()}
+var h='';S.pen.forEach(function(g,i){
+h+='<button class="card'+(S.sel.indexOf(g.id)>=0?' sel':'')+(g.fresh?' pop':'')+'" data-id="'+g.id+'" aria-pressed="'+(S.sel.indexOf(g.id)>=0)+'"><span class="k">'+(i+1)+'</span>'+art(g)+'<b>'+nm(g)+'</b><small>'+AN[g.a]+', '+TN[g.t]+' tail, '+CN[g.c]+'</small></button>';g.fresh=false});
+$('pen').innerHTML=h;
+$('breed').disabled=S.over||S.sel.length!==2||S.ink<1;
+$('deliver').disabled=S.over||S.sel.length!==1;
+var lg='';for(var s=0;s<25;s++){var on=save.seen.indexOf(s)>=0;lg+='<div class="'+(on?'on':'')+'">'+(on?HN[Math.floor(s/5)]+'-'+BN[s%5]:'?')+'</div>'}
+$('ledger').innerHTML=lg;$('lc').textContent='('+save.seen.length+'/25 found)';
+}
+function msg(t){$('msg').textContent=t}
+function find(id){for(var i=0;i<S.pen.length;i++)if(S.pen[i].id===id)return S.pen[i]}
+function toggle(id){if(S.over)return;var i=S.sel.indexOf(id);if(i>=0)S.sel.splice(i,1);else{if(S.sel.length>=2)S.sel.shift();S.sel.push(id)}render()}
+function breed(){
+if(S.over||S.sel.length!==2||S.ink<1)return;
+var a=find(S.sel[0]),b=find(S.sel[1]);var c=breedGene(a,b);c.fresh=true;
+S.ink--;
+if(S.pen.length>=6){for(var i=0;i<S.pen.length;i++)if(S.sel.indexOf(S.pen[i].id)<0){S.pen.splice(i,1);break}}
+S.pen.push(c);S.sel=[];
+var nw=note(c);
+msg('Spliced a '+nm(c)+' with '+AN[c.a]+' and a '+TN[c.t]+' tail, '+CN[c.c]+'.'+(nw?' New entry in the field guide!':'')+(S.pen.length>=6?' (The pen is full, so the oldest unchosen beast wandered off.)':''));
+render();
+if(S.ink<=0)finish('The ink has run dry.');
+}
+function flash(ok,t){var f=$('fx');$('fxt').textContent=t;f.className='stampfx show '+(ok?'ok':'no');setTimeout(function(){f.className='stampfx'},950)}
+function deliver(){
+if(S.over||S.sel.length!==1)return;
+var g=find(S.sel[0]),L=S.letter;
+var ok=L.req.every(function(r){return g[r.k]===r.v});
+if(ok){
+var pts=100,bonus=false;if(L.col>=0&&g.c===L.col){pts+=50;bonus=true}
+S.score+=pts;S.ink=Math.min(20,S.ink+3);S.done++;
+S.pen=S.pen.filter(function(x){return x.id!==g.id});S.sel=[];
+while(S.pen.length<3){var n=randG();n.fresh=true;S.pen.push(n);note(n)}
+flash(true,'DELIVERED');
+msg('The '+nm(g)+' flaps, rolls and clatters off to '+L.to+'. +'+pts+(bonus?' (colour bonus!)':'')+'. The post office refunds 3 ink.');
+if(S.done>=6){render();finish('Every letter has found a door.');return}
+newLetter();render();
+}else{
+S.ink-=2;flash(false,'RETURNED');
+var miss=L.req.filter(function(r){return g[r.k]!==r.v}).map(function(r){return 'a '+SL[r.i][2][r.v]+' '+SL[r.i][1]});
+msg('Returned to sender. It lacked '+miss.join(' and ')+'. -2 ink.');
+render();
+if(S.ink<=0)finish('The ink has run dry.');
+}
+}
+function finish(why){
+S.over=true;
+var nb=S.score>save.best;if(nb){save.best=S.score;persist()}
+var rank=S.score>=750?'Postmaster of Regrets':S.score>=450?'Senior Sorter':S.score>=200?'Stamp Licker':'Dead Letter Clerk';
+$('endbox').innerHTML='<div class="end"><h3>'+rank+'</h3><p>'+why+' You delivered '+S.done+' of 6 apologies for '+S.score+' points.'+(nb?' New best!':'')+'</p><button class="act" id="again">New shift [N]</button></div>';
+$('again').onclick=start;
+render();msg('');
+}
+function start(){
+S.ink=16;S.score=0;S.done=0;S.pen=[];S.sel=[];S.over=false;
+S.left=shuffle(LET).slice(0,6);
+for(var i=0;i<4;i++){var g=randG();S.pen.push(g);note(g)}
+$('endbox').innerHTML='';
+newLetter();render();
+msg('Pick two beasts and splice them to mix their parts. Each child takes some of each parent, with the odd mutation. Deliver one that fits the request.');
+}
+$('pen').addEventListener('click',function(e){var b=e.target.closest('.card');if(b)toggle(+b.getAttribute('data-id'))});
+$('breed').onclick=breed;$('deliver').onclick=deliver;
+document.addEventListener('keydown',function(e){
+if(e.ctrlKey||e.metaKey||e.altKey)return;
+var k=e.key.toLowerCase();
+if(k>='1'&&k<='6'){var g=S.pen[+k-1];if(g)toggle(g.id)}
+else if(k==='b')breed();else if(k==='d')deliver();else if(k==='n'&&S.over)start();
+});
+start();
+})();
+</script>
+</body>
+</html>

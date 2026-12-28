@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driftkin — The Singing Reef</title>
+<style>
+*{box-sizing:border-box}
+:root{--t:#007a89;--p:#fa2868;--w:#faf9ef}
+body{margin:0;background:var(--w);color:var(--t);font: bold 16px Arial,Helvetica,sans-serif}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(var(--t) .55px,transparent .85px),radial-gradient(var(--p) .6px,transparent .85px);background-size:5px 7px,7px 9px;opacity:.13}
+main{max-width:1080px;margin:auto;padding:18px 24px}
+header,.row,.log,footer{display:flex;align-items:center;justify-content:space-between}
+header{border-top:5px solid;padding-top:6px}
+h1{font:1000 clamp(50px,10vw,116px)/.94 Arial,sans-serif;letter-spacing:-.085em;margin:5px 0 12px -4px;text-shadow:3px 3px var(--p);transform:scaleY(1.09)}
+small,.label,summary,button{font:900 13px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+header canvas{width:44%;height:auto}
+.row{gap:12px;border-block:2px solid;padding:10px 0}
+button{cursor:pointer;border:0;background:var(--p);color:var(--w);padding:14px 24px;touch-action:none;user-select:none}
+button:focus-visible,button:hover{outline:3px solid var(--t);outline-offset:2px}
+#start{font-size:18px;white-space:nowrap;box-shadow:3px 3px var(--t)}
+.status{display:flex;align-items:center;justify-content:space-between;padding:14px 0 8px}
+#cue{color:var(--p);font-size:20px;font-weight:1000}
+.board{display:grid;grid-template-columns:76px 1fr;border:3px solid;position:relative}
+.keys{display:grid;gap:3px;background:var(--t)}
+.keys button{padding:0;font-size:32px;background:var(--t);border-bottom:2px solid var(--w);touch-action:none}
+.keys button:last-child{border:none}
+.keys .lit,.keys .loaded{background:var(--p)}
+#sea{width:100%;min-width:0;height:clamp(252px,35vh,360px);touch-action:none;display:block}
+.log{gap:16px;margin:18px 0;border-block:3px solid;padding:9px 0}
+#art{width:150px}
+#entry{flex:1}
+h2{margin:2px 0;color:var(--p);font-size:27px;letter-spacing:-1px;font-weight:1000}
+#bio{font-size:15px;line-height:1.3}
+#pages{display:flex;gap:4px}
+#pages button{padding:10px;font-size:18px;background:var(--t)}
+button:disabled{opacity:.35;cursor:default}
+summary{cursor:pointer}
+details{line-height:1.5}
+footer{margin-top:18px;font-size:12px}
+@media(max-width:650px){
+main{padding:12px}
+header canvas{width:38%}
+h1{font-size:12vw;text-shadow:2px 2px var(--p)}
+small,.label,summary{font-size:10px;letter-spacing:.7px}
+.row{font-size:14px}
+#start{padding:12px;font-size:15px}
+.board{grid-template-columns:48px 1fr}
+.keys button{font-size:24px}
+#cue{font-size:15px}
+.log{gap:6px;flex-wrap:wrap}
+#art{width:90px}
+#bio{font-size:13px}
+h2{font-size:20px}
+#pages button{padding:7px}
+footer{font-size:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>Field series &nbsp; / &nbsp; 01 &nbsp; • &nbsp; Singing reef</small><h1>DRIFTKIN</h1></div><canvas id="whale" width="900" height="300"></canvas></header>
+<div class="row"><div id="help">Tap a lane as a roof crosses the pink line. Tap a different depth on a later beat to hatch a hybrid.</div><button id="start">Start ▶</button></div>
+<div class="status"><span id="cue" aria-live="polite">A · S · D &nbsp; / &nbsp; Tap any lane</span><span class="label" id="score">0 / 9 hatched</span></div>
+<div class="board">
+<div class="keys"><button>A</button><button>S</button><button>D</button></div>
+<canvas id="sea"></canvas>
+</div>
+<section class="log"><canvas id="art" width="360" height="230"></canvas><div id="entry"><small id="number">Field guide &nbsp; / &nbsp; Native species</small><h2 id="name">Attic squid</h2><div id="bio">It sleeps under the rafters until the whale sings its old address.</div></div><div id="pages"><button disabled aria-label="Previous entry">←</button><button disabled aria-label="Next entry">→</button></div></section>
+<details><summary>How the reef remembers</summary>
+<p>The whale sings the same sixteen rooms every 20 seconds. Press Start or hit A, S or D. On touch, tap anywhere in a row. Aim for the centre of each little house.</p>
+<p>Lift one room, then plant it on a creature at another depth. Its roof and the host’s body become a new species. Both rooms trade depths on the next verse. Hatch nine to win. Leave half a second between taps. Try different hosts for different field notes.</p>
+<p>A missed beat carves a permanent hollow for this dive. During the first verse your cargo is safe. After that, missed rooms sink one lane next verse, wrapping to the top. A stray tap sends your cargo home. Let same-depth rooms pass while carrying.</p>
+</details>
+<footer>Seed TX-MOVING-HOUSE · transformation: chimera · mechanic: rhythm lanes</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),T='#007a89',P='#fa2868',W='#faf9ef',tau=2*Math.PI;
+let c;
+function box(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function oval(x,y,w,h,f){c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.fillStyle=f;c.fill()}
+function poly(a,f){c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.closePath();c.fillStyle=f;c.fill()}
+function line(a,f,w=2){c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.strokeStyle=f;c.lineWidth=w;c.stroke()}
+function dots(f,size=5){
+let tile=document.createElement('canvas');tile.width=tile.height=size;
+let ctx=tile.getContext('2d');ctx.fillStyle=f;ctx.beginPath();ctx.arc(size/2,size/2,size*.29,0,tau);ctx.fill();
+return c.createPattern(tile,'repeat')}
+function house(x,y,k,s){
+c.save();c.translate(x,y);c.scale(s,s);
+box(-17,-23,34,24,W);box(-16,-22,34,24,T);
+if(k===0){box(9,-39,6,18,P);poly([-22,-21,1,-43,24,-21],P)}
+if(k===1){oval(2,-23,20,16,P);box(-17,-22,34,20,T);box(0,-46,3,10,T);oval(2,-46,4,4,P)}
+if(k===2){box(-20,-33,43,12,P);for(let j=-18;j<20;j+=15)box(j,-40,9,10,P)}
+box(-11,-16,7,8,W);box(5,-16,7,8,W);box(-2,-7,6,9,P);
+c.restore()}
+function beast(x,y,k,b,s){
+c.save();c.translate(x,y);c.scale(s,s);
+for(let i=-2;i<=2;i++){
+let a=i*10;
+if(b===0)line([a,4,a+5,15,a-2,26,a+3,31-Math.abs(i)*4],i%2?P:T,5);
+if(b===1){line([a,4,a*1.6,13,a*1.9,24],T,4);if(Math.abs(i)===2){oval(a*2,-5,10,11,P);line([a*2,2,a,10],P,4);poly([a*2-6,-17,a*2,-7,a*2+5,-17],W)}}
+}
+if(b===2){poly([16,4,46,-12,40,6,47,22],P);poly([-9,11,9,28,10,9],P)}
+oval(0,4,29,14,T);house(0,-5,k,1);
+for(let i of [-13,12]){oval(i,4,6,6,W);oval(i-2,4,3,3,T)}
+c.restore()}
+function banner(){
+c=$('whale').getContext('2d');c.scale(2,2);
+let d=dots(T,4);
+oval(180,94,145,49,d);
+c.fillStyle=T;c.beginPath();c.moveTo(27,91);c.bezierCurveTo(36,7,248,79,311,73);c.quadraticCurveTo(368,74,384,42);c.bezierCurveTo(353,48,344,21,328,15);c.quadraticCurveTo(374,10,390,33);c.quadraticCurveTo(410,4,446,11);c.quadraticCurveTo(429,46,398,43);c.bezierCurveTo(345,143,95,171,27,91);c.fill();
+for(let i=0;i<7;i++)house(107+i*29,55+i*3,i%3,.55+(i%3)*.19);
+oval(91,83,8,8,W);oval(89,82,4,4,T);
+line([27,91,54,99,86,101,109,97],W,3);
+poly([178,94,251,139,209,140,164,103],P);
+for(let i=0;i<9;i++)oval(65+Math.sin(i*4)*i*5,49-i*4,2+i*.45,4,P);
+for(let i=0;i<14;i++)line([310+i*9,125+Math.sin(i)*4,317+i*9,125+Math.sin(i+1)*4],P,3)
+}
+banner();
+const keys=[...document.querySelectorAll('.keys button')],pages=[...document.querySelectorAll('#pages button')],sea=$('sea');
+let book=[],page=0,rooms=[],events=[],cargo=null,mode='ready',time=-1.8,origin,next=0,flash=[0,0,0],w,h,grain,blue,pink;
+const roofs=['Attic','Dome','Keep'],bodies=['squid','crab','ray'];
+function guide(){
+let [k,b]=book[page]||[0,0];
+c=$('art').getContext('2d');c.clearRect(0,0,360,230);
+oval(175,115,148,100,dots(P,9));beast(176,137,k,b,2.65);
+$('number').textContent='FIELD GUIDE / '+(book.length?String(page+1).padStart(2,'0')+' OF '+book.length:'NATIVE SPECIES');
+$('name').textContent=roofs[k]+' '+bodies[b];
+if(book.length)$('bio').textContent=['It keeps lost keys','It traps the last light of dusk','It guards a tiny garden'][k]+[' in eight sleeves of salt.',' between its rattling claws.',' beneath a wing as wide as a street.'][b];
+pages[0].disabled=page===0;pages[1].disabled=page>=book.length-1;
+$('score').textContent=book.length+' / 9 hatched'
+}
+pages.forEach((el,i)=>el.addEventListener('click',()=>{page+=i?1:-1;guide()}));
+function resize(){
+w=sea.clientWidth;h=sea.clientHeight;sea.width=w*2;sea.height=h*2;c=sea.getContext('2d');c.scale(2,2);blue=dots(T,5);pink=dots(P,4);
+grain=Array.from({length:Math.floor(w*h/100)},()=>[Math.random()*w,Math.random()*h])
+}
+let lastTap=-10; function reset(){lastTap=-10;
+book=[];page=0;cargo=null;next=0;time=-1.8;
+rooms=Array.from({length:16},(_,i)=>({lane:(Math.floor(i/2)+i%2*(1+Math.floor(Math.random()*2)))%3,k:Math.floor(Math.random()*3),b:Math.floor(Math.random()*3),scars:0}));
+events=[];guide()
+}
+function cue(msg){$('cue').textContent=msg;keys.forEach((el,i)=>el.classList.toggle('loaded',cargo?.lane===i))}
+function toggle(){
+if(mode==='playing'){mode='paused';$('start').textContent='Resume';return}
+if(mode==='won'){reset();$('bio').textContent='A new pod drifts into hearing.'}
+origin=performance.now()-time*1000;mode='playing';$('start').textContent='Pause';cue(cargo?'Carrying '+roofs[cargo.k]+' · change depth':'Lift a roof on the line')
+}
+$('start').addEventListener('click',toggle);
+function advance(){
+time=(performance.now()-origin)/1000;
+while(next*1.25<time+11){
+let r=rooms[next%16];events.push({r,lane:r.lane,t:next++*1.25})
+}
+for(let e of events)if(!e.done&&time>e.t+.30){
+e.done=true;
+if(cargo?.lane!==e.lane){e.r.scars++;if(e.t>=20)e.r.lane=(e.lane+1)%3;
+cue(cargo?'Still aboard · change depth':e.t>=20?'Sank · try the next roof':'Hollow · try again')}
+}
+events=events.filter(e=>e.t>time-3)
+}
+function tap(i){
+if(mode==='won'||mode==='paused')return;
+if(mode==='ready'){toggle();return}
+advance();let gap=time-lastTap;lastTap=time;if(gap<.5){cue('Slow down · one tap per beat');return}flash[i]=performance.now()+165;
+let e=events.find(e=>!e.done&&e.lane===i&&Math.abs(e.t-time)<=.30);
+if(!e||cargo?.lane===i){
+if(time>=20&&cargo){cargo=null;cue('Sent home · lift again')}
+else cue(cargo?'Wait for another depth':'Aim for the pink line');
+return
+}
+e.done=true;e.hit=true;
+if(!cargo){cargo={lane:i,k:e.r.k,r:e.r};cue(roofs[cargo.k]+' aboard · change depth')}
+else{
+cargo.r.lane=i;e.r.lane=cargo.lane;
+book.push([cargo.k,e.r.b]);page=book.length-1;cargo=null;guide();cue('+1  '+$('name').textContent+'!');
+if(book.length===9){mode='won';cue('Pod complete!');$('start').textContent='Again ↻'}
+}
+}
+keys.forEach((el,i)=>{el.addEventListener('pointerdown',ev=>{ev.preventDefault();tap(i)});el.addEventListener('click',ev=>{if(!ev.detail)tap(i)})});
+sea.addEventListener('pointerdown',ev=>{ev.preventDefault();tap(Math.min(2,Math.floor((ev.clientY-sea.getBoundingClientRect().top)*3/h)))});
+document.addEventListener('keydown',ev=>{
+if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+let i='asd'.indexOf(ev.key.toLowerCase());if(i>=0){ev.preventDefault();tap(i)}
+if(ev.code==='Space'&&ev.target===document.body){ev.preventDefault();toggle()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='playing')toggle()});
+function draw(now){
+if(mode==='playing')advance();
+c=sea.getContext('2d');box(0,0,w,h,W);
+let H=h/3,X=Math.min(110,w*.19),v=Math.min(145,(w-X)/4.6);
+for(let i=0;i<3;i++){
+let y=(i+1)*H;
+if(now<flash[i])box(0,y-H,w,H,pink);
+let a=[0,y];
+for(let j=0;j<=w+5;j+=5){let z=j+time*v;a.push(j,y-13-5*Math.sin(z/31+i)-4*Math.cos(z/13))}
+poly([...a,w,y],blue);line(a,T,2);box(0,y-2,w,2,T);
+for(let j=0;j<16;j++){
+let x=((j*97+i*41-time*v*.26)%w+w)%w;
+oval(x,y-28-(j*13%42),2+j%3,2+j%3,blue)
+}
+}
+box(X-2,0,4,h,P);
+for(let i=0;i<3;i++){
+let y=i*H;
+poly([X-9,y,X+9,y,X,y+10],P);
+if(cargo?.lane===i)house(X*.45,y+H*.64,cargo.k,.67)
+}
+for(let e of events){
+let x=X+(e.t-time)*v,y=(e.lane+1)*H,s=Math.min(1,H/100,v/78);
+if(x<-50||x>w+50)continue;
+if(e.r.scars){
+oval(x,y-11,24*s,10,W);oval(x,y-11,20*s,8,pink);
+}
+if(e.hit){oval(x,y-36,16,16,P);line([x-9,y-36,x-2,y-29,x+9,y-44],W,4);continue}
+if(e.done)continue;
+let target=Math.abs(time-e.t)<=.30;
+if(target)oval(x,y-H*.5,35*s,38*s,pink);
+beast(x,y-H*.43,e.r.k,e.r.b,s);
+}
+for(let [x,y] of grain)box(x,y,1,1,W);
+keys.forEach((el,i)=>el.classList.toggle('lit',flash[i]>now));
+requestAnimationFrame(draw)
+}
+window.__tenx={progress:()=>book.length/9,ended:()=>mode==='won'?'won':null};
+reset();resize();origin=performance.now()+1800;advance();time=-1.8;
+window.addEventListener('resize',resize);requestAnimationFrame(draw);
+</script>
+</body>
+</html>

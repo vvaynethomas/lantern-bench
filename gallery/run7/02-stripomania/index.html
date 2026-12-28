@@ -1,0 +1,209 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wish Debit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:repeating-linear-gradient(114deg,#ffffff03 0 1px,transparent 1px 5px),#242525;color:#292929;font:14px 'Courier New',monospace}
+main{width:min(394px,96%);margin:clamp(9px,3vh,34px) auto 14px;padding:21px 5% 23px;background:#fafafa;box-shadow:4px 10px 20px #0007;position:relative}
+@media(min-width:410px){main{padding-inline:22px}}
+main:before,main:after{content:'';position:absolute;left:0;right:0;height:6px;top:-5px;background:linear-gradient(135deg,transparent 50%,#fafafa 51%) 0 0/10px 10px,linear-gradient(225deg,transparent 50%,#fafafa 51%) 0 0/10px 10px}
+main:after{top:auto;bottom:-5px;transform:rotate(180deg)}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}
+h1{font:bold clamp(27px,8vw,37px)/1 'Courier New',monospace;letter-spacing:-2px;margin:0;transform:scaleY(1.18)}
+.bar{width:25%;height:34px;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 4px,#222 4px 5px,transparent 5px 7px,#222 7px 11px,transparent 11px 12px,#222 12px 13px,transparent 13px 17px)}
+.row{font-size:12px;letter-spacing:1px;margin-top:11px;border-bottom:1px dashed;padding-bottom:8px}
+p{margin:10px 0 5px;line-height:1.25;min-height:2.5em;font-weight:bold}
+canvas{width:100%;display:block;touch-action:none;cursor:grab}
+button,summary{font: bold 13px 'Courier New',monospace;cursor:pointer;color:inherit}
+button{background:transparent;border:1px solid;padding:10px 7px;flex:1;min-height:40px}
+button:hover,button.selected,#next{color:white;background:#242424}
+nav{border-top:1px dashed;padding-top:10px}
+summary{padding:10px 0}
+details{font-size:13px;line-height:1.45}
+.total{border-top:3px double;display:flex;justify-content:space-between;font-size:18px;font-weight:bold;padding-top:9px}
+footer{max-width:370px;text-align:center;color:#ccc;font-size:11px;margin:0 auto 16px;line-height:1.5;padding:0 9px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><h1>WISH DEBIT</h1><div class="bar"></div></header>
+<div class="row"><span>FUNLAND / ROOM 13</span><b id="stage"></b></div>
+<p id="hint" aria-live="polite"></p>
+<canvas width="680" height="708" tabindex="0" aria-label="Slide a numbered blind sideways to cut its cord. Use up and down to select, left and right to slide."></canvas>
+<nav><button id="left">← SLIDE</button><button id="right">SLIDE →</button><button id="reset">↻ RETRY</button><button id="next" hidden>NEXT →</button></nav>
+<details><summary>Operating instructions</summary>
+Deliver the eighth candle to the cake. Drag a blind 34 marks sideways. Each cut wakes an eye on that side. Once the last cord snaps, each eye pulls the candle its way. Opposite pulls cancel. Avoid black balloons.<br><br>
+Hold a blind to slow time and preview the fall. Tap a blind to select it for the buttons. Use ↑ ↓ to select, ← → to cut, R to retry and Enter to advance. Misses reset automatically.
+</details>
+<div class="total"><span>TOTAL WISHES</span><span id="score"></span></div>
+</main>
+<footer>Seed TX-COSMIC-HORRO · transformation: stripomania · mechanic: cut-the-rope physics</footer>
+<script>
+const $=id=>document.getElementById(id), board=document.querySelector('canvas'),c=board.getContext('2d')
+c.scale(2,2)
+const ink='#252525',paper='#fafafa',gray='#888',tau=Math.PI*2
+const levels=[
+[120,168,[120],[]],
+[170,65,[70,270],[]],
+[170,270,[70,270],[[185,258]]],
+[215,105,[115,290],[[175,248]]],
+[125,235,[55,230],[[150,266]]],
+[170,170,[65,275],[[170,239]]],
+[190,72,[92,278],[[120,260],[210,242]]],
+[150,263,[60,249],[[150,248],[221,270]]]
+]
+let level=0,x,y,vx,vy,pins,goal,balls,mode,pull,sel,drag,angle,omega,radius,elapsed,stamp=0
+function message(s){$('hint').textContent=s}
+function init(){
+ let anchors
+ ;[x,goal,anchors,balls]=levels[level]
+ y=170;vx=vy=pull=sel=elapsed=0;drag=null;mode='ready'
+ pins=anchors.map((a,i)=>({x:a,y:49+55*i,cut:0,shift:0}))
+ $('stage').textContent='ORDER 0'+(level+1)+' / 08'
+ $('score').textContent='0'+level+' / 08'
+ for(const id of ['left','right','reset'])$(id).hidden=false
+ $('next').hidden=true
+ message(['Slide blind 1 right to cut the cord. Land the candle on the cake.','Cut blind 2 first. Time the last cut as the candle swings left.','Black balloons swallow flames. Hold a blind to slow time.','Each eye pulls toward the slide. Two opposite pulls cancel.','Try doubling the pull to curve around the balloon.','The middle is hungry. Swing out and bend the fall back.','Slip past both balloons. Watch the dotted path.','One last wish. Leave the room before they start singing.'][level])
+}
+function cut(d){
+ if(!['ready','swing'].includes(mode))return
+ drag=null
+ let p=pins[sel];p.cut=d;pull+=d
+ sel=pins.findIndex(q=>!q.cut)
+ if(sel<0){mode='fall';message(pull?'The eyes pull '+(pull>0?'right.':'left.'):'The eyes cancel each other out.')}
+ else{
+ mode='swing';let q=pins[sel];radius=Math.hypot(x-q.x,y-q.y);angle=Math.atan2(x-q.x,y-q.y);omega=0
+ message('Pull '+(d>0?'→':'←')+' ×1. Slide the same way to double it, or reverse to cancel.')
+ }
+}
+function end(win){
+ mode=win?'won':'miss';elapsed=0
+ if(!win){message('Wish returned. Rewinding…');return}
+ $('score').textContent='0'+(level+1)+' / 08'
+ message(level===7?'All eight candles are lit. A ninth voice sings from inside the cake.':'Wish accepted. '+['Someone claps under the floor.','The chairs turn toward you.','A shadow asks for seconds.','The mirrors fog from within.','Every fork points north.','The ceiling starts to breathe.','One empty chair remains.'][level])
+ for(const id of ['left','right','reset'])$(id).hidden=true
+ $('next').hidden=false;$('next').textContent=level===7?'PLAY AGAIN ↻':'NEXT ORDER →'
+}
+function step(dt){
+ elapsed+=dt
+ for(const p of pins)if(p.cut)p.shift+=dt*900*p.cut
+ if(mode==='miss'&&elapsed>.95)init()
+ if(mode==='swing'){
+ let q=pins[sel]
+ omega-=700/radius*Math.sin(angle)*dt;angle+=omega*dt
+ x=q.x+radius*Math.sin(angle);y=q.y+radius*Math.cos(angle)
+ vx=radius*omega*Math.cos(angle);vy=-radius*omega*Math.sin(angle)
+ }
+ if(mode==='fall'){
+ vx+=260*pull*dt;vy+=700*dt;x+=vx*dt;y+=vy*dt
+ if(balls.some(([a,b])=>Math.hypot(x-a,y-b)<22))end(false)
+ else if(y>=294&&Math.abs(x-goal)<=34&&y<300){y=294;end(true)}
+ else if(y>339||x<0||x>340)end(false)
+ }
+}
+function box(a,b,w,h,color=ink){c.fillStyle=color;c.fillRect(a,b,w,h)}
+function circle(a,b,r,color=ink){c.fillStyle=color;c.beginPath();c.arc(a,b,r,0,tau);c.fill()}
+function line(a,b,u,v,w=1,color=ink){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke()}
+function print(s,a,b,size=12,color=ink){c.textAlign='center';c.fillStyle=color;c.font='bold '+size+'px monospace';c.fillText(s,a,b)}
+function eye(a,b,awake){
+ c.save();c.translate(a,b);c.scale(1,awake?.62:.09);circle(0,0,20);circle(0,0,17,paper);circle(Math.sign(x-a)*4,0,11);circle(1,-4,3,paper);c.restore()
+ for(let i=-2;i<=2;i++)line(a+i*7,b- (awake?11:1),a+i*9,b-(awake?18:6),1.5)
+}
+function draw(t){
+ box(0,0,340,354,paper)
+ for(let a=5;a<340;a+=7)for(let b=8;b<310;b+=7)box(a,b,1,1,'#ccc')
+ for(let i=0;i<17;i++){
+ let a=i*20,b=5+12*Math.sin(i*Math.PI/17)
+ line(a,b,a+20,5+12*Math.sin((i+1)*Math.PI/17))
+ for(let j=0;j<12;j+=i%2?2:1)box(a+2+j*.65,b+j,16-j*1.3,1)
+ }
+ for(let k of [-1,1]){
+ let a=170+k*141
+ for(let j=0;j<86;j++){
+ let u=a+k*(Math.sin(j*.09+t*.001)*13- j*.35),v=350-j*2.4
+ circle(u,v,15-j*.14)
+ if(j%5===0)circle(u-k*(9-j*.09),v,3-j*.025,paper)
+ }
+ let n=pins.filter(p=>p.cut===k).length
+ eye(a,146,n);if(n)print('×'+n,a,177)
+ }
+ for(let p of pins)if(!p.cut){line(p.x,p.y,x,y-14,2);circle(p.x,p.y,5)}
+ pins.forEach((p,i)=>{
+ let b=p.y-20,off=p.cut?p.shift:drag&&sel===i?drag.dx:0
+ if(Math.abs(off)>350)return
+ c.save();c.translate(off,0)
+ box(0,b,340,40,ink);box(1,b+1,338,36,paper)
+ for(let j=0;j<340;j+=4)box(j,b+31,2,5)
+ for(let j=0;j<340;j+=20)print(j<170?'‹':'›',j+10,b+22,19,gray)
+ box(147,b+3,46,26,i===sel?ink:paper);print('0'+(i+1),170,b+22,17,i===sel?paper:ink)
+ circle(p.x,p.y,7);circle(p.x,p.y,3,paper);c.restore()
+ })
+ for(let [a,b] of balls){
+ line(a,b,a+5,b+34,1);circle(a,b,16);box(a-3,b+15,6,4)
+ circle(a-6,b-7,3,paper);print('×',a,b+7,17,paper)
+ }
+ let g=goal
+ box(g-36,305,72,30);box(g-34,307,68,25,paper)
+ for(let i=-30;i<=30;i+=10)circle(g+i,309,5)
+ for(let i=-32;i<33;i+=4)box(g+i,326,2,4)
+ print('8',g,325,14)
+ box(g-44,335,88,3);box(g-16,340,32,3)
+ if(mode==='swing'||(mode==='ready'&&pins.length===1)){
+ for(let d of [-1,1]){
+ if(drag&&Math.abs(drag.dx)>4&&Math.sign(drag.dx)!==d)continue
+ for(let f=.05;f<1.3;f+=.045){
+ let a=x+vx*f+130*(pull+d)*f*f,b=y+vy*f+350*f*f
+ if(b>294){print(d<0?'←':'→',a,290,16);break}
+ circle(a,b,1.6,gray)
+ }
+ }
+ }
+ box(x-6,y-10,12,21);box(x-4,y-9,8,18,paper)
+ for(let j=-5;j<10;j+=6)line(x-4,y+j,x+4,y+j-4,2)
+ line(x,y-10,x,y-15,2);circle(x,y-18,5)
+ for(let j=0;j<9;j++)box(x-4+j*.5+Math.sin(t*.01)*j*.22,y-19-j,9-j,1)
+ circle(x,y-17,2,paper)
+ if(mode==='won')for(let i=0;i<36;i++){
+ let a=i*2.4,r=(elapsed*80+i*9)%130
+ print(i%2?'*':'+',x+Math.cos(a)*r,y-Math.abs(Math.sin(a))*r,13)
+ }
+}
+function frame(t){
+ let dt=Math.min(.04,(t-stamp)/1000)*(drag?.18:1);stamp=t
+ while(dt>0){let h=Math.min(dt,.004);step(h);dt-=h}
+ draw(t);requestAnimationFrame(frame)
+}
+board.addEventListener('pointerdown',e=>{
+ if(drag||!['ready','swing'].includes(mode))return
+ let rect=board.getBoundingClientRect(),b=(e.clientY-rect.top)*354/rect.height
+ let i=pins.findIndex(p=>!p.cut&&Math.abs(p.y-b)<27)
+ if(i<0)return
+ sel=i;drag={id:e.pointerId,start:e.clientX,dx:0};board.setPointerCapture(e.pointerId)
+})
+board.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ drag.dx=(e.clientX-drag.start)*340/board.getBoundingClientRect().width
+ if(Math.abs(drag.dx)>=34)cut(Math.sign(drag.dx))
+})
+board.addEventListener('lostpointercapture',e=>{if(drag&&drag.id===e.pointerId)drag=null})
+$('left').addEventListener('click',()=>cut(-1))
+$('right').addEventListener('click',()=>cut(1))
+$('reset').addEventListener('click',init)
+$('next').addEventListener('click',()=>{level=(level+1)%8;init()})
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+ if(e.key.startsWith('Arrow'))e.preventDefault()
+ if(e.key==='Enter'&&mode==='won'){e.preventDefault();$('next').click()}
+ else if(e.key.toLowerCase()==='r')init()
+ else if(e.key==='ArrowRight')cut(1)
+ else if(e.key==='ArrowLeft')cut(-1)
+ else if(mode==='ready'&&['ArrowUp','ArrowDown'].includes(e.key))sel=(sel+1)%pins.length
+})
+init();requestAnimationFrame(frame)
+</script>
+</body>
+</html>

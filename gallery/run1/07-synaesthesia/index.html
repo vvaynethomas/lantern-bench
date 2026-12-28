@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Letter Choir — apologies posted as music</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#17120f;color:#f3e6cf;font-family:Georgia,"Times New Roman",serif}
+body{display:flex;flex-direction:column;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+header{padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+h1{font-size:17px;margin:0;letter-spacing:.14em;text-transform:uppercase;font-weight:400}
+#hud{font-size:13px;opacity:.85;font-family:"Courier New",monospace}
+#letter{margin:0 12px;padding:10px 14px;background:#efe0bf;color:#2a1c12;border-radius:2px;min-height:96px;font-size:clamp(15px,3.6vw,21px);line-height:1.35;box-shadow:0 3px 0 #8a6a45;transform:rotate(-.4deg)}
+#letter b{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:4px;font-weight:400}
+.w{transition:all .25s}
+.w.h{opacity:.13;filter:blur(2px)}
+.w.s{font-style:italic;font-weight:bold}
+.w.l{opacity:.5;text-decoration:line-through;text-decoration-thickness:2px}
+#stage{position:relative;flex:1;min-height:0;margin-top:8px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fb{position:absolute;left:0;right:0;top:8%;text-align:center;font-size:22px;letter-spacing:.2em;pointer-events:none;opacity:0;font-style:italic}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(23,18,15,.9);gap:12px}
+#ov[hidden]{display:none}
+#ov h2{margin:0;font-size:clamp(24px,7vw,40px);font-weight:400;letter-spacing:.08em}
+#ov p{margin:0;max-width:420px;line-height:1.45;font-size:15px;opacity:.9}
+button{font:inherit;font-size:18px;padding:12px 28px;background:#c8412b;color:#fff3df;border:0;border-radius:2px;cursor:pointer;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 3px 0 #6c1f12}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #6c1f12}
+footer{padding:6px 10px 8px;text-align:center;font-size:11px;opacity:.65;font-family:"Courier New",monospace}
+</style>
+</head>
+<body>
+<header><h1>Dead Letter Choir</h1><div id="hud"></div></header>
+<div id="letter"><b id="to"></b><span id="txt"></span></div>
+<div id="stage">
+<canvas id="cv"></canvas>
+<div id="fb"></div>
+<div id="ov"><h2>The Unsent Post</h2>
+<p>Each apology is a letter that never left. Hit the pigeonholes as the notes touch the postmark and the letter sings itself aloud, word by word. Keys: D F J K (or 1 2 3 4, or arrows). Touch: tap a column. Deliver 60% or the letter is returned to sender.</p>
+<p id="best"></p>
+<button id="go">Open the post</button></div>
+</div>
+<footer>Seed TX-A-POSTAL-SER · transformation: synaesthesia</footer>
+<script>
+(function(){
+document.title="Dead Letter Choir — apologies posted as music";
+var LETTERS=[
+["To my brother","I should have called you back that winter instead of letting the silence grow into a wall between us"],
+["To the girl from number nine","I am sorry I laughed when you read your poem aloud because it was the bravest thing in that room"],
+["To my old teacher","You believed in me and I never said thank you and I stopped writing and I am sorry for that too"],
+["To the neighbour","The fence was yours and I knew it and I let you think the fault was mine for fifteen years"],
+["To Mum","I said the cruel thing on purpose and I watched it land and I have heard it every night since"],
+["To the friend I forgot","Your birthday passed and then another and then a hundred days and I kept meaning to write it all down"]];
+var cv=document.getElementById("cv"),g=cv.getContext("2d");
+var $=function(i){return document.getElementById(i)};
+var ov=$("ov"),fb=$("fb");
+var W=0,H=0,dpr=1;
+var ctx=null,master=null,delay=null;
+var state="title",li=0,notes=[],words=[],spans=[],endT=0,hits=0,total=0,combo=0,best=0,streak=0;
+var press=[0,0,0,0],parts=[],hue=30,bgHue=30;
+var FALL=1.7,WIN=.15,PERF=.06;
+var HUES=[8,42,150,215];
+var SC=[0,2,4,7,9,12,14,16];
+try{best=+localStorage.getItem("dlc_best")||0}catch(e){}
+function showBest(){$("best").textContent=best?"Furthest post: "+best+" letter"+(best>1?"s":"")+" delivered.":""}
+showBest();
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}
+window.addEventListener("resize",resize);resize();
+
+function initAudio(){
+ if(!ctx){var A=window.AudioContext||window.webkitAudioContext;ctx=new A();
+  master=ctx.createGain();master.gain.value=.7;master.connect(ctx.destination);
+  delay=ctx.createDelay(1);delay.delayTime.value=.27;var fbk=ctx.createGain();fbk.gain.value=.38;
+  var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1800;
+  delay.connect(lp);lp.connect(fbk);fbk.connect(delay);lp.connect(master);}
+ if(ctx.state==="suspended")ctx.resume();
+}
+function tone(f,t,d,type,v,send){
+ var o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.value=f;
+ a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.01);a.gain.exponentialRampToValueAtTime(.0008,t+d);
+ o.connect(a);a.connect(master);if(send){a.connect(delay)}o.start(t);o.stop(t+d+.05);
+}
+function freqOf(n,lane,root){return 220*Math.pow(2,(root+SC[Math.min(7,lane+(n.up?1:0))])/12)}
+function playHit(n,perfect){
+ var t=ctx.currentTime,f=freqOf(n,n.lane,LROOT);
+ tone(f,t,.7,"triangle",.28,true);tone(f*2,t,.4,"sine",perfect?.14:.06,true);
+ if(perfect)tone(f*3,t,.25,"sine",.05,true);
+}
+function playMiss(){
+ var t=ctx.currentTime,o=ctx.createOscillator(),a=ctx.createGain();
+ o.type="sawtooth";o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(48,t+.25);
+ a.gain.setValueAtTime(.12,t);a.gain.exponentialRampToValueAtTime(.001,t+.28);
+ o.connect(a);a.connect(master);o.start(t);o.stop(t+.3);
+}
+function kick(t,v){
+ var o=ctx.createOscillator(),a=ctx.createGain();o.type="sine";
+ o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
+ a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+.25);
+ o.connect(a);a.connect(master);o.start(t);o.stop(t+.3);
+}
+function stampSound(ok){
+ var t=ctx.currentTime;
+ if(ok){[0,4,7,12].forEach(function(s,i){tone(330*Math.pow(2,s/12),t+i*.09,1.2,"triangle",.22,true)})}
+ else{[0,-1,-3].forEach(function(s,i){tone(196*Math.pow(2,s/12),t+i*.22,.9,"sawtooth",.1,false)})}
+}
+
+var LROOT=0;
+function rnd(seed){var s=seed>>>0||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function startLetter(){
+ var L=LETTERS[li%LETTERS.length];var round=Math.floor(li/LETTERS.length);
+ $("to").textContent="Letter "+(li+1)+" · "+L[0]+" · never sent";
+ words=L[1].split(" ");var txt=$("txt");txt.innerHTML="";spans=[];
+ words.forEach(function(w,i){var s=document.createElement("span");s.className="w h";s.textContent=w+" ";txt.appendChild(s);spans.push(s)});
+ var bpm=78+li*5+round*6;if(bpm>150)bpm=150;
+ var beat=60/bpm,step=beat/2,r=rnd(li*977+13);
+ LROOT=[0,-2,3,5,-4,7][li%6];
+ notes=[];var t=ctx.currentTime+2.2,last=-1,rep=0;
+ var t0=t;
+ for(var i=0;i<words.length;i++){
+  var lane=Math.floor(r()*4);
+  if(lane===last){rep++;if(rep>1){lane=(lane+1+Math.floor(r()*3))%4;rep=0}}else rep=0;
+  last=lane;
+  notes.push({time:t,lane:lane,w:i,up:r()<.35,st:0});
+  t+=step*(r()<.5?1:2);
+ }
+ endT=t+.6;
+ for(var b=t0-beat*2;b<endT;b+=beat){kick(b,.35)}
+ for(var c=t0;c<endT;c+=beat*2){tone(55*Math.pow(2,LROOT/12)*2,c,beat*1.6,"sine",.16,false)}
+ hits=0;total=notes.length;combo=0;state="play";ov.hidden=true;hud();
+}
+function hud(){$("hud").textContent="hits "+hits+"/"+total+" · streak "+combo+" · delivered "+streak}
+function say(t,c){fb.textContent=t;fb.style.color=c;fb.style.opacity=1;fb.style.transition="none";
+ requestAnimationFrame(function(){fb.style.transition="opacity .6s";fb.style.opacity=0})}
+function pushLane(l){
+ if(state!=="play"||!ctx)return;
+ press[l]=1;var now=ctx.currentTime,pick=null,bd=9;
+ for(var i=0;i<notes.length;i++){var n=notes[i];if(n.lane!==l||n.st)continue;
+  var d=Math.abs(n.time-now);if(d<bd){bd=d;pick=n}}
+ if(pick&&bd<=WIN){
+  var p=bd<=PERF;pick.st=p?2:1;hits++;combo++;
+  spans[pick.w].className="w s";spans[pick.w].style.color="hsl("+HUES[l]+",70%,34%)";
+  playHit(pick,p);burst(l,p);hue=HUES[l];say(p?"PERFECT":"posted",p?"#ffd36a":"#f3e6cf");hud();
+ }else{playMiss();combo=0;hud()}
+}
+function burst(l,big){
+ var x=laneX(l),y=hitY();
+ for(var i=0;i<(big?26:14);i++){var a=Math.random()*6.283,s=60+Math.random()*(big?260:160);
+  parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:1,h:HUES[l]})}
+}
+function laneW(){return W/4}
+function laneX(l){return laneW()*(l+.5)}
+function hitY(){return H*.82}
+function checkMiss(){
+ var now=ctx.currentTime;
+ for(var i=0;i<notes.length;i++){var n=notes[i];
+  if(!n.st&&now-n.time>WIN){n.st=-1;combo=0;spans[n.w].className="w l";playMiss();hud()}}
+ if(now>endT)finish();
+}
+function finish(){
+ state="end";var ratio=hits/total,ok=ratio>=.6;
+ ov.hidden=false;stampSound(ok);var pc=Math.round(ratio*100);
+ if(ok){streak++;if(streak>best){best=streak;try{localStorage.setItem("dlc_best",best)}catch(e){}}
+  ov.innerHTML="<h2 style='color:#7fd18b'>DELIVERED</h2><p>"+pc+"% of the apology was heard. Somewhere, a door opens a little.</p><button id='go'>Next letter</button>";
+  $("go").onclick=function(){li++;initAudio();startLetter()};
+ }else{
+  var shown=streak;streak=0;
+  ov.innerHTML="<h2 style='color:#e0705a'>RETURNED TO SENDER</h2><p>Only "+pc+"% was heard. You delivered "+shown+" letter"+(shown===1?"":"s")+" before this one. The words go back in the drawer.</p><button id='go'>Try again</button>";
+  $("go").onclick=function(){li=0;initAudio();startLetter()};
+ }
+ showBest();hud();
+}
+$("go").onclick=function(){initAudio();li=0;streak=0;startLetter()};
+
+function draw(){
+ requestAnimationFrame(draw);
+ var now=ctx?ctx.currentTime:0;
+ var dh=((hue-bgHue+540)%360)-180;bgHue+=dh*.04;
+ g.fillStyle="hsl("+bgHue+",30%,9%)";g.fillRect(0,0,W,H);
+ var hy=hitY(),lw=laneW();
+ for(var l=0;l<4;l++){
+  press[l]*=.9;
+  var gr=g.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,"hsla("+HUES[l]+",60%,40%,.03)");gr.addColorStop(1,"hsla("+HUES[l]+",60%,40%,"+(.14+press[l]*.3)+")");
+  g.fillStyle=gr;g.fillRect(l*lw+3,0,lw-6,H);
+  g.strokeStyle="hsla("+HUES[l]+",50%,60%,.35)";g.lineWidth=2;g.strokeRect(l*lw+3,hy-26,lw-6,52);
+  g.fillStyle="hsla("+HUES[l]+",70%,70%,.7)";g.font="13px Courier New";g.textAlign="center";
+  g.fillText(["D","F","J","K"][l],laneX(l),H-10);
+ }
+ g.strokeStyle="rgba(243,230,207,.5)";g.setLineDash([6,6]);g.beginPath();g.moveTo(0,hy);g.lineTo(W,hy);g.stroke();g.setLineDash([]);
+ if(state==="play"||state==="end"){
+  for(var i=0;i<notes.length;i++){var n=notes[i];
+   var y=hy-(n.time-now)/FALL*hy;
+   if(y<-30||y>H+30)continue;
+   if(n.st>0)continue;
+   var x=laneX(n.lane),w=lw*.62,h=34;
+   g.save();g.translate(x,y);
+   if(n.st<0){g.globalAlpha=.3}
+   g.fillStyle="hsl("+HUES[n.lane]+",65%,"+(n.up?66:52)+"%)";
+   g.beginPath();g.moveTo(-w/2,-h/2);g.lineTo(w/2,-h/2);g.lineTo(w/2,h/2);g.lineTo(0,h/4);g.lineTo(-w/2,h/2);g.closePath();g.fill();
+   g.strokeStyle="rgba(0,0,0,.35)";g.stroke();
+   g.restore();
+  }
+  if(state==="play")checkMiss();
+ }
+ for(var k=parts.length-1;k>=0;k--){var p=parts[k];p.life-=.022;if(p.life<=0){parts.splice(k,1);continue}
+  p.x+=p.vx*.016;p.y+=p.vy*.016;p.vy+=6;
+  g.fillStyle="hsla("+p.h+",80%,65%,"+p.life+")";g.fillRect(p.x,p.y,4,4)}
+}
+draw();
+
+var KM={d:0,f:1,j:2,k:3,"1":0,"2":1,"3":2,"4":3,arrowleft:0,arrowdown:1,arrowup:2,arrowright:3};
+window.addEventListener("keydown",function(e){
+ if(e.repeat)return;var k=e.key.toLowerCase();
+ if(k in KM){e.preventDefault();pushLane(KM[k]);return}
+ if((k===" "||k==="enter")&&!ov.hidden){e.preventDefault();var b=$("go");if(b)b.click()}
+});
+cv.addEventListener("pointerdown",function(e){
+ e.preventDefault();var r=cv.getBoundingClientRect();
+ pushLane(Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4))));
+});
+})();
+</script>
+</body>
+</html>

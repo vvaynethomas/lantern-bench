@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Lullaby Bench</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#14081f;color:#f5f0ff;font-family:"Courier New",Courier,monospace;text-transform:uppercase;letter-spacing:1px}
+body{padding:12px 16px 24px;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+main{width:100%;max-width:520px;min-width:0}
+h1{font-size:22px;margin:4px 0 8px;color:#ff3b7f;text-shadow:3px 3px 0 #3d2466}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:4px solid #7a5cff;background:#14081f}
+.meter{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+.bar{flex:1;height:14px;border:3px solid #7a5cff;background:#14081f}
+.fill{height:100%;width:15%;background:#2ee6c8}
+.fill.hot{background:#ff3b7f}
+.bench{display:flex;align-items:center;gap:8px;margin:8px 0;min-height:56px}
+.slot{width:52px;height:52px;border:3px dashed #7a5cff;display:flex;align-items:center;justify-content:center;font-size:11px;color:#7a5cff}
+.slot canvas{width:40px;height:40px;border:0}
+.msg{flex:1;min-width:0;font-size:13px;line-height:1.3;min-height:3.9em;color:#ffe14d}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.it{font:inherit;text-transform:uppercase;color:#f5f0ff;background:#3d2466;border:3px solid #7a5cff;box-shadow:4px 4px 0 #14081f,4px 4px 0 1px #7a5cff;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;min-width:0}
+.it canvas{width:40px;height:40px;border:0}
+.it.sel{background:#ff3b7f;border-color:#ffe14d}
+.it.new{border-color:#2ee6c8}
+.it:focus-visible,.btn:focus-visible{outline:3px solid #ffe14d;outline-offset:2px}
+.row{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.btn{font:inherit;text-transform:uppercase;font-weight:bold;color:#14081f;background:#2ee6c8;border:3px solid #f5f0ff;padding:8px 12px;cursor:pointer;box-shadow:4px 4px 0 #3d2466}
+.btn:disabled{background:#3d2466;color:#7a5cff;border-color:#7a5cff;cursor:default}
+.btn.alt{background:#ffe14d}
+details{font-size:12px;line-height:1.4;margin:8px 0;color:#f5f0ff}
+summary{cursor:pointer;color:#2ee6c8}
+footer{margin-top:16px;font-size:11px;color:#7a5cff;text-align:center;max-width:520px}
+#veil{position:fixed;inset:0;background:#14081f;display:flex;align-items:center;justify-content:center;z-index:5;padding:16px}
+#veil div{max-width:400px;border:4px solid #ff3b7f;padding:16px;background:#3d2466}
+#veil p{font-size:14px;line-height:1.4}
+#veil.gone{display:none}
+</style>
+</head>
+<body>
+<div id="veil"><div>
+<h1>THE LAST LULLABY BENCH</h1>
+<p>Pair up scraps from the party floor. Every piece has a note: listen to what they do together.</p>
+<button class="btn" id="go">WIND THE KEY</button>
+</div></div>
+<main>
+<h1>THE LAST LULLABY BENCH</h1>
+<canvas id="cv" width="96" height="64"></canvas>
+<div class="meter"><span>UNDER THE TABLE</span><div class="bar"><div class="fill" id="fill"></div></div></div>
+<div class="bench">
+<div class="slot" id="sa">A</div><span>+</span><div class="slot" id="sb">B</div>
+<div class="msg" id="msg">Tap two pieces.</div>
+</div>
+<div class="tray" id="tray"></div>
+<div class="row">
+<button class="btn alt" id="unmake" disabled>UNMAKE</button>
+<button class="btn" id="clear">CLEAR</button>
+<button class="btn" id="reset">START OVER</button>
+</div>
+<details><summary>HOW IT WORKS</summary>
+<p>Goal: build the LULLABY BOX. Tap two pieces to join them. Wrong pairs only clang; nothing is lost. Crafted pieces can be UNMADE back into their parents (select one, press UNMAKE, or key U).</p>
+<p>The cylinder plays every piece you hold. Notes that grind together (close or tritone steps) feed the thing under the table; sweet ones starve it. Hold fewer sour pieces. At full dread the lights drop, your last craft comes undone, and it eases back.</p>
+<p>Keys: 1-9 pick a piece, U unmake, Esc clear.</p>
+</details>
+</main>
+<footer>Seed TX-COSMIC-HORRO · transformation: synaesthesia · mechanic: crafting by combination</footer>
+<script>
+(function(){
+document.title="The Last Lullaby Bench";
+var PAL=['#14081f','#3d2466','#ff3b7f','#2ee6c8','#ffe14d','#f5f0ff','#7a5cff','#ff8a3d'];
+var G={
+bell:".###.#####################..#..",
+ribbon:"#...###.##.###.##.###...#",
+balloon:".###.##################.###...#..",
+candle:"..#....#...###..###..###.",
+spoon:".###..###...#....#....#..",
+teeth:"#.#.######.#.#.######.#.#",
+hat:"..#...###..###.###########",
+pin:"..#....#....#....#...###.",
+cake:"..#...###.###############",
+gen:"#####.###.#.#.#.###.#####"
+};
+var rows={bell:[".###.","#####","#####","#####","..#.."],ribbon:["#...#","##.##",".###.","##.##","#...#"],balloon:[".###.","#####","#####",".###.","..#.."],candle:["..#..","..#..",".###.",".###.",".###."],spoon:[".###.",".###.","..#..","..#..","..#.."],teeth:["#.#.#","#####","#.#.#","#####","#.#.#"],hat:["..#..",".###.",".###.","#####","#####"],pin:["..#..","..#..","..#..","..#..",".###."],cake:["..#..",".###.","#####","#####","#####"],gen:["#####","#.#.#","##.##","#.#.#","#####"]};
+for(var gk in rows)G[gk]=rows[gk].join("");
+var ITEMS={
+bell:{n:"BELL",note:0,w:"triangle",c:3,g:"bell"},
+ribbon:{n:"RIBBON",note:4,w:"sine",c:2,g:"ribbon"},
+balloon:{n:"BALLOON",note:7,w:"triangle",c:7,g:"balloon"},
+candle:{n:"CANDLE",note:0,w:"square",c:4,g:"candle",o:1},
+spoon:{n:"SPOON",note:3,w:"square",c:5,g:"spoon"},
+teeth:{n:"MILK TEETH",note:1,w:"sawtooth",c:5,g:"teeth"},
+hat:{n:"PARTY HAT",note:9,w:"triangle",c:6,g:"hat"},
+pin:{n:"PIN",note:11,w:"square",c:2,g:"pin"},
+cake:{n:"CAKE",note:5,w:"sine",c:7,g:"cake"},
+chime:{n:"CHIME",note:4,w:"sine",c:3,g:"gen"},
+lantern:{n:"LANTERN",note:7,w:"triangle",c:4,g:"gen"},
+tines:{n:"TINES",note:4,w:"triangle",c:3,g:"gen"},
+rattle:{n:"RATTLE",note:3,w:"sawtooth",c:2,g:"gen"},
+hush:{n:"HUSH",note:8,w:"sine",c:6,g:"gen"},
+glow:{n:"GLOW",note:5,w:"sine",c:4,g:"gen"},
+slice:{n:"SLICE",note:11,w:"sawtooth",c:2,g:"gen"},
+box:{n:"LULLABY BOX",note:0,w:"triangle",c:3,g:"gen"}
+};
+var R={
+"bell|ribbon":["chime",-4,"A CHIME. SWEET. DREAD EASES."],
+"balloon|candle":["lantern",-4,"A LANTERN. WARM AND CONSONANT."],
+"chime|lantern":["tines",-4,"TINES. COMB-TEETH THAT SING."],
+"spoon|teeth":["rattle",9,"A RATTLE. IT SOUNDS WRONG. IT IS NEEDED."],
+"hat|rattle":["hush",9,"HUSH. A SOUR NOTE. THE FLOOR LISTENS."],
+"cake|candle":["glow",-3,"GLOW. A SMALL KINDNESS."],
+"cake|pin":["slice",10,"SLICE. IT SCREAMS A LITTLE. UNMAKE IT."],
+"hush|tines":["box",0,"THE LULLABY BOX."]
+};
+var tray,sel,dread,last,uid,won,lights,pulses,ac,master,dr1,dr2,drg,tPrev,phase;
+var $=function(i){return document.getElementById(i)};
+function glyph(cv,g,col){var x=cv.getContext("2d");x.clearRect(0,0,5,5);x.fillStyle=PAL[col];var s=G[g];for(var i=0;i<25;i++)if(s[i]==="#")x.fillRect(i%5,Math.floor(i/5),1,1)}
+function mk(id,from){uid++;return{u:uid,id:id,from:from||null}}
+function reset(){uid=0;tray=["bell","ribbon","balloon","candle","spoon","teeth","hat","pin","cake"].map(function(i){return mk(i)});sel=[];dread=15;last=null;won=false;lights=0;pulses={};phase=0;$("msg").textContent="Tap two pieces.";stopWin();render()}
+function freq(it){var d=ITEMS[it.id];return 261.63*Math.pow(2,(d.note+(d.o||0)*12)/12)}
+function diss(a,b){var d=Math.abs(ITEMS[a.id].note-ITEMS[b.id].note)%12;d=Math.min(d,12-d);return d===1||d===2||d===6}
+function tone(f,dur,type,vol,delay){if(!ac)return;var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.05)}
+function noise(dur,vol){if(!ac)return;var n=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);var s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=vol;s.connect(g);g.connect(master);s.start()}
+function playIt(e,vol){var d=ITEMS[e.id];tone(freq(e),0.5,d.w,vol||0.12);pulses[e.u]=performance.now()}
+function render(){
+var t=$("tray");t.textContent="";
+tray.forEach(function(e,i){var d=ITEMS[e.id];var b=document.createElement("button");b.className="it"+(sel.indexOf(e)>=0?" sel":"")+(e.from?" new":"");b.type="button";
+var c=document.createElement("canvas");c.width=5;c.height=5;glyph(c,d.g,d.c);b.appendChild(c);
+var s=document.createElement("span");s.textContent=(i<9?(i+1)+" ":"")+d.n;b.appendChild(s);
+b.addEventListener("click",function(){pick(e)});t.appendChild(b)});
+["sa","sb"].forEach(function(id,i){var s=$(id);s.textContent="";if(sel[i]){var d=ITEMS[sel[i].id];var c=document.createElement("canvas");c.width=5;c.height=5;glyph(c,d.g,d.c);s.appendChild(c)}else s.textContent=i?"B":"A"});
+$("unmake").disabled=!(sel.length===1&&sel[0].from);
+$("fill").style.width=Math.max(2,dread)+"%";$("fill").className="fill"+(dread>60?" hot":"")}
+function pick(e){if(won)return;var i=sel.indexOf(e);if(i>=0){sel.splice(i,1);render();return}
+sel.push(e);playIt(e,0.16);render();if(sel.length===2)setTimeout(combine,260)}
+function combine(){if(sel.length<2)return;var a=sel[0],b=sel[1];var key=[a.id,b.id].sort().join("|");var r=R[key];
+if(diss(a,b)){tone(freq(a)*1.01,0.5,"sawtooth",0.07,0.02)}
+tone(freq(b),0.5,ITEMS[b.id].w,0.12);
+if(r){tray=tray.filter(function(x){return x!==a&&x!==b});var n=mk(r[0],[a,b]);tray.push(n);last=n;dread=Math.max(0,Math.min(100,dread+r[1]));$("msg").textContent=r[2];
+var f=freq(n);tone(f,0.4,ITEMS[n.id].w,0.15,0.15);tone(f*1.5,0.4,"triangle",0.1,0.3);tone(f*2,0.6,"sine",0.1,0.45);pulses[n.u]=performance.now();
+if(r[0]==="box"){win()}}
+else{dread=Math.min(100,dread+3);noise(0.2,0.12);$("msg").textContent="THEY ONLY QUARREL. "+(diss(a,b)?"A SOUR PAIR. ":"")+"NOTHING LOST."}
+sel=[];render();if(dread>=100)lightsOut()}
+function unmake(){if(sel.length!==1||!sel[0].from)return;var e=sel[0];tray=tray.filter(function(x){return x!==e});tray=tray.concat(e.from);dread=Math.min(100,dread+2);sel=[];$("msg").textContent="UNMADE. THE PARTS COME BACK.";tone(freq(e),0.3,"square",0.08);render()}
+function lightsOut(){lights=performance.now();noise(1.2,0.3);tone(55,1.5,"sawtooth",0.2);
+if(last&&tray.indexOf(last)>=0){var e=last;tray=tray.filter(function(x){return x!==e});tray=tray.concat(e.from);$("msg").textContent="LIGHTS OUT. YOUR LAST CRAFT CAME UNDONE."}else $("msg").textContent="LIGHTS OUT. IT RECEDES.";
+last=null;dread=40;sel=[];render()}
+var winT=null;
+function win(){won=true;dread=0;$("msg").textContent="THE BOX PLAYS. THE ROOM EXHALES. TAP START OVER TO BUILD AGAIN.";var m=[0,4,7,12,7,4,0,-5,0,4,7,4,0,-5,-3,0];
+function run(){m.forEach(function(n,i){tone(261.63*Math.pow(2,n/12),0.5,"triangle",0.14,i*0.35)})}
+run();winT=setInterval(run,m.length*350+400)}
+function stopWin(){if(winT){clearInterval(winT);winT=null}}
+function start(){$("veil").className="gone";try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0.7;master.connect(ac.destination);
+var lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=400;lp.connect(master);drg=ac.createGain();drg.gain.value=0;drg.connect(lp);
+dr1=ac.createOscillator();dr1.type="sawtooth";dr1.frequency.value=65.4;dr2=ac.createOscillator();dr2.type="sawtooth";dr2.frequency.value=65.4;dr1.connect(drg);dr2.connect(drg);dr1.start();dr2.start();
+tone(261.63,0.4,"triangle",0.12);tone(392,0.5,"triangle",0.12,0.15)}catch(e){ac=null}}
+function frame(now){
+var dt=tPrev?Math.min(0.1,(now-tPrev)/1000):0;tPrev=now;
+if(!won){var d=0,c=0;for(var i=0;i<tray.length;i++)for(var j=i+1;j<tray.length;j++){if(diss(tray[i],tray[j]))d++;else c++}
+dread=Math.max(0,Math.min(100,dread+dt*(0.05+0.015*d-0.006*c)));if(dread>=100&&!lights)lightsOut();if(lights&&now-lights>1200)lights=0;}
+var per=6*(1-dread/200);var np=phase+dt/per;
+if(!won){var n=tray.length;tray.forEach(function(e,i){var p=(i+0.5)/n;if((np>=1?(p>phase||p<=np-1):(p>phase&&p<=np)))playIt(e,0.05)})}
+phase=np%1;
+if(ac){drg.gain.value=won?0:Math.min(0.2,dread/100*0.2);dr2.detune.value=dread*3}
+draw(now);$("fill").style.width=Math.max(2,dread)+"%";$("fill").className="fill"+(dread>60?" hot":"");
+requestAnimationFrame(frame)}
+var cx=$("cv").getContext("2d");
+function R2(x,y,w,h,c){cx.fillStyle=PAL[c];cx.fillRect(Math.floor(x),Math.floor(y),w,h)}
+function draw(now){
+R2(0,0,96,64,0);
+if(lights&&now-lights<1200){R2(0,0,96,64,0);for(var k=0;k<30;k++)R2(Math.random()*96,Math.random()*64,2,2,Math.random()<.5?2:1);if(Math.floor(now/120)%2){return}}
+R2(4,4,88,32,1);
+for(var r=0;r<12;r++)R2(4,6+r*2,88,1,0);
+var n=tray.length;
+tray.forEach(function(e,i){var d=ITEMS[e.id];var x=4+(i+0.5)/n*88;var row=d.note%12;var y=6+(11-row)*2;var age=now-(pulses[e.u]||-9999);
+R2(x-1,y-1,3,3,d.c);if(age<300){var s=Math.floor(6-age/60);if(s>0)R2(x-s/2,y-s/2,s,s,5)}});
+R2(4+phase*88,4,1,32,5);
+if(won){for(var i=0;i<24;i++){var h=6+Math.floor(10+10*Math.sin(now/200+i*0.6));R2(i*4,64-h,3,h,2+(i+Math.floor(now/150))%6)}return}
+var col=dread<70?2:7;
+for(var i=0;i<24;i++){var hh=Math.floor((dread/100)*22*(0.5+0.5*Math.sin(now/400+i*1.3))/2)*2;if(dread>5)R2(i*4,64-hh,3,hh,col)}
+var blink=Math.floor(now/200)%17===0;
+function eye(x,y,s){R2(x,y,s,s,4);if(!blink)R2(x+s/2-0.5,y+s/4,Math.max(1,s/4),s/2,0)}
+if(dread>25){eye(38,44,3);eye(52,44,3)}
+if(dread>55){eye(16,36,4);eye(70,36,4)}
+if(dread>80){eye(30,20+Math.floor(Math.sin(now/300)*2),6);eye(58,20,6)}
+}
+$("go").addEventListener("click",start);
+$("unmake").addEventListener("click",unmake);
+$("clear").addEventListener("click",function(){sel=[];render()});
+$("reset").addEventListener("click",reset);
+document.addEventListener("keydown",function(ev){
+if(ev.key>="1"&&ev.key<="9"){var e=tray[+ev.key-1];if(e)pick(e)}
+else if(ev.key==="u"||ev.key==="U")unmake();
+else if(ev.key==="Escape"){sel=[];render()}});
+reset();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

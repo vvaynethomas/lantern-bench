@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Low Choir // The Rib Auction</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#68ffac;font:16px/1.45 "Courier New",monospace;text-shadow:0 0 8px #68ffac55}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0003 2px 3px)}
+main{width:min(900px,94%);margin:3vh auto}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+h1,h2,p,pre{margin:0}
+h1{letter-spacing:.08em;font-size:clamp(23px,5vw,44px);line-height:1.15}
+small,footer,.dim,summary{color:#55bd85;font-size:14px}
+.rule{overflow:hidden;white-space:nowrap;display:flex;color:#55bd85;margin:7px 0}
+.rule:before,.rule:after{content:"+"}
+[data-art]::before{content:attr(data-art)}
+.rule span{flex:1;overflow:hidden;letter-spacing:2px}
+pre{font:bold clamp(8px,2vw,16px)/1.06 monospace;text-align:center;padding:8px 0;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+section{min-width:0}
+h2{font-size:clamp(21px,4vw,28px)}
+b,strong{font-weight:bold}
+button{font:inherit;color:inherit;background:black;border:1px solid #55bd85;padding:8px 12px;min-height:44px;cursor:pointer;border-radius:0}
+button:hover,button:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+button[aria-pressed=true],#cast{background:#68ffac;color:black;font-weight:bold}
+button:disabled{opacity:.45;cursor:default}
+#spell{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+#amount{min-width:2ch;text-align:center;font-size:22px}
+#cast{flex:1}
+#cast:after{content:" ▮";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#slots{margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.slot{border:1px dashed #55bd85;padding:7px;white-space:nowrap}
+#log{margin:8px 0;font-weight:bold}
+#hint{margin:5px 0}
+summary{cursor:pointer;padding:6px 0}
+details p{margin:8px 0}
+footer{font-size:12px;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:720px){
+main{margin:10px auto}body{font-size:14px}.grid{display:block}pre{font-size:2.03vw}button{padding:6px 10px}#slots{margin:5px 0}.slot{padding:4px}small,.dim,summary{font-size:13px}.rule{margin:4px 0}#spell{margin:6px 0}footer{margin-top:5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>LOW CHOIR</h1><small>RIB AUCTION // 01</small></header>
+<div class="rule"><span data-art="=========================================================================================================="></span></div>
+<p>Keep four rooms in seven lots. Outbid both rivals.</p>
+<pre aria-hidden="true" data-art="                  .  o         /\
+       __    __     °        /____\       .   .
+       \ \__/ /     .-------|_[]_ |----.      o
+        \    /   .-'     .    .    .    '---.   °
+         |  |_.-'    .    .     .      (@)   '.
+         '.___     ____     ___________________)
+              '---.\   '---.\_\_\_\_\_\_\_.-'
+                    '.___.'  '----------'"></pre>
+<div class="grid">
+<section>
+<div class="rule"><span data-art="------------------------------------------------------------------------------------------------------------"></span></div>
+<div class="row"><b id="lot"></b><b id="air"></b></div>
+<h2 id="room"></h2>
+<p id="voice"></p>
+<div id="rivals">
+<div class="row"><span>GILL</span><b id="gill"></b></div>
+<div class="row"><span>MOTH</span><b id="moth"></b></div>
+</div>
+</section>
+<section>
+<div class="rule"><span data-art="------------------------------------------------------------------------------------------------------------"></span></div>
+<div class="row"><b>SONG // <span id="count"></span> OF 4</b><span class="dim">↑ HIGH &nbsp; ↓ LOW</span></div>
+<div id="slots"></div>
+<p class="dim" id="echo"></p>
+</section>
+</div>
+<div class="rule"><span data-art="=========================================================================================================="></span></div>
+<div id="controls">
+<div id="spell"><b>&gt; SING</b><button id="low">LOW</button><button id="high">HIGH</button> FOR <button id="minus" aria-label="Decrease breath">−</button><b id="amount"></b><button id="plus" aria-label="Increase breath">+</button> AIR</div>
+<p id="hint" aria-live="polite"></p>
+</div>
+<div class="row">
+<button id="cast"></button>
+<button id="pass">PASS</button>
+<button id="undo">UNDO</button>
+</div>
+<p id="log" role="status"></p>
+<details>
+<summary>[?] Spellbook &amp; keys</summary>
+<p>At the organ between her ribs, a whale takes your old address apart. She can carry it across the sea only as a tune.</p>
+<p>Build a sentence with the buttons. Your air is the price. Matching the room’s pitch adds 2 strength. Repeating your last winning note adds 3 more. Both bonuses are free. Ties go to rivals. Only winning bids spend air, and even zero air is a valid offer.</p>
+<p>She hears three identical notes in a row as a dive command. Win that third bid and she sheds both earlier rooms of the run before taking the new one. Passing or losing leaves her tune intact.</p>
+<p>Gill opens at 3 and climbs by 1 each lot. Moth bids 6 on high rooms and 2 on low ones. Look ahead ↓ ↑ ↑ ↓ ↓ ↑ ↓</p>
+<p>L / H choose pitch · − / + adjust air · B bid · P pass · U undo any turn, including the ending. Tab and Enter also work.</p>
+</details>
+<footer>Seed TX-MOVING-HOUSE · transformation: language to software · mechanic: bidding against characters</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const lots=['Kitchen','Attic','Nursery','Cellar','Parlour','Sunroom','Bedroom'];
+const pitches=[0,1,1,0,0,1,0], notes=['LOW','HIGH'], arrows=['↓','↑'];
+const fresh=()=>({turn:0,air:16,song:[],pitch:0,bid:2,log:''});
+let s=fresh();
+const past=[];
+function result(){
+ return s.song.length===4?'won':s.turn===lots.length?'lost':null;
+}
+window.__tenx={progress:()=>s.song.length/4,ended:result};
+function offer(){
+ const natural=pitches[s.turn]===s.pitch?2:0;
+ const repeat=s.song.at(-1)?.pitch===s.pitch?3:0;
+ const dive=repeat>0 && s.song.at(-2)?.pitch===s.pitch;
+ const gill=3+s.turn,moth=pitches[s.turn]?6:2;
+ const power=s.bid+natural+repeat;
+ return {natural,repeat,dive,gill,moth,power,win:power>Math.max(gill,moth)};
+}
+function show(){
+ const end=result(),won=end==='won',o=offer();
+ el('lot').textContent=end?'// SURFACED':'LOT 0'+(s.turn+1)+' / 07';
+ el('air').textContent='AIR ['+s.air+'/16]';
+ el('room').textContent=end?(won?'HOME AFLOAT':'ADDRESS LOST'):lots[s.turn].toUpperCase()+' '+arrows[pitches[s.turn]];
+ el('voice').textContent=end?(won?'She hums your rooms across the sea.':'The tide took the unfinished tune.'):notes[pitches[s.turn]]+' pitch grants +2';
+ el('rivals').hidden=el('controls').hidden=el('pass').hidden=!!end;
+ el('gill').textContent=o.gill;
+ el('moth').textContent=o.moth;
+ el('count').textContent=s.song.length;
+ el('slots').replaceChildren();
+ for(let i=0;i<4;i++){
+  const slot=document.createElement('div'),r=s.song[i];
+  slot.className='slot';
+  slot.textContent=(i+1)+' '+(r?arrows[r.pitch]+' '+r.name:'[ ------- ]');
+  el('slots').append(slot);
+ }
+ el('echo').textContent=end?'Final tune / '+(s.song.map(r=>arrows[r.pitch]).join(' ')||'silence'):
+ s.song.length===0?'':'Repeat last note +3. Three alike erase the first two.';
+ el('low').setAttribute('aria-pressed',String(!s.pitch));
+ el('high').setAttribute('aria-pressed',String(!!s.pitch));
+ el('amount').textContent=s.bid;
+ el('minus').disabled=s.bid===0;
+ el('plus').disabled=s.bid===s.air;
+ el('undo').disabled=!past.length;
+ el('hint').textContent=s.bid+' air + '+o.natural+' pitch + '+o.repeat+' echo = '+o.power+(o.win?(o.dive?' / WIN! ERASES 2 ROOMS':' / WIN'):' / TOO LOW');
+ el('cast').textContent=end?'PLAY AGAIN':'BID '+s.bid+' AIR';
+ el('log').textContent=s.log;
+}
+function act(id){
+ if(id==='undo'){
+  if(past.length)s=past.pop();
+ }else if(result()){
+  if(id==='cast'){past.push(s);s=fresh()}
+ }else if(id==='low'||id==='high')s.pitch=Number(id==='high');
+ else if(id==='minus'||id==='plus')s.bid=Math.max(0,Math.min(s.air,s.bid+(id==='plus'?1:-1)));
+ else if(id==='cast'||id==='pass'){
+  past.push({...s,song:s.song.slice()});
+  const o=offer(),name=lots[s.turn];
+  if(id==='cast'&&o.win){
+   if(o.dive)s.song.splice(-2);
+   s.song.push({name,pitch:s.pitch});
+   s.air-=s.bid;
+   s.log=(o.dive?'Dive! Two rooms forgotten. ':'')+name+' aboard for '+s.bid+' air.';
+  }else{
+   s.log=(o.gill>=o.moth?'Gill':'Moth')+' took the '+name+' at '+Math.max(o.gill,o.moth)+'. Air saved.';
+  }
+  s.turn++;
+  s.bid=Math.min(s.bid,s.air);
+ }
+ show();
+}
+document.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>act(button.id)));
+document.addEventListener('keydown',event=>{
+ if(event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;
+ const id=({l:'low',h:'high','-':'minus','+':'plus','=':'plus',b:'cast',p:'pass',u:'undo'})[event.key.toLowerCase()];
+ if(id&&!el(id).disabled&&!el(id).hidden)act(id);
+});
+show();
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Tellwing Conservatory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173c36;background:#f7f1dc;background-image:radial-gradient(#927f5020 1px,transparent 1px);background-size:6px 6px;font:17px Georgia,serif}main{width:min(960px,94%);margin:auto}header{text-align:center;padding:25px 0 18px;border-bottom:3px double}small,footer,.tag,button,b{font: bold 12px/1.4 'Courier New',monospace;letter-spacing:1.3px;text-transform:uppercase}small,.tag{color:#993e28}h1{font-size:clamp(32px,6vw,65px);letter-spacing:-.055em;margin:5px 0;font-weight:normal}h1 i{color:#b7472b}.stage{display:grid;grid-template-columns:54% 46%;align-items:center;padding:15px 0}.art{position:relative;text-align:center}.art svg{width:100%;display:block;max-height:430px}.panel{padding:16px 6%}h2{font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:normal;margin:12px 0}p{line-height:1.42;margin:12px 0 18px}button{cursor:pointer;background:#fff9e8;color:inherit;border:1.5px solid;border-radius:5px;padding:13px;text-align:left;transition:background .15s,transform .15s}button:hover,button:focus-visible{background:#ffda86;transform:translateY(-2px)}button:focus-visible{outline:3px solid #bc4422;outline-offset:2px}.actions{display:grid;gap:9px}.actions button{display:flex;align-items:center;justify-content:space-between;font:19px Georgia,serif;text-transform:none;letter-spacing:0;box-shadow:0 3px #173c36}.actions span{font:bold 13px monospace;color:#94371f}.actions .go{background:#194c42;color:white;justify-content:center}.go:hover{background:#993e28}.shelf{border-top:3px double;padding-top:14px;display:flex;justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:12px 0}.grid button{text-align:center;padding:3px;min-width:0;background:#e8e2c9;border:1px dashed #847f67;color:#625f4d}.grid .found{background:#fff9e8;border:1px solid #173c36;color:#173c36}.grid .active{outline:3px solid #bb492c}.grid svg{display:block;width:100%}footer{text-transform:none;letter-spacing:0;text-align:center;padding:15px 0 22px;font-weight:normal}.wing{animation:flutter 3s ease-in-out infinite;transform-origin:200px 165px}@keyframes flutter{50%{transform:scaleX(.93)}}@media(prefers-reduced-motion:reduce){.wing{animation:none}}@media(max-width:680px){header{padding:13px 0 9px}.stage{display:block;padding:0}.art svg{height:clamp(176px,29vh,255px)}.panel{padding:3px 5px 18px}h2{margin:6px 0}p{margin:6px 0 11px;font-size:16px}.actions button{padding:10px 12px;font-size:17px}.grid{grid-template-columns:repeat(5,1fr)}.grid svg{height:44px}small{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><small>✦ &nbsp; Nocturnal entomology &nbsp; ✦</small><h1>The <i>Tellwing</i> Conservatory</h1></header>
+<section class="stage"><div class="art" id="art" aria-hidden="true"></div><div class="panel" aria-live="polite" id="panel"></div></section>
+<div class="shelf"><b>Specimen drawer</b><b id="count"></b></div>
+<div class="grid" id="grid"></div>
+<footer>Seed TX-A-LIBRARY-WH · transformation: chimera</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),ink='#173c36',paper='#fff3ce';
+const colors=[['#ee7541','#ad3529'],['#64bcaa','#237775'],['#d7a0bd','#824969']];
+const names=['Emberfox','Copper Stag','Hearth Owl','Tidefox','Reef Stag','Undertow Owl','Duskfox','Briar Stag','Plum Owl'];
+const habits=[
+'It slips through locked doors by folding itself into the shape of a key.',
+'Its antlers glow wherever someone has crossed out a confession.',
+'It hoots the last word of a mystery before the first page turns.',
+'It hides borrowed names in pools of blue ink.',
+'Its velvet branches catch the tears that fall between lines.',
+'It dives into shipwreck stories and surfaces with dry feathers.',
+'It follows unfinished sentences home and sleeps beneath their pillows.',
+'It grows a new tine for every ending you refuse to accept.',
+'It blinks once a year. In that instant every lost character comes home.'
+];
+const first=['Strike a match','Follow the water','Wait for twilight'],second=['Slip through a crack','Grow a staircase','Look down from above'];
+const traits=['a hunger for answers','a feeling for currents','a gift for waiting'],instinct=['a knack for escape','a builder’s patience','an eye for patterns'];
+let seen=new Set(),phase=0,a=-1,current=-1,fresh=false;
+try{seen=new Set(JSON.parse(localStorage.getItem('tellwing1')||'[]').filter(i=>Number.isInteger(i)&&i>=0&&i<9))}catch{}
+function moth(i,large=false){
+let x=i<0?0:Math.floor(i/3),y=i<0?2:i%3,[c,d]=i<0?['#efbd48','#c4522e']:colors[x];
+let path=(v,f='none',w=2)=>'<path d="'+v+'" fill="'+f+'" stroke="'+ink+'" stroke-width="'+w+'"/>',dot=(u,v,r,f)=>'<circle cx="'+u+'" cy="'+v+'" r="'+r+'" fill="'+f+'"/>';
+let s='<svg viewBox="'+(large?'0 0 400 340':'8 25 384 290')+'" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">';
+if(large){
+s+='<circle cx="200" cy="170" r="153" fill="#ece4c6" stroke="#aa9461"/><circle cx="200" cy="170" r="144" fill="none" stroke="#aa9461" stroke-dasharray="2 6"/>';
+for(let j=0;j<24;j++)s+='<g transform="rotate('+j*15+' 200 170)">'+path('M200 17v'+(j%3?5:12),'none',1)+'</g>';
+}
+let wing=['M191 158Q118 47 19 59Q47 77 40 102L55 100Q46 146 91 163L83 175Q130 201 191 173Z','M191 158C141 34 5 39 30 118Q13 149 66 157Q69 195 191 173Z','M191 158Q139 80 39 39L48 70L20 80L54 119L34 130L89 166L82 182L191 173Z'][x];
+for(let flip of [false,true]){
+s+='<g transform="'+(flip?'translate(400 0) scale(-1 1)':'translate(0 0)')+'"><g class="'+(large?'wing':'')+'">';
+s+=path('M190 164Q45 126 68 226Q74 251 105 246Q125 266 98 300Q169 279 190 180Z',d,4);
+s+=path('M182 178Q115 177 89 222Q127 210 133 255Z',c)+dot(120,211,17,ink)+dot(120,211,10,paper)+dot(123,208,6,d);
+s+=path(wing,c,4);
+for(let j=0;j<5;j++)s+=path('M187 167Q'+(115+j*7)+' '+(72+j*24)+' '+(54+j*13)+' '+(83+j*20),'none',1.5);
+s+=path('M176 158Q114 87 65 93Q75 159 176 158Z',d,3)+dot(100,123,24,ink)+dot(100,123,17,paper)+dot(100,123,11,c)+dot(100,123,6,ink)+dot(96,119,3,'white');
+for(let j=0;j<5;j++)s+=dot(111+j*11,166+Math.sin(j*.8)*5,3.5,paper);
+s+='</g>'+path('M195 125Q186 68 146 56Q121 52 137 70','none',3)+dot(137,69,5,d);
+s+=path('M190 186L160 217L155 242M190 168L155 185L140 182','none',3)+'</g>';
+}
+s+=path('M200 129Q161 184 200 263Q239 184 200 129',ink);
+for(let j=0;j<6;j++)s+=path('M'+(184+j)+' '+(175+j*12)+'q'+(16-j)+' 10 '+(32-j*2)+' 0',c,1);
+for(let sign of [1,-1]){
+s+='<g transform="translate(200 0) scale('+sign+' 1)">';
+if(y===1)s+=path('M-13 131Q-51 89 -33 49M-38 98L-58 81L-61 64M-36 80L-20 59','none',6);
+s+=path(['M1 122L-39 87L-31 133L-38 145L1 178','M1 114L-16 119Q-54 98 -41 124L-24 133L-13 169L1 179','M1 115L-35 100Q-27 112 -37 129Q-43 164 1 174'][y],y===0?c:d,3);
+s+=dot(-16,139,y===2?17:10,paper)+dot(-16,139,y===2?11:7,ink)+dot(-18,136,3,'white')+'</g>';
+}
+return s+path('M-0 0M192 154H208L200 165Z',y===2?'#ffc54d':ink)+'</svg>'
+}
+function render(){
+let entry=phase===2,idx=entry?current:phase===1?a*3+2:-1;
+$('art').innerHTML=moth(idx,true);
+$('count').textContent=seen.size===9?'9 / 9 · Complete':seen.size+' / 9 found';
+$('grid').innerHTML=names.map((n,i)=>'<button data-i="'+i+'" aria-label="'+(seen.has(i)?n:'Find specimen '+(i+1))+'" class="'+(seen.has(i)?'found ':'')+(entry&&current===i?'active':'')+'">'+(seen.has(i)?moth(i):'<svg viewBox="0 0 80 60"><text x="40" y="40" text-anchor="middle" font-size="30" fill="#918564">✧</text></svg>')+'0'+(i+1)+'</button>').join('');
+let options=phase===0?first:second;
+$('panel').innerHTML=entry?'<div class="tag">'+(fresh?'New hatch':'Field notes')+' · 0'+(current+1)+(seen.size===9?' · Collection complete!':'')+'</div><h2>'+names[current]+'</h2><p>It sensed '+traits[Math.floor(current/3)]+' and '+instinct[current%3]+'. '+habits[current]+'</p><small>'+first[Math.floor(current/3)]+' + '+second[current%3]+'</small><div class="actions" style="margin-top:12px"><button class="go">Hatch another →</button></div>':
+'<div class="tag">'+(phase?'02 / 02 · Instinct':'01 / 02 · Wing colour')+'</div><h2>'+(phase?'The floor disappears.':'What stirs in the dark?')+'</h2><p>'+(phase?'The ink takes your shape. Choose an instinct to finish the hatch.':'At midnight, stories read your choices and hatch into moths. Find all nine.')+'</p><div class="actions">'+options.map((v,j)=>'<button>'+v+'<span>'+(phase?(seen.has(a*3+j)?'✓':'✧'):[0,1,2].filter(k=>seen.has(j*3+k)).length+'/3')+' →</span></button>').join('')+'</div>';
+$('panel').querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>{
+if(!phase){a=j;phase=1}else if(phase===1){current=a*3+j;fresh=!seen.has(current);seen.add(current);try{localStorage.setItem('tellwing1',JSON.stringify([...seen]))}catch{}phase=2}else phase=0;
+render();$('panel').querySelector('button').focus({preventScroll:true})
+})
+}
+$('grid').onclick=e=>{
+let btn=e.target.closest('button');if(!btn)return;
+let i=Number(btn.dataset.i);
+if(seen.has(i)){phase=2;current=i;fresh=false}else{phase=1;a=Math.floor(i/3)}
+render();
+if(phase===1)$('panel').querySelectorAll('button')[i%3].querySelector('span').textContent='0'+(i+1)+' →';
+$('panel').querySelector('button').focus()
+};
+render()
+</script>
+</body>
+</html>

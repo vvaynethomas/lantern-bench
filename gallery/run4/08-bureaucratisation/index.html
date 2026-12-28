@@ -1,0 +1,149 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permit to Remain Unread</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#aec6ba;color:#183f39;font:16px/1.4 'Courier New',monospace;background-image:repeating-linear-gradient(90deg,transparent 0 31px,#183f3910 31px 32px)}
+main{width:min(660px,94%);margin:4vh auto 16px}
+header{display:flex;align-items:center;gap:14px;margin:0 6px 20px}
+svg{width:76px;flex:none}
+small,.label,summary{font:bold 12px/1.4 Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase}
+h1{font: bold clamp(29px,5.8vw,47px)/1 Georgia,serif;letter-spacing:-1.6px;margin:4px 0}
+nav{display:flex;align-items:center;justify-content:space-between;background:#183f39;color:#fff6d8;padding:11px 5%;font-weight:bold}
+#marks{display:flex;gap:5px}
+i{width:14px;height:18px;border:1px solid #fff6d8;display:block}
+.done{background:#ffad64}.current{border-bottom:5px solid #ffad64}
+article{padding:22px 5%;background:#fff7df;box-shadow:0 4px #d6cbae,0 6px #fff7df,0 12px 22px #183f3933;position:relative}
+.row{display:flex;justify-content:space-between;border-bottom:2px solid;padding-bottom:8px;gap:8px}
+h2{font:italic bold 28px/1.1 Georgia,serif;margin:15px 0 10px}
+blockquote{font:21px/1.35 Georgia,serif;margin:0 0 18px;min-height:2.7em}
+#rule{background:#f6e5b8;border-left:5px solid #c24a29;padding:12px;margin:12px 0 20px;font-weight:bold}
+#choices{display:grid;gap:9px;margin-top:7px}
+button{cursor:pointer;color:inherit;font: bold 16px/1.3 'Courier New',monospace;background:transparent;border:1.5px solid;padding:12px;text-align:left;display:flex;align-items:center;gap:12px;min-height:50px}
+button:focus-visible,summary:focus-visible{outline:3px solid #c24a29;outline-offset:2px}
+@media(hover:hover){button:hover{background:#e5ead3}}
+button:active{transform:translateY(2px)}
+b{border-right:1px solid;padding-right:12px;color:#a2351c}
+button:disabled{cursor:default;opacity:.55}
+button.approved,#next{background:#183f39;color:#fff7df;opacity:1}
+.approved b{color:#ffad64}
+#response{margin-top:16px;min-height:48px;font-size:15px}
+strong{display:inline-block;transform:rotate(-3deg);color:#a2351c;border:4px double;padding:3px 8px;letter-spacing:2px;margin:0 10px 6px 0;animation:stamp .22s ease-out}
+@keyframes stamp{from{transform:scale(1.6) rotate(-10deg);opacity:0}}
+#next{width:100%;justify-content:center;margin-top:8px}
+[hidden]{display:none!important}
+details{margin:24px 5% 12px;font-size:14px}summary{cursor:pointer}
+footer{text-align:center;font:12px Arial,sans-serif;padding:10px 0 18px}
+@media(max-width:480px){main{margin-top:16px}svg{width:51px}header{gap:9px;margin-bottom:12px}small,.label{font-size:11px;letter-spacing:1px}article{padding:15px 4%}h2{font-size:24px}blockquote{font-size:19px}button{padding:10px}#rule{font-size:15px;margin-bottom:15px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="#183f39" stroke-width="3">
+<circle cx="40" cy="40" r="37"/><circle cx="40" cy="40" r="32" stroke-dasharray="2 4"/>
+<path d="M14 40Q40 10 66 40Q40 70 14 40Z" fill="#fff7df"/><circle cx="40" cy="40" r="11" fill="#ce532a"/><circle cx="40" cy="40" r="4" fill="#183f39"/><path d="M40 15v8M40 57v8M25 19l4 7M55 19l-4 7M25 61l4-7M55 61l-4-7"/>
+</svg>
+<div><small>Municipal Office of Interior Affairs</small><h1>Permit to Remain Unread</h1></div>
+</header>
+<nav><span id="count"></span><span id="marks"></span></nav>
+<article>
+<div class="row label"><span id="form"></span><span id="code"></span></div>
+<h2 id="title"></h2>
+<blockquote id="claim"></blockquote>
+<div id="rule"></div>
+<div id="prompt" class="label">Stamp the admissible finding</div>
+<div id="choices"></div>
+<div id="response" role="status"></div>
+<button id="next" hidden></button>
+</article>
+<details><summary>Clerk’s handbook</summary>
+<p>Eight volumes have filed observations about you. Approve only the claim allowed by each temporary ordinance. Even a true claim can be inadmissible.</p>
+<p>Use 1, 2 or 3 to stamp, then Enter to advance. A returned stamp comes with advice and unlimited corrections. Clear all eight hearings to seal your private record.</p>
+</details>
+<footer>Seed TX-A-LIBRARY-WH · transformation: bureaucratisation</footer>
+</main>
+<script>
+const cases=[
+["A Pocket Atlas of Departures","You folded the page at Lisbon. Clearly you intend to leave your spouse.","Allow physical evidence only.",["One page was folded","You intend to leave","You have a spouse"],"Only the crease can be inspected.","Lisbon may retain the crease. Your marriage remains uncharted."],
+["The Practical Widow","You paused for six seconds at the word ‘inheritance’. I detected hope.","Allow duration only. Motive requires two witnesses.",["You paused for six seconds","You expect a windfall","You felt hopeful"],"A clock is the sole qualified witness.","The clock has been thanked for its discretion."],
+["Soup for One","You made three visits to the dumplings and one to the broth. You must be lonely.","Report repeat visits only. Deduct the first visit to each recipe.",["Two returns to dumplings","Three returns to dumplings","One return to broth"],"Three visits include one arrival.","Loneliness has been struck from the menu."],
+["The House with No Stairs","You read pages 8 through 13, inclusive. Your thumb covered page 10 throughout.","Count visible pages only. Exclude even numbers under the new austerity order.",["Three pages","Two pages","Five pages"],"List the odd pages, including the last one.","Pages 9, 11 and 13 may testify jointly."],
+["An Index of Small Betrayals","You underlined ‘never’, circled ‘always’ and erased the underline. I know your type.","Only surviving marks may be disclosed. Withhold the words themselves.",["One circle","A circle around ‘always’","Two marks"],"Report the shape without quoting its contents.","Your type has been returned to the printer."],
+["Weather for Indoor Use","At 10:02 you sighed. At 10:04 you smiled. At 10:06 you sneezed. I felt a change coming.","Release the last event strictly before 10:06. Replace expressions of joy with ‘incident’.",["10:04 — incident","10:06 — sneeze","10:04 — smile"],"The cutoff excludes the sneeze. The smile needs a new name.","An incident has been contained."],
+["Twins of the Western Marsh","Your left hand trembled twice. Your right hand trembled once. The bookmark saw only the right hand.","Require a second witness. Suppress left and right. Retain the count.",["One tremor","One right-hand tremor","Three tremors"],"The bookmark confirms only one event. Remove its location.","The bookmark has been granted permanent standing."],
+["Minutes of This Hearing","You stamped seven findings. I watched you choose each one. You are desperate to keep a secret.","Release the number of prior approvals in pairs only. Seal any remainder and all motives.",["Three pairs","Three pairs and a single","Four pairs"],"Seven makes three complete pairs. The spare is confidential.","The unpaired finding has been placed in a small, locked drawer."]
+];
+const el=id=>document.getElementById(id);
+let index=0,locked=false;
+function progress(n){
+ el('count').textContent=n+' / 8 CLEARED';
+ el('marks').innerHTML=cases.map((_,j)=>'<i class="'+(j<n?'done':j===n?'current':'')+'"></i>').join('');
+}
+function show(){
+ locked=false;
+ progress(index);
+ const [title,claim,rule,options,hint,result]=cases[index];
+ el('form').textContent='Deposition by volume '+(index+1);
+ el('code').textContent='IA–0'+(index+1);
+ el('title').textContent=title;
+ el('claim').textContent='“'+claim+'”';
+ el('rule').textContent=rule;
+ el('response').replaceChildren();
+ el('next').hidden=true;
+ el('prompt').hidden=false;
+ el('choices').replaceChildren();
+ const order=[0,1,2];
+ for(let k=2;k>0;k--){
+ const j=Math.floor(Math.random()*(k+1));
+ [order[j],order[k]]=[order[k],order[j]];
+ }
+ order.forEach((id,pos)=>{
+ const btn=document.createElement('button');
+ btn.innerHTML='<b>'+(pos+1)+'</b>';
+ btn.append(options[id]);
+ btn.onclick=()=>{
+ if(locked)return;
+ const stamp=document.createElement('strong');
+ stamp.textContent=id===0?'ADMITTED':'RETURNED';
+ el('response').replaceChildren(stamp,id===0?result:hint);
+ if(id!==0)return;
+ locked=true;
+ btn.className='approved';
+ for(const item of el('choices').children)item.disabled=true;
+ progress(index+1);
+ el('next').textContent=index===7?'Issue permit →':'Call next volume →';
+ el('next').hidden=false;
+ el('next').focus();
+ };
+ el('choices').append(btn);
+ });
+}
+function finish(){
+ el('form').textContent='Certificate of partial opacity';
+ el('code').textContent='IA–08';
+ el('title').textContent='Permit granted';
+ el('claim').textContent='Eight volumes examined you. None established what you were thinking.';
+ el('rule').textContent='You may now sit quietly in a public place without supplying a reason.';
+ el('prompt').hidden=true;
+ el('choices').replaceChildren();
+ el('response').innerHTML='<strong>SEALED</strong> Valid until someone opens the sequel.';
+ el('next').textContent='Apply for renewal →';
+}
+el('next').onclick=()=>{
+ if(++index===cases.length){finish();return}
+ index%=cases.length+1;
+ show();
+ el('choices').firstChild.focus();
+};
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(!locked&&['1','2','3'].includes(e.key))el('choices').children[Number(e.key)-1].click();
+});
+show();
+</script>
+</body>
+</html>

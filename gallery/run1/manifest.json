@@ -1,0 +1,93 @@
+{
+  "run": "run1",
+  "prompt": "A postal service for apologies that were never sent",
+  "generated": "2026-12-26T22:20:23.974Z",
+  "elapsed_seconds": 124.3,
+  "built": 10,
+  "passing": 9,
+  "builders": [
+    "claude"
+  ],
+  "apps": [
+    {
+      "id": "01-cubomania",
+      "title": "The Dead Letter Sorting Room — Apologies Never Sent",
+      "transformation": "cubomania",
+      "mechanic": null,
+      "pass": true,
+      "path": "01-cubomania/index.html"
+    },
+    {
+      "id": "02-stripomania",
+      "title": "The Dead Letter Office: Re-Slip the Unsent Apologies",
+      "transformation": "stripomania",
+      "mechanic": null,
+      "pass": true,
+      "path": "02-stripomania/index.html"
+    },
+    {
+      "id": "03-exquisite-corpse",
+      "title": "The Folded Dead Letter Office",
+      "transformation": "exquisite-corpse",
+      "mechanic": null,
+      "pass": true,
+      "path": "03-exquisite-corpse/index.html"
+    },
+    {
+      "id": "04-cut-up",
+      "title": "Dead Letter Office: Apology Reassembly Desk",
+      "transformation": "cut-up",
+      "mechanic": null,
+      "pass": false,
+      "path": "04-cut-up/index.html"
+    },
+    {
+      "id": "05-inversion",
+      "title": "Return to Sender: The Grudge Keeper's Dodge",
+      "transformation": "inversion",
+      "mechanic": null,
+      "pass": true,
+      "path": "05-inversion/index.html"
+    },
+    {
+      "id": "06-language-to-software",
+      "title": "The Dead Letter Desk: Apologies by Command",
+      "transformation": "language-to-software",
+      "mechanic": null,
+      "pass": true,
+      "path": "06-language-to-software/index.html"
+    },
+    {
+      "id": "07-synaesthesia",
+      "title": "Dead Letter Choir — apologies posted as music",
+      "transformation": "synaesthesia",
+      "mechanic": null,
+      "pass": true,
+      "path": "07-synaesthesia/index.html"
+    },
+    {
+      "id": "08-bureaucratisation",
+      "title": "Dead Letter Office for Unsent Apologies",
+      "transformation": "bureaucratisation",
+      "mechanic": null,
+      "pass": true,
+      "path": "08-bureaucratisation/index.html"
+    },
+    {
+      "id": "09-liquefaction",
+      "title": "Dead Letter Ink — post the apologies never sent",
+      "transformation": "liquefaction",
+      "mechanic": null,
+      "pass": true,
+      "path": "09-liquefaction/index.html"
+    },
+    {
+      "id": "10-chimera",
+      "title": "The Dead Letter Menagerie",
+      "transformation": "chimera",
+      "mechanic": null,
+      "pass": true,
+      "path": "10-chimera/index.html"
+    }
+  ]
+}

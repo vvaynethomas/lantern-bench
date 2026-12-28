@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mop &amp; Bucket: The Number 9 Damp Tide Table</title>
+<style>
+:root{--wall:#2f5d5a;--wall2:#27504d;--paper:#f3e6c4;--paper2:#e9d6a6;--ink:#3a2a1c;--mus:#d99a1e;--rust:#b4472b;--sea:#3b8ea0;--stain:#c9a76a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Georgia,"Palatino Linotype",Palatino,serif;color:var(--ink);min-height:100vh;
+background:repeating-linear-gradient(90deg,var(--wall) 0 22px,var(--wall2) 22px 44px);padding:18px 16px 70px;overflow-x:hidden}
+main{max-width:560px;margin:0 auto}
+h1{font-size:clamp(26px,7vw,40px);margin:4px 0 2px;color:var(--paper);line-height:1.05;text-shadow:2px 2px 0 #1b3836;letter-spacing:.5px}
+.sub{color:#e6d9a8;font-style:italic;margin:0 0 14px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:4px 14px 6px 12px;padding:16px;margin:12px 0;box-shadow:5px 6px 0 rgba(0,0,0,.35);position:relative;
+background-image:radial-gradient(circle at 85% 12%,rgba(180,120,40,.22) 0 28px,transparent 30px),radial-gradient(circle at 10% 95%,rgba(180,120,40,.15) 0 40px,transparent 42px)}
+h2{margin:0 0 8px;font-size:21px}
+p{line-height:1.45;margin:8px 0}
+button{font:inherit;font-weight:bold;background:var(--mus);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:11px 16px;cursor:pointer;box-shadow:0 3px 0 var(--ink);min-height:44px}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+button.alt{background:var(--paper2)}
+button.big{width:100%;font-size:18px;margin-top:10px}
+input[type=text]{font:inherit;width:100%;padding:11px;border:2px solid var(--ink);border-radius:6px;background:#fffaf0;color:var(--ink);font-size:17px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row>*{min-width:0}
+.names input{flex:1 1 120px}
+.mono{font-family:"Courier New",monospace}
+.fold{background:repeating-linear-gradient(135deg,#e2cf9b 0 8px,#d9c38a 8px 16px);border:2px dashed var(--ink);border-radius:4px;padding:10px;text-align:center;font-style:italic;margin:10px 0;position:relative}
+.fold b{font-style:normal;background:#fffaf0;padding:2px 8px;border:1px solid var(--ink);display:inline-block;margin-top:4px;word-break:break-word}
+.fold:before{content:"folded over — you can only see this sliver";display:block;font-size:12px;letter-spacing:.8px;text-transform:uppercase;font-style:normal;opacity:.7}
+.slot{background:var(--ink);color:var(--paper);display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.hint{font-size:14px;opacity:.8;font-style:italic}
+.prog{height:10px;border:2px solid var(--ink);border-radius:6px;background:#fffaf0;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--sea);transition:width .4s}
+.line{padding:8px 10px;margin:6px 0;border-left:6px solid var(--sea);background:#fffaf0;opacity:0;transform:translateY(8px);animation:up .5s forwards;word-break:break-word}
+.line small{display:block;opacity:.6;font-size:12px}
+@keyframes up{to{opacity:1;transform:none}}
+.sentence{font-size:19px;line-height:1.5;padding:10px;background:#fffaf0;border:2px solid var(--ink);border-radius:6px}
+.sentence span{border-bottom:3px solid var(--sea)}
+.sentence span:nth-child(2){border-color:var(--rust)}.sentence span:nth-child(3){border-color:var(--mus)}.sentence span:nth-child(4){border-color:var(--wall)}
+.splash{font-size:20px}
+.tide{width:100%;height:auto;display:block}
+.tr{display:grid;grid-template-columns:62px 1fr 56px;gap:8px;align-items:start;padding:8px 0;border-bottom:1px dotted var(--ink)}
+.tr:last-child{border:0}
+.tr .t{font-family:"Courier New",monospace;font-weight:bold}
+.tr .h{text-align:right;font-family:"Courier New",monospace;font-weight:bold;color:var(--rust)}
+.tr .s{word-break:break-word;font-size:15px}
+.badge{display:inline-block;background:var(--rust);color:#fff;font-size:11px;padding:1px 7px;border-radius:9px;letter-spacing:.8px;text-transform:uppercase;margin-left:6px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#1b3836;color:#e6d9a8;text-align:center;font-size:13px;padding:9px 8px;font-family:"Courier New",monospace}
+.big-name{font-size:30px;color:var(--rust);text-align:center;margin:10px 0;word-break:break-word}
+.wob{animation:wob 2.5s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-1.5deg)}}
+@media (prefers-reduced-motion:reduce){.wob,.line{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Mop &amp; Bucket</h1>
+<p class="sub">The No. 9 Damp Tide Table — a household game for a street that floods with memories</p>
+<div id="app"></div>
+</main>
+<footer>Seed TX-A-TIDE-TABLE · transformation: exquisite corpse</footer>
+<script>
+document.title="Mop & Bucket: The No. 9 Damp Tide Table";
+var SLOTS=[
+{k:"When",p:"A time of day, household-style.",e:"quarter past second biscuit"},
+{k:"The memory",p:"A memory that comes flooding in. Make it specific and a bit silly.",e:"the summer Gran taught the goldfish to waltz"},
+{k:"Where it pools",p:"How high it rises, and where in the house.",e:"up to the third stair and into everyone's slippers"},
+{k:"The household reacts",p:"What does everybody do about it?",e:"so we all sat on the sideboard and sang"}];
+var SPARE=[["half past kettle","dusk, give or take a sock","ten to bedtime","the pause after the toast pops"],
+["the time the cat got elected chairman","Uncle Bernard's first and only haircut","the great jam incident of '04","a lullaby nobody remembers learning"],
+["ankle-deep in the hallway","over the top of the fridge","right up the bannisters","lapping at the biscuit tin"],
+["so we put the kettle on","and the dog took charge of the mops","while Nan rated it out of ten","and nobody mentioned it again"]];
+var NAMES=["Nan","Biscuit the cat","Little Pip","Uncle Bernard","Mrs Gull","Dave the dog"];
+var S,app=document.getElementById("app");
+var KEY="mopbucket-tables";
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function h(html){app.innerHTML=html;window.scrollTo(0,0)}
+function history(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function saveHist(t){try{var a=history();a.unshift(t);localStorage.setItem(KEY,JSON.stringify(a.slice(0,5)))}catch(e){}}
+
+function setup(){
+ var n=(S&&S.names)?S.names.length:4;
+ var hist=history();
+ var html='<div class="card"><h2>The rules of the house</h2><p>Everyone takes turns at the table. Each sheet gets written by four different people, folded over each time, so you only ever see the <b>last three words</b> of the line before. At the end the sheets are unfolded, read aloud, and the household splashes the best one.</p>'
+ +'<div class="row"><label for="cnt"><b>Household size:</b></label><button class="alt" id="mn" aria-label="fewer">−</button><b id="cn" style="min-width:20px;text-align:center">'+n+'</b><button class="alt" id="pl" aria-label="more">+</button></div>'
+ +'<div class="row names" id="nm"></div><button class="big" id="go">Open the tide table</button></div>';
+ if(hist.length)html+='<div class="card"><h2>Last time the water was here</h2><p class="hint">'+esc(hist[0].best)+'</p></div>';
+ h(html);
+ var cnt=n,names=(S&&S.names)||NAMES.slice(0,n);
+ function draw(){document.getElementById("cn").textContent=cnt;var x="";for(var i=0;i<cnt;i++)x+='<input type="text" maxlength="24" aria-label="Player '+(i+1)+' name" value="'+esc(names[i]||NAMES[i%NAMES.length]).replace(/"/g,"&quot;")+'">';document.getElementById("nm").innerHTML=x}
+ function grab(){var v=document.querySelectorAll("#nm input");names=[].map.call(v,function(i,k){return i.value.trim()||("Player "+(k+1))})}
+ draw();
+ document.getElementById("mn").onclick=function(){grab();if(cnt>2){cnt--;names.length=cnt;draw()}};
+ document.getElementById("pl").onclick=function(){grab();if(cnt<6){cnt++;names[cnt-1]=NAMES[cnt-1];draw()}};
+ document.getElementById("go").onclick=function(){grab();start(names)};
+}
+function start(names){
+ var n=names.length;
+ S={names:names,n:n,sheets:[],step:0,total:4*n,rev:0,splash:[]};
+ for(var i=0;i<n;i++){S.sheets.push({parts:[],by:[]});S.splash.push(0)}
+ pass();
+}
+function who(step){var t=Math.floor(step/S.n),p=step%S.n;return{t:t,p:p,sheet:(p+t)%S.n}}
+function pass(){
+ if(S.step>=S.total)return reveal(true);
+ var w=who(S.step);
+ h('<div class="card" style="text-align:center"><div class="prog"><i style="width:'+(S.step/S.total*100)+'%"></i></div>'
+ +'<p class="hint">Fold '+(w.t+1)+' of 4 · turn '+(S.step+1)+' of '+S.total+'</p>'
+ +'<p>Pass the paper to</p><div class="big-name wob">'+esc(S.names[w.p])+'</div>'
+ +'<p class="hint">Everyone else, look at the ceiling, please.</p>'
+ +'<button class="big" id="ok">I am '+esc(S.names[w.p])+' — unfold my corner</button></div>');
+ document.getElementById("ok").onclick=write;
+}
+function write(){
+ var w=who(S.step),sh=S.sheets[w.sheet],sl=SLOTS[w.t];
+ var sliver="";
+ if(w.t>0){var ws=sh.parts[w.t-1].split(/\s+/);sliver=(ws.length>3?"… ":"")+ws.slice(-3).join(" ")}
+ h('<div class="card"><div class="prog"><i style="width:'+(S.step/S.total*100)+'%"></i></div>'
+ +'<p><span class="slot">Part '+(w.t+1)+' · '+esc(sl.k)+'</span></p>'
+ +(w.t>0?'<div class="fold"><b>'+esc(sliver)+'</b></div>':'<div class="fold" style="font-style:normal">A fresh sheet. Nothing is folded yet.</div>')
+ +'<p>'+esc(sl.p)+'</p><p class="hint">e.g. “'+esc(sl.e)+'”</p>'
+ +'<label for="tx" class="hint">Your line, '+esc(S.names[w.p])+':</label><input type="text" id="tx" maxlength="80" autocomplete="off">'
+ +'<div class="row"><button id="sub" style="flex:1">Fold it over</button><button class="alt" id="sp" title="Let the house write it">Mumble something</button></div></div>');
+ var tx=document.getElementById("tx");tx.focus();
+ function done(v){v=v.trim().replace(/[.;,]+$/,"");if(!v){tx.focus();tx.style.background="#f6c9b8";return}
+  sh.parts[w.t]=v;sh.by[w.t]=S.names[w.p];S.step++;pass()}
+ document.getElementById("sub").onclick=function(){done(tx.value)};
+ tx.onkeydown=function(e){if(e.key==="Enter")done(tx.value)};
+ document.getElementById("sp").onclick=function(){var a=SPARE[w.t];done(a[Math.floor(Math.random()*a.length)])};
+}
+function sentence(sh){return'<div class="sentence">At <span>'+esc(sh.parts[0])+'</span>, <span>'+esc(sh.parts[1])+'</span> came flooding in, <span>'+esc(sh.parts[2])+'</span>, <span>'+esc(sh.parts[3])+'</span>.</div>'}
+function plain(sh){return"At "+sh.parts[0]+", "+sh.parts[1]+" came flooding in, "+sh.parts[2]+", "+sh.parts[3]+"."}
+function reveal(first){
+ if(first===true)S.rev=0;
+ var i=S.rev,sh=S.sheets[i];
+ h('<div class="card"><p class="hint">Sheet '+(i+1)+' of '+S.n+' · read it aloud, with feeling</p><div id="lines"></div>'
+ +'<button class="big" id="un">Unfold the paper</button></div>');
+ var k=0,un=document.getElementById("un"),L=document.getElementById("lines");
+ function nextLine(){
+  var d=document.createElement("div");d.className="line";d.innerHTML='<small>'+esc(SLOTS[k].k)+' · by '+esc(sh.by[k])+'</small>'+esc(sh.parts[k]);L.appendChild(d);k++;
+  if(k<4){un.textContent="Unfold the next fold"}else full();
+ }
+ un.onclick=nextLine;
+ function full(){
+  h('<div class="card"><p class="hint">Sheet '+(i+1)+' of '+S.n+' — in full</p>'+sentence(sh)
+  +'<p class="hint">Written by '+sh.by.map(esc).join(", ")+'.</p>'
+  +'<p>How much did it soak the carpet? Tap to splash (as often as you like):</p>'
+  +'<div class="row"><button class="splash" id="sp" aria-label="splash">💦</button><b id="sc" class="mono">'+S.splash[i]+'</b></div>'
+  +'<button class="big" id="nx">'+(i+1<S.n?"Next sheet":"Read the final tide table")+'</button></div>');
+  document.getElementById("sp").onclick=function(){S.splash[i]++;document.getElementById("sc").textContent=S.splash[i];beep()};
+  document.getElementById("nx").onclick=function(){S.rev++;if(S.rev<S.n)reveal();else finale()};
+ }
+}
+var ac;
+function beep(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=300+Math.random()*300;o.type="sine";g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.15);o.stop(ac.currentTime+.16)}catch(e){}}
+function finale(){
+ var rows=S.sheets.map(function(sh,i){
+  var len=plain(sh).length;
+  var ht=1+(len%23)/10+S.splash[i]*.4;
+  var mins=(i*137+len*7)%1440;
+  return{sh:sh,sp:S.splash[i],ht:ht,tm:("0"+Math.floor(mins/60)).slice(-2)+":"+("0"+mins%60).slice(-2),i:i}});
+ var order=rows.slice().sort(function(a,b){return a.tm<b.tm?-1:1});
+ var best=rows.slice().sort(function(a,b){return b.sp-a.sp||b.ht-a.ht})[0];
+ var W=360,Hh=120,mx=Math.max.apply(null,rows.map(function(r){return r.ht}))+.5,pts=[];
+ order.forEach(function(r,j){pts.push([order.length>1?20+j*(W-40)/(order.length-1):W/2,Hh-14-(r.ht/mx)*(Hh-34)])});
+ var d="M0 "+Hh+" L"+pts[0][0]+" "+pts[0][1];
+ for(var j=1;j<pts.length;j++){var mxp=(pts[j-1][0]+pts[j][0])/2;d+=" C"+mxp+" "+pts[j-1][1]+" "+mxp+" "+pts[j][1]+" "+pts[j][0]+" "+pts[j][1]}
+ d+=" L"+W+" "+pts[pts.length-1][1]+" L"+W+" "+Hh+"Z";
+ var svg='<svg class="tide" viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Wavy chart of the sheets by tide height"><rect width="'+W+'" height="'+Hh+'" fill="#fffaf0"/><path d="'+d+'" fill="#3b8ea0" opacity=".75" stroke="#3a2a1c" stroke-width="2"/>'
+  +pts.map(function(p){return'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#b4472b"/>'}).join("")+'</svg>';
+ var tr=order.map(function(r){return'<div class="tr"><div class="t">'+r.tm+'</div><div class="s">'+esc(plain(r.sh))+(r===best?'<span class="badge">Spring tide</span>':"")+'</div><div class="h">'+r.ht.toFixed(1)+'m</div></div>'}).join("");
+ saveHist({best:plain(best.sh),n:S.n});
+ h('<div class="card"><h2>The Official No. 9 Tide Table</h2><p class="hint">Heights in metres of nostalgia above the skirting board.</p>'+svg+tr+'</div>'
+ +'<div class="card"><h2>Spring tide of the evening</h2>'+sentence(best.sh)+'<p>The mug goes to <b>'+best.sh.by.map(esc).join(", ")+'</b>. Wipe your feet.</p>'
+ +'<button class="big" id="ag">Another round, the water is still rising</button><button class="big alt" id="rs">Change the household</button></div>');
+ document.getElementById("ag").onclick=function(){start(S.names)};
+ document.getElementById("rs").onclick=setup;
+}
+setup();
+</script>
+</body>
+</html>

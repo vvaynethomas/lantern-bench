@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gullet Psalm</title>
+<style>
+*{box-sizing:border-box}
+:root{--clay:#d16b46;--ink:black}
+body{margin:0;background:var(--clay);color:var(--ink);font: bold 17px/1.3 Georgia,serif}
+main{width:min(940px,94%);margin:auto;padding:16px 0}
+header{position:relative;background:var(--ink);color:var(--clay);overflow:hidden;border-bottom:6px double var(--clay)}
+svg{display:block;width:60%;margin-left:auto}
+h1{position:absolute;left:3%;top:50%;transform:translateY(-50%) rotate(-3deg) scaleX(.88);transform-origin:left;margin:0;font:1000 clamp(36px,9.6vw,100px)/.84 'Arial Black',Arial,sans-serif;letter-spacing:-.065em;filter:url(#cut)}
+h1 span{display:block;transform:rotate(3deg)}
+.bar,button,h2,summary,.season,footer{font:900 14px/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.bar{display:flex;justify-content:space-between;border-bottom:4px solid;padding:9px 0}
+p{margin:12px 0}
+section{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;margin:18px 0}
+button{border:0;background:var(--ink);color:var(--clay);padding:12px;cursor:pointer;min-height:44px}
+button:focus-visible,summary:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+button:active{transform:translateY(2px)}
+#heap{display:flex;gap:4px;margin:18px 0;justify-content:center}
+.scrap{font:1000 clamp(17px,4.6vw,25px) Arial;letter-spacing:-.05em;padding:14px 4px;flex:1;clip-path:polygon(4% 3%,98% 0,96% 19%,100% 95%,6% 100%,0 80%);touch-action:none;user-select:none;transform:rotate(-4deg)}
+.scrap:nth-child(even){transform:rotate(4deg)}
+.scrap:focus-visible,.scrap:hover{box-shadow:inset 0 0 0 5px var(--clay);outline:none}
+.scrap.used{background:transparent;color:var(--ink);text-decoration:line-through;box-shadow:inset 0 0 0 3px}
+#forge,.season,.actions{display:flex}
+.season span,.slot{width:50%;text-align:center}
+.slot{font:1000 clamp(30px,7vw,46px) Arial;letter-spacing:-.05em;background:transparent;color:var(--ink);border-block:4px solid;padding:8px 2px;text-align:right}
+.slot+button{text-align:left}
+.slot:empty:before{content:'＋';display:block;text-align:center}
+.slot.over{background:var(--ink);color:var(--clay)}
+.season{margin-bottom:5px}
+.actions{gap:8px;margin-top:10px}
+#sing{flex:1;font-size:17px}
+#turn{background:transparent;border:3px solid;color:inherit}
+aside{border-left:8px solid;border-image:repeating-linear-gradient(-35deg,black 0 4px,transparent 4px 7px) 8;padding-left:18px}
+h2{margin:0}
+#voice{font-style:italic;font-size:21px}
+.row{display:flex;justify-content:space-between;gap:4px;border-top:2px solid;padding:6px 0;font: bold 15px Arial}
+#ghost{position:fixed;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg);background:var(--ink);color:var(--clay);padding:9px;font:900 26px Arial}
+summary{cursor:pointer;padding:12px 0;border-block:3px solid}
+footer{text-transform:none;letter-spacing:0;font-size:12px;padding:14px 0}
+@media(max-width:700px){section{grid-template-columns:1fr;gap:16px;margin:12px 0}main{padding-top:8px}aside{padding-left:10px}.bar,.season{font-size:12px}#voice{font-size:18px;margin:7px 0}#heap{margin:12px 0}body{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 560 225" aria-hidden="true">
+<defs>
+<filter id="cut" x="-10%" width="120%"><feTurbulence baseFrequency=".09" numOctaves="3" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="4"/></filter>
+<pattern id="hatch" width="8" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(27)"><path d="M0 0H4L3 9H0Z" fill="currentColor"/></pattern>
+<path id="flock" d="M0 0Q18 -3 29 8Q43 -9 65 -7L30 16Z"/>
+</defs>
+<g fill="currentColor" filter="url(#cut)">
+<circle cx="362" cy="109" r="98" fill="url(#hatch)"/>
+<use href="#flock" x="456" y="28"/><use href="#flock" x="390" y="52"/><use href="#flock" x="488" y="65"/>
+<path d="M60 145L177 126Q254 93 321 114Q379 137 452 101Q476 84 494 102L535 117L493 120Q479 129 457 121Q398 136 338 156Q265 190 178 151L91 167L136 146Z" stroke="black" stroke-width="7"/>
+<path d="M205 133L143 87L39 14L127 49L81 9L170 44L143 4Q251 29 276 65L317 131" stroke="black" stroke-width="6"/>
+<path fill="black" d="M477 99Q507 110 481 116L461 113Z M308 129Q355 154 448 111Q361 167 308 129M78 35L217 99L122 31L234 91L167 23L252 88L214 35L277 97L250 46L305 126L238 112L277 136L151 78L207 91Z M145 135L247 141L186 146L217 155Z"/>
+<circle cx="481" cy="108" r="3"/>
+<path d="M0 217L169 193L114 211L309 184L241 206L560 160L560 173L329 214L545 193L560 218Z" fill="url(#hatch)"/>
+</g>
+</svg>
+<h1>GULLET<span>PSALM</span></h1>
+</header>
+<div class="bar"><span id="round"></span><span id="count"></span></div>
+<p>The geese took two different crops as tithe, one each way. Tap or drag two scraps into a word to prove what you paid.</p>
+<section>
+<div>
+<div class="season"><span>↑ Spring north</span><span>↓ Autumn south</span></div>
+<div id="forge"><button class="slot" aria-label="Spring"></button><button class="slot" aria-label="Autumn"></button></div>
+<div id="heap"></div>
+<div class="actions"><button id="turn">⇄ Reverse</button><button id="sing">Sing proof</button></div>
+</div>
+<aside aria-live="polite">
+<h2>From the stubble</h2>
+<p id="voice"></p>
+<div id="log"></div>
+</aside>
+</section>
+<details><summary>How to read the cries</summary>
+<p>Each joined word claims a spring crop followed by an autumn crop. The flock remembers both but never names them. “True” counts crops in the right season. “Across” counts crops in the opposite season. All others were never taken.</p>
+<p>Try changing just one half to isolate a cry. Two across? Reverse the word. Tap a joined half to cut it loose, or drag a fresh scrap over it. With a keyboard use Tab and Enter.</p>
+<p>Two true clears the field. Aim for four distinct calls or fewer. Repeated words give no new evidence. The first twenty seconds are free practice and every later new miss costs a sheaf. You can always keep singing.</p>
+</details>
+<footer>Seed TX-A-TAX-AUDIT- · transformation: cut-up · mechanic: word forging</footer>
+</main>
+<div id="ghost" hidden></div>
+<script>
+const $=id=>document.getElementById(id), slots=[...document.querySelectorAll('.slot')];
+const crops=['RYE','FLAX','PEA','OAT','BEET'];
+const pairs=crops.flatMap(a=>crops.filter(b=>b!==a).map(b=>[a,b]));
+let answer,word,possible,seen,won,field=0,cost,drag,start;
+function score(w,key){
+ let trueCount=0,across=0;
+ w.forEach((x,i)=>{if(x===key[i])trueCount++;else if(x===key[1-i])across++});
+ return [trueCount,across];
+}
+function paint(){
+ slots.forEach((s,i)=>{
+ s.textContent=word[i];
+ s.setAttribute('aria-label',(i?'Autumn':'Spring')+(word[i]?', cut '+word[i]:', empty'));
+ });
+ for(const b of $('heap').children)b.classList.toggle('used',word.includes(b.textContent));
+ $('round').textContent='Field '+field+' / '+possible.length+' possible';
+ $('count').textContent=seen.size+' calls · '+cost+' sheaves lost';
+ $('sing').textContent=won?'Next field →':'Sing proof';
+}
+function reset(){
+ const pool=pairs.filter(p=>p!==answer);
+ answer=pool[Math.floor(Math.random()*pool.length)];
+ field++;cost=0;possible=pairs;seen=new Set();won=false;word=['',''];
+ $('log').replaceChildren();
+ $('voice').textContent='“Say what we swallowed. Say it in order.”';
+ paint();
+}
+function place(x,i){
+ if(won)return;
+ const old=word.indexOf(x);
+ if(old>=0){
+ if(i===undefined)word[old]='';
+ else if(i!==old)word.reverse();
+ }else{
+ if(i===undefined)i=word.includes('')?word.indexOf(''):1;
+ word[i]=x;
+ }
+ paint();
+}
+for(const x of crops){
+ const b=document.createElement('button');
+ b.className='scrap';b.textContent=x;$('heap').append(b);
+ b.addEventListener('click',e=>{if(!e.detail)place(x)});
+ b.addEventListener('pointerdown',e=>{
+ if(drag||won||e.button!==0)return;
+ b.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+ });
+ b.addEventListener('pointermove',e=>{
+ if(drag?.id!==e.pointerId)return;
+ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;
+ if(!drag.moved)return;
+ const g=$('ghost');g.hidden=false;g.textContent=x;
+ g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';
+ slots.forEach(s=>s.classList.toggle('over',s===document.elementFromPoint(e.clientX,e.clientY)));
+ });
+ function finish(e){
+ if(drag?.id!==e.pointerId)return;
+ const i=slots.indexOf(document.elementFromPoint(e.clientX,e.clientY));
+ if(e.type==='pointerup'){
+ if(i>=0)place(x,i);else if(!drag.moved)place(x);
+ }
+ drag=null;$('ghost').hidden=true;slots.forEach(s=>s.classList.remove('over'));
+ }
+ b.addEventListener('pointerup',finish);b.addEventListener('pointercancel',finish);
+}
+slots.forEach((s,i)=>s.addEventListener('click',()=>{if(!won){word[i]='';paint()}}));
+$('turn').addEventListener('click',()=>{if(!won){word.reverse();paint()}});
+$('sing').addEventListener('click',()=>{
+ if(won){reset();return}
+ const v=$('voice'),name=word.join('');
+ if(word.includes('')){v.textContent='“Two mouths of the year. Feed both.”';return}
+ if(seen.has(name)){v.textContent='“We heard that one already.”';return}
+ seen.add(name);
+ const [t,a]=score(word,answer);
+ possible=possible.filter(p=>score(word,p).join()=== [t,a].join());
+ won=t===2;
+ if(!won&&Date.now()-start>=20000)cost++;
+ const row=document.createElement('div');row.className='row';
+ const label=document.createElement('strong');label.textContent=name;
+ row.append(label,t+' true · '+a+' across');$('log').prepend(row);
+ v.textContent=won?'“Paid in full. Let the stalks stand.” '+(seen.size<=4?'Within four calls!':'Field cleared.'):
+ a===2?'“Turn the year around.”':t&&a?'“Listen again.”':t?'“One in its season.”':a?'“One crop belongs on the other wing.”':'“Neither passed our beaks.”';
+ if(!won&&a!==2)word=['',''];
+ paint();
+});
+window.__tenx={progress:()=>won?1:(pairs.length-possible.length)/pairs.length,ended:()=>won?'won':null};
+reset();start=Date.now();
+</script>
+</body>
+</html>

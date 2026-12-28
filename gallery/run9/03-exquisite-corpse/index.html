@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hush Nana Whale: the Stitch-Song Packers</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1a1a3d;--red:#e8262b;--yel:#ffcf1f;--blu:#1f5fe0;--sky:#6fd3f5;--grn:#2fb864}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:"Arial Rounded MT Bold","Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:700;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px 20px}
+h1{font-size:1.7rem;line-height:1.05;margin:4px 0 6px;color:var(--red);text-shadow:2px 2px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);letter-spacing:.5px}
+.sub{margin:0 0 8px;font-size:1rem}
+.panel{background:#fff;border:4px solid var(--ink);border-radius:22px;padding:10px 12px;margin:10px 0}
+svg{width:100%;height:auto;display:block}
+.whale-body{fill:var(--blu);stroke:var(--ink);stroke-width:5;stroke-linejoin:round}
+.belly{fill:#fff;stroke:var(--ink);stroke-width:4}
+.eyeball{fill:#fff;stroke:var(--ink);stroke-width:4}
+.lid{fill:var(--blu);stroke:var(--ink);stroke-width:4;transition:transform .3s}
+.spout{fill:var(--sky);stroke:var(--ink);stroke-width:4}
+#whale.wob{animation:wob .5s 4}
+#whale.big{animation:wob .3s 8}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+#whale{transform-origin:50% 60%}
+.crates{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.crate{width:44px;height:38px;border:4px solid var(--ink);border-radius:10px;background:#e9e9f5;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.crate.in{background:var(--grn);color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-block;width:26px;height:26px;border:3px solid var(--ink);border-radius:50%;vertical-align:middle}
+.c0{background:var(--red)}.c1{background:var(--yel)}.c2{background:var(--blu)}.c-1{background:#fff}
+.gone{display:none}
+.cells{flex:1;display:flex;gap:8px;margin:8px 0}
+.cell{flex:1;min-width:0;height:64px;border:4px solid var(--ink);border-radius:16px;font:inherit;font-size:1.4rem;cursor:pointer;color:var(--ink)}
+.cell.c2{color:#fff}
+.cell.lit,.dot.lit{outline:5px solid var(--grn);outline-offset:2px}
+.ghost{width:54px;height:64px;flex:none;border:4px dashed var(--ink);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:.8rem;text-align:center}
+.btn{font:inherit;font-size:1.05rem;border:4px solid var(--ink);border-radius:999px;padding:10px 18px;background:var(--yel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.btn.go{background:var(--grn);color:#fff}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.45}
+button:focus-visible{outline:5px solid var(--red);outline-offset:2px}
+.strip{display:flex;gap:4px;margin:8px 0}
+.dot{flex:1;min-width:0;height:40px;border:3px solid var(--ink);border-radius:10px;text-align:center;font-size:1rem;line-height:34px}
+.dot.m{border-color:var(--grn);border-width:6px}
+.dot.t{border-style:dashed}
+.flap{background:var(--red);color:#fff;text-align:center;padding:22px 10px}
+.hint{font-size:.92rem}
+details{margin:8px 0;font-size:.95rem}
+summary{cursor:pointer}
+footer{font-size:.8rem;text-align:center;margin-top:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Hush Nana Whale</h1>
+<p class="sub">Three cousins paint one song, each hearing only the last note before them. Tap the dots, then sing it to the whale.</p>
+
+<div class="panel">
+<svg viewBox="0 0 400 190" aria-label="A sleepy blue whale">
+<g id="whale">
+<path class="spout" d="M250 40 Q240 10 262 8 Q284 10 274 40 Z"/>
+<path class="whale-body" d="M40 110 Q40 40 190 40 Q330 42 350 100 Q372 90 380 62 Q384 120 352 140 Q300 175 190 170 Q50 168 40 110 Z"/>
+<path class="belly" d="M80 128 Q190 160 320 130 Q300 160 190 164 Q100 162 80 128 Z"/>
+<circle class="eyeball" cx="104" cy="98" r="17"/>
+<circle cx="106" cy="100" r="7" fill="#1a1a3d"/>
+<path id="lid" class="lid" d="M85 98 A19 19 0 0 1 123 98 Z"/>
+<path id="lidOpen" d="M85 98 A19 19 0 0 1 123 98 L123 86 L85 86 Z" class="lid gone"/>
+</g>
+</svg>
+<div class="crates" id="crates"></div>
+<div id="roomline" class="hint"></div>
+</div>
+
+<div class="panel" id="paintPanel">
+<div class="row"><span id="who">Aunt Pru</span><span class="hint" id="whoSub"></span></div>
+<div class="row" id="sliverRow"><div class="ghost" id="ghost">heard last</div>
+<div class="cells" id="cells"></div></div>
+<div class="row" id="keyrow"><span><i class="chip c0"></i> Thump</span><span><i class="chip c1"></i> Tick</span><span><i class="chip c2"></i> Hum</span></div>
+<div class="row" id="paintBtns">
+<button class="btn" id="listen">Hear my bit</button>
+<button class="btn go" id="pass">Fold and pass</button>
+</div>
+</div>
+
+<div class="panel flap" id="flapPanel" hidden>
+<div id="flapText">Pass it on!</div>
+<p><button class="btn" id="unflap">I'm ready</button></p>
+</div>
+
+<div class="panel" id="resPanel" hidden>
+<div id="resText"></div>
+<div class="strip" id="strip"></div>
+<button class="btn go" id="next">Next song</button>
+</div>
+
+<details><summary>How it works</summary>
+<p>Each song is 12 beats: three cousins paint four beats each. Tap a dot to cycle empty, thump, tick, hum. The whale only stirs for its secret three-note lullaby, and only when it straddles a fold (the stitch between two cousins). Matches pack a crate. Two crates clear a memory-room, but the next room's lullaby is the old one bent a colour (thump to tick to hum to thump). Notes for that room: a dashed dot means half a lullaby was heard. Fill more than nine of the twelve beats and the whale wakes and packs nothing. You have nine songs for six crates.</p></details>
+<footer>Seed TX-MOVING-HOUSE · transformation: exquisite corpse · mechanic: painting by sound</footer>
+</div>
+<script>
+(function(){
+var NAMES=['Aunt Pru','Twin Bo','Grandad Gus'];
+var SYM=['T','K','H'];
+var BASE=[0,1,1];
+var FOLDS=[2,3,6,7];
+var NEED=6,MAXR=9;
+var segs,painter,packed,round,state,playing,ac,lastAns;
+var $=function(i){return document.getElementById(i)};
+function motif(){var r=Math.min(2,Math.floor(packed/2));return BASE.map(function(n){return (n+r)%3});}
+function newGame(){segs=[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]];painter=0;packed=0;round=1;state='paint';playing=false;lastAns=null;
+$('next').textContent='Next song';render();}
+function render(){
+var i,c=$('crates');c.textContent='';
+for(i=0;i<NEED;i++){var d=document.createElement('div');d.className='crate'+(i<packed?' in':'');d.textContent=i<packed?'■':'';c.appendChild(d);}
+var room=Math.min(2,Math.floor(packed/2));
+var rl='Memory-room '+(room+1)+' of 3 · song '+Math.min(round,MAXR)+' of '+MAXR+' · ';
+if(room===0&&packed<2){rl+='The whale likes: ';motif().forEach(function(n){rl+='<i class="chip c'+n+'"></i> ';});rl+='(this first room only)';}
+else rl+='Its lullaby is a secret. Dashes show a near miss.';
+$('roomline').innerHTML=rl;
+$('paintPanel').hidden=(state!=='paint');
+$('flapPanel').hidden=(state!=='flap');
+$('resPanel').hidden=(state!=='result');
+if(state==='paint'){
+$('who').textContent=NAMES[painter]+' paints beats '+(painter*4+1)+'-'+(painter*4+4);
+$('whoSub').textContent=painter===0?'You start the song blind.':'Only the last note is yours to see.';
+var g=$('ghost');
+if(painter===0){g.className='ghost';g.textContent='nothing yet';}
+else{var l=segs[painter-1][3];g.className='ghost c'+l;g.textContent=l<0?'rest':SYM[l];}
+var cs=$('cells');cs.textContent='';
+segs[painter].forEach(function(v,k){var b=document.createElement('button');b.className='cell c'+v;b.textContent=v<0?'':SYM[v];
+b.setAttribute('aria-label','Beat '+(k+1)+': '+(v<0?'rest':['thump','tick','hum'][v]));
+b.addEventListener('click',function(){if(playing)return;segs[painter][k]=(v+2)%4-1;render();var f=document.querySelectorAll('.cell')[k];if(f)f.focus();beep(segs[painter][k]);});
+cs.appendChild(b);});
+$('pass').textContent=painter<2?'Fold and pass':'Wake the whale';
+}
+}
+function tone(n,t){
+if(!ac||n<0)return;
+var o=ac.createOscillator(),g=ac.createGain();
+var f=[110,880,330][n],ty=['sine','square','triangle'][n],dur=[.34,.07,.28][n],vol=[.5,.12,.35][n];
+o.type=ty;o.frequency.setValueAtTime(f,t);if(n===2)o.frequency.linearRampToValueAtTime(f*1.5,t+dur);
+g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02);}
+function ensure(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){ac=null;}}if(ac&&ac.state==='suspended')ac.resume();}
+function beep(n){ensure();if(ac)tone(n,ac.currentTime);}
+function playSeq(seq,hl,done){
+ensure();playing=true;var i=0;
+function step(){
+if(i>0&&hl)hl(i-1,false);
+if(i>=seq.length){playing=false;if(done)done();return;}
+if(hl)hl(i,true);beep(seq[i]);i++;setTimeout(step,300);}
+step();}
+$('listen').addEventListener('click',function(){
+if(playing)return;var cells=document.querySelectorAll('.cell');
+playSeq(segs[painter].slice(),function(i,on){cells[i].classList[on?'add':'remove']('lit');});});
+$('pass').addEventListener('click',function(){
+if(playing)return;ensure();
+if(painter<2){painter++;state='flap';$('flapText').textContent='Folded! Pass the song to '+NAMES[painter]+'.';render();}
+else{singAll();}});
+$('unflap').addEventListener('click',function(){state='paint';render();});
+function evaluate(seq){
+var m=motif(),filled=seq.filter(function(v){return v>=0}).length;
+var res={woke:filled>9,full:[],near:[],filled:filled};
+if(res.woke)return res;
+var used={};
+FOLDS.forEach(function(s){
+var a=seq[s]===m[0]&&seq[s+1]===m[1];
+var f=a&&seq[s+2]===m[2];
+if(f&&!used[s]&&!used[s+1]&&!used[s+2]){used[s]=used[s+1]=used[s+2]=1;res.full.push(s);}
+else if(a&&!f)res.near.push(s);});
+return res;}
+function singAll(){
+var seq=[].concat(segs[0],segs[1],segs[2]);
+state='result';render();
+$('resPanel').hidden=false;$('next').hidden=true;$('resText').textContent='The whale listens...';
+var st=$('strip');st.textContent='';
+seq.forEach(function(v){var d=document.createElement('div');d.className='dot c'+v;d.textContent=v<0?'':SYM[v];st.appendChild(d);});
+var dots=st.children;
+var res=evaluate(seq);
+playSeq(seq,function(i,on){dots[i].classList[on?'add':'remove']('lit');},function(){finish(res,dots);});}
+function finish(res,dots){
+var w=$('whale');w.className='';void w.getBoundingClientRect();
+var txt;
+res.full.forEach(function(s){for(var k=0;k<3;k++)dots[s+k].classList.add('m');});
+res.near.forEach(function(s){dots[s].classList.add('t');dots[s+1].classList.add('t');});
+var before=packed;
+if(res.woke){txt='Too busy! The whale woke up grumpy ('+res.filled+' of 12 beats filled). Leave some rests. Nothing packed.';w.className='big';}
+else if(res.full.length){txt='The whale hums along! '+res.full.length+' crate'+(res.full.length>1?'s':'')+' floats in.';w.className=res.full.length>1?'big':'wob';packed=Math.min(NEED,packed+res.full.length);}
+else if(res.near.length){txt='An ear twitches. Dashed dots: that start was right, the ending was not.';w.className='wob';}
+else txt='Snore. The whale does not stir across any fold.';
+var op=res.full.length&&!res.woke;$('lidOpen').classList.toggle('gone',!op);$('lid').classList.toggle('gone',!!op);
+if(packed>=NEED&&before<NEED){txt+=' All six crates are packed. The memory is moved!';}
+else if(Math.floor(before/2)<Math.floor(packed/2)&&packed<NEED)txt+=' Room cleared: the next lullaby is bent a note!';
+round++;
+lastAns=(packed>=NEED)?'won':(round>MAXR?'lost':null);
+if(lastAns==='lost')txt+=' Out of songs. The whale drifts off with the crates unfinished.';
+$('resText').textContent=txt;
+$('next').hidden=false;
+$('next').textContent=lastAns?'Sing again from the start':'Next song';
+render();
+}
+$('next').addEventListener('click',function(){
+if(lastAns){newGame();$('whale').className='';lidReset();return;}
+segs=[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]];painter=0;state='flap';
+$('flapText').textContent='New song! Pass to '+NAMES[0]+', who starts blind.';
+lidReset();render();});
+window.__tenx={progress:function(){return Math.max(0,Math.min(1,packed/NEED))},ended:function(){return lastAns==='won'||lastAns==='lost'?lastAns:null}};
+newGame();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Walnut Tine Box</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% 0,#6b3f20,#2a1508 70%);color:#f3e3c0;font-family:Georgia,"Palatino Linotype",serif;overflow-x:hidden;padding:12px 12px 20px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+h1{font-style:italic;font-weight:normal;font-size:1.7rem;margin:6px 0 2px;letter-spacing:.04em;color:#f0c874;text-shadow:0 2px 0 #1a0c04;text-align:center}
+.sub{margin:0 0 8px;text-align:center;font-size:.95rem;max-width:34em;color:#e4cf9f}
+#box{width:100%;max-width:520px;background:linear-gradient(#8a5a30,#5a3416);border:3px solid #2a1508;border-radius:14px;padding:10px;box-shadow:0 10px 30px #000a,inset 0 0 0 2px #b98a54}
+canvas{display:block;width:100%;height:230px;background:#20110a;border-radius:8px;border:2px solid #c49a4f}
+#comb{display:flex;gap:4px;margin-top:6px;align-items:flex-start}
+.tine{flex:1;min-width:0;height:120px;border:0;border-radius:2px 2px 8px 8px;background:linear-gradient(90deg,#c9a24f,#f5de9a 45%,#a07c30);color:#3b2209;font:bold 1rem Georgia,serif;cursor:pointer;transform-origin:50% 0;padding:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;box-shadow:0 3px 0 #4a2c10}
+.tine:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tine.on{animation:tw .35s linear;filter:brightness(1.35)}
+@keyframes tw{0%{transform:translateX(-4px)}20%{transform:translateX(4px)}40%{transform:translateX(-3px)}60%{transform:translateX(2px)}80%{transform:translateX(-1px)}100%{transform:none}}
+#row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+#msg{flex:1 1 200px;min-height:2.6em;font-style:italic;color:#f7e6b8}
+button.go{background:#e8c36a;color:#2a1508;border:2px solid #2a1508;border-radius:20px;padding:9px 18px;font:bold 1rem Georgia,serif;cursor:pointer;box-shadow:0 3px 0 #2a1508}
+button.go:active{transform:translateY(2px);box-shadow:0 1px 0 #2a1508}
+#spring{letter-spacing:.2em;color:#f0c874}
+.stat{font-size:.9rem;color:#d8bd86;margin-top:6px;display:flex;justify-content:space-between}
+details{max-width:520px;width:100%;margin-top:10px;font-size:.9rem;color:#d8bd86}
+footer{margin-top:auto;padding-top:16px;font-size:.8rem;color:#b99b66;text-align:center}
+</style></head><body>
+<h1>The Walnut Tine Box</h1>
+<p class="sub">Tap the brass tines. Wind the box and it plays back what it has read of you — answer it.</p>
+<div id="box">
+<canvas id="cv" width="480" height="230"></canvas>
+<div id="comb" role="group" aria-label="Brass tines"></div>
+<div id="row"><div id="msg" aria-live="polite">Play with the tines first. Nothing here can break.</div><button class="go" id="wind">Wind the box</button></div>
+<div class="stat"><span>Spring: <span id="spring">●●●●●</span></span><span>Round <b id="rd">0</b> · Best <b id="best">0</b></span></div>
+</div>
+<details><summary>How it works</summary><p>The box repeats a phrase of tines. Echo it with taps or keys A S D F J K L (or 1–7). Each round adds a note — and the box leans toward the tines you favour, so it slowly reads you. Wrong notes loosen the spring (the first two rounds are free). When the spring is slack, the box shows what it learned.</p></details>
+<footer>Seed TX-A-LIBRARY-WH · transformation: synaesthesia</footer>
+<script>
+(function(){
+var N=7,scale=[0,2,4,7,9,12,14],keys=['a','s','d','f','j','k','l'],names=['A','S','D','F','J','K','L'];
+var ac=null,comb=document.getElementById('comb'),tines=[],cv=document.getElementById('cv'),cx=cv.getContext('2d');
+var msg=document.getElementById('msg'),windBtn=document.getElementById('wind'),springEl=document.getElementById('spring');
+var phrase=[],pos=0,state='free',spring=5,round=0,best=0,pins=[],timers=[],fav=[0,0,0,0,0,0,0],FALL=700;
+try{best=+localStorage.getItem('tinebest')||0}catch(e){}
+document.getElementById('best').textContent=best;
+for(var i=0;i<N;i++){(function(i){var b=document.createElement('button');b.className='tine';b.textContent=names[i];b.setAttribute('aria-label','Tine '+names[i]);
+b.style.height=(150-i*8)+'px';
+b.addEventListener('pointerdown',function(e){e.preventDefault();press(i)});
+b.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)press(i)}});
+comb.appendChild(b);tines.push(b)})(i)}
+function ctx(){if(!ac){var C=window.AudioContext||window.webkitAudioContext;ac=new C()}if(ac.state==='suspended')ac.resume();return ac}
+function pluck(i,dull){var a=ctx(),t=a.currentTime,f=261.63*Math.pow(2,scale[i]/12);
+if(dull){f=90+i*6}
+var g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.005);g.gain.exponentialRampToValueAtTime(.0008,t+(dull?.25:1.4));g.connect(a.destination);
+[[1,'sine',1],[2.76,'sine',.25],[5.4,'triangle',.08]].forEach(function(p){var o=a.createOscillator();o.type=dull?'square':p[1];o.frequency.value=f*(dull?1:p[0]);var h=a.createGain();h.gain.value=dull?.25:p[2];o.connect(h);h.connect(g);o.start(t);o.stop(t+1.5)});
+var el=tines[i];el.classList.remove('on');void el.offsetWidth;el.classList.add('on');flash(i,dull)}
+var flashes=[];function flash(i,d){flashes.push({i:i,t:performance.now(),d:d})}
+function say(s){msg.textContent=s}
+function lanesX(i){return cv.width*(i+.5)/N}
+function draw(){var W=cv.width,H=cv.height,now=performance.now(),combY=H-26;
+cx.fillStyle='#20110a';cx.fillRect(0,0,W,H);
+for(var i=0;i<N;i++){var x=lanesX(i);cx.strokeStyle='#4a2c14';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+cx.fillStyle='#c49a4f';cx.fillRect(0,combY,W,3);
+for(var k=pins.length-1;k>=0;k--){var p=pins[k],y=combY-(p.t-now)/FALL*(combY-10);
+if(y>H+10){pins.splice(k,1);continue}
+if(y<-10)continue;cx.fillStyle=y>combY?'#7a5a2a':'#f5de9a';cx.beginPath();cx.arc(lanesX(p.i),y,9,0,7);cx.fill();cx.fillStyle='#8a5a30';cx.beginPath();cx.arc(lanesX(p.i)-2,y-2,3,0,7);cx.fill()}
+for(var f=flashes.length-1;f>=0;f--){var a=1-(now-flashes[f].t)/600;if(a<=0){flashes.splice(f,1);continue}
+var x2=lanesX(flashes[f].i);var gr=cx.createRadialGradient(x2,combY,0,x2,combY,70);var c=flashes[f].d?'180,60,40':'255,220,130';gr.addColorStop(0,'rgba('+c+','+a*.9+')');gr.addColorStop(1,'rgba('+c+',0)');cx.fillStyle=gr;cx.fillRect(x2-80,combY-80,160,160)}
+if(state==='echo'||state==='play'){for(var d=0;d<phrase.length;d++){cx.fillStyle=d<pos&&state==='echo'?'#f0c874':'#5a3a1c';cx.beginPath();cx.arc(W/2-(phrase.length-1)*7+d*14,14,4,0,7);cx.fill()}}
+requestAnimationFrame(draw)}
+function resize(){var w=cv.clientWidth;cv.width=Math.max(280,w)}
+window.addEventListener('resize',resize);resize();draw();
+function clear(){timers.forEach(clearTimeout);timers=[]}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+function play(){state='play';pos=0;clear();var step=Math.max(300,560-round*14),now=performance.now()+300;
+say('Listen…');
+phrase.forEach(function(n,k){var hit=now+FALL+k*step;pins.push({i:n,t:hit});later(function(){pluck(n)},hit-performance.now())});
+later(function(){state='echo';pos=0;say('Your turn — echo it.')},FALL+300+phrase.length*step)}
+function pick(){var tot=0,w=fav.map(function(v){return 1+v*1.5}),r;w.forEach(function(v){tot+=v});r=Math.random()*tot;
+for(var i=0;i<N;i++){r-=w[i];if(r<=0)return i}return N-1}
+function updSpring(){var s='';for(var i=0;i<5;i++)s+=i<spring?'●':'○';springEl.textContent=s}
+function start(){ctx();spring=5;round=1;fav=[0,0,0,0,0,0,0];phrase=[pick(),pick(),pick()];updSpring();document.getElementById('rd').textContent=round;windBtn.textContent='Rewind';play()}
+windBtn.addEventListener('click',start);
+function press(i){ctx();
+if(state!=='echo'){pluck(i);if(state==='free'||state==='over')fav[i]++;return}
+fav[i]++;
+if(i===phrase[pos]){pluck(i);pos++;
+if(pos>=phrase.length){state='wait';var learned=fav.indexOf(Math.max.apply(null,fav));
+if(round>best){best=round;document.getElementById('best').textContent=best;try{localStorage.setItem('tinebest',best)}catch(e){}}
+say('Read! It leans toward '+names[learned]+'… one more note.');
+round++;document.getElementById('rd').textContent=round;phrase.push(pick());later(play,1100)}}
+else{pluck(i,true);
+if(round>2){spring--;updSpring()}
+if(spring<=0){state='over';clear();var fv=fav.indexOf(Math.max.apply(null,fav));
+say('The spring is slack. You favoured '+names[fv]+" — it heard you. Rewind to try again.");windBtn.textContent='Wind again';
+fav.forEach(function(v,k){if(v>0)later(function(){pluck(k)},400+k*220)});return}
+state='wait';say(round>2?'A loose turn. Listen again.':'No harm — listen again.');later(play,1100)}}
+document.addEventListener('keydown',function(e){if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;var k=e.key.toLowerCase(),i=keys.indexOf(k);if(i<0&&k>='1'&&k<='7')i=+k-1;if(i>=0)press(i)});
+})();
+</script></body></html>

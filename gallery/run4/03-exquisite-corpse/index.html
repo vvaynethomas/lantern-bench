@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nan's Folded Gossip</title>
+<style>
+:root{--wall:#e9c46a;--stripe:#e0b856;--paper:#fdf6e3;--ink:#3b2a20;--teal:#1f6f6b;--rose:#c8553d;--shadow:#8a6b3a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:repeating-linear-gradient(90deg,var(--wall) 0 28px,var(--stripe) 28px 56px);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;overflow-x:hidden}
+h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:2rem;margin:8px 0 2px;text-align:center;color:var(--teal);text-shadow:2px 2px 0 var(--paper)}
+main{width:100%;max-width:460px;flex:1}
+.sub{text-align:center;margin:0 0 14px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:6px;padding:16px;box-shadow:6px 6px 0 var(--shadow);margin-bottom:14px}
+button{font:inherit;font-weight:bold;background:var(--teal);color:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);min-height:44px}
+button:hover{filter:brightness(1.1)}button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button.alt{background:var(--rose)}button.ghost{background:var(--paper);color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px dashed var(--rose);outline-offset:2px}
+input{font:inherit;width:100%;padding:10px;border:3px solid var(--ink);border-radius:6px;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1;min-width:0}
+.names input{margin-bottom:6px}
+.fold{position:relative;height:120px;margin:10px 0;background:var(--paper);border:3px solid var(--ink);overflow:hidden}
+.fold .hid{position:absolute;inset:0 0 auto 0;height:70px;background:repeating-linear-gradient(135deg,#d9cdb0 0 8px,#cfc2a2 8px 16px);border-bottom:3px dashed var(--ink);display:flex;align-items:center;justify-content:center;font-size:.85rem;opacity:.9}
+.fold .sliver{position:absolute;left:0;right:0;bottom:0;height:50px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-style:italic;font-size:1.15rem;padding:0 8px;text-align:center}
+.q{font-family:Georgia,serif;font-size:1.3rem;margin:4px 0 8px}
+.big{font-size:1.5rem;text-align:center;font-family:Georgia,serif}
+.line{padding:8px 10px;margin:6px 0;border-left:6px solid var(--teal);background:#fff;border-radius:4px;animation:in .5s both}
+.line small{display:block;opacity:.65}
+.line.won{border-color:var(--rose);background:#ffe9d6}
+@keyframes in{from{opacity:0;transform:translateY(12px) rotateX(70deg)}to{opacity:1;transform:none}}
+.score{display:flex;gap:6px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.score li{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:3px 10px}
+details{margin-top:8px}
+footer{margin-top:18px;font-size:.8rem;text-align:center;padding-bottom:8px}
+</style></head><body>
+<h1>Nan's Folded Gossip</h1>
+<main id="app"></main>
+<footer>Seed TX-A-LIBRARY-WH · transformation: exquisite corpse</footer>
+<script>
+const app=document.getElementById('app');
+const SLOTS=[
+ {q:"Who got caught red-handed?",ph:"e.g. Uncle Bertram",sug:["Uncle Bertram","the lodger's parrot","Great-Aunt Dot","a very damp vicar","our twins in a trenchcoat","the hoover"]},
+ {q:"What were they up to?",ph:"e.g. juggling the good spoons",sug:["juggling the good spoons","reading Nan's diary aloud","teaching the dog to waltz","hiding a trifle in the piano","knitting a jumper for the toaster","bribing the cat with sausages"]},
+ {q:"Where, exactly?",ph:"e.g. in the airing cupboard",sug:["in the airing cupboard","under the dining table","on the roof, mid-gutter","at the vicar's tea","inside the grandfather clock","in the bath, fully dressed"]},
+ {q:"What did the cat say about it?",ph:"e.g. 'Typical.'",sug:["'Typical.'","'I knew about the spoons.'","'Hand me the sausages.'","'Not my circus.'","'Mrrp. Sue them.'","'Put it on my tab.'"]},
+ {q:"What does the household decree?",ph:"e.g. no pudding until Easter",sug:["no pudding until Easter","everyone apologises to the toaster","a stern ukulele solo","a family portrait, in disgrace","Bertram does the washing up forever","a minute of dramatic silence"]}];
+const DEF=["Nan","Pip","Grandad","Biscuit"];
+let st=null;try{st=JSON.parse(localStorage.getItem('nfg')||'null')}catch(e){}st=st||{names:DEF.slice(0,3),score:{},rounds:0};
+let sheet=null,turn=0,start=0;
+function save(){try{localStorage.setItem('nfg',JSON.stringify({names:st.names,score:st.score,rounds:st.rounds}))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function home(){
+ app.innerHTML=`<div class="card"><p class="sub" style="margin:0 0 8px"><b>Pass the paper round the room.</b> Everyone writes one bit of a scandal, seeing only a sliver of the last bit.</p>
+ <div class="names" id="names"></div>
+ <div class="row"><button class="ghost" id="add">+ Another body</button><button class="ghost" id="rem">− Fewer</button></div>
+ <div class="row"><button id="go">Start the gossip</button></div>
+ <details><summary>How it works</summary><p>Five turns per sheet. Each turn: you're told the question, shown only the last few words of the previous answer, and you fold your own answer under. Then the sheet is unfolded aloud. Award the best line a point. Works solo too, by squinting.</p></details></div>
+ ${scoreHtml()}`;
+ const n=document.getElementById('names');
+ function draw(){n.innerHTML=st.names.map((x,i)=>`<input aria-label="Player ${i+1} name" value="${esc(x)}" data-i="${i}" maxlength="14">`).join('')}
+ draw();
+ n.oninput=e=>{st.names[+e.target.dataset.i]=e.target.value};
+ document.getElementById('add').onclick=()=>{if(st.names.length<6){st.names.push(DEF[st.names.length]||"Guest "+(st.names.length+1));draw()}};
+ document.getElementById('rem').onclick=()=>{if(st.names.length>2){st.names.pop();draw()}};
+ document.getElementById('go').onclick=()=>{st.names=st.names.map((x,i)=>x.trim()||"Player "+(i+1));save();newSheet()};
+}
+function scoreHtml(){const k=Object.keys(st.score).filter(x=>st.score[x]);
+ if(!k.length)return'';return`<div class="card"><b>Best lines so far</b><ul class="score">${k.map(x=>`<li>${esc(x)}: ${st.score[x]}</li>`).join('')}</ul></div>`}
+function newSheet(){sheet={ans:[],who:[]};turn=0;start=st.rounds%st.names.length;pass()}
+function player(){return st.names[(start+turn)%st.names.length]}
+function pass(){
+ app.innerHTML=`<div class="card"><p class="big">Hand it to<br><b style="color:var(--rose)">${esc(player())}</b></p>
+ <p class="sub">Turn ${turn+1} of 5. Nobody else peeks!</p>
+ <div class="row"><button id="ok">I'm ${esc(player())}</button></div></div>`;
+ document.getElementById('ok').focus();
+ document.getElementById('ok').onclick=write;
+}
+function sliver(){if(!turn)return null;const w=sheet.ans[turn-1].split(/\s+/);return w.slice(-2).join(' ')}
+function write(){
+ const S=SLOTS[turn],sl=sliver();
+ app.innerHTML=`<div class="card"><div class="q">${S.q}</div>
+ <div class="fold"><div class="hid">${turn?'folded away':'a clean sheet'}</div><div class="sliver">${sl?'…'+esc(sl):'(nothing yet)'}</div></div>
+ <input id="t" maxlength="60" placeholder="${esc(S.ph)}" aria-label="Your answer" autocomplete="off">
+ <div class="row"><button class="ghost" id="dice">🎲 Surprise me</button><button id="fold">Fold it ▸</button></div></div>`;
+ const t=document.getElementById('t');t.focus();
+ const done=()=>{sheet.ans.push(t.value.trim()||S.sug[Math.floor(Math.random()*S.sug.length)]);sheet.who.push(player());turn++;turn<5?pass():reveal()};
+ document.getElementById('dice').onclick=()=>{t.value=S.sug[Math.floor(Math.random()*S.sug.length)];t.focus()};
+ document.getElementById('fold').onclick=done;
+ t.onkeydown=e=>{if(e.key==='Enter')done()};
+}
+function story(){const a=sheet.ans;return `${a[0]} was caught ${a[1]} ${a[2]}. The cat said: ${a[3]}. The household decrees: ${a[4]}.`}
+function reveal(){
+ app.innerHTML=`<div class="card"><p class="big">Unfold it!</p><div class="row"><button id="u">Open the paper</button></div></div>`;
+ document.getElementById('u').focus();
+ document.getElementById('u').onclick=()=>{
+  const lab=["The culprit","The deed","The scene","The cat","The decree"];
+  app.innerHTML=`<div class="card"><div id="story" class="q" style="font-style:italic"></div><div id="ls"></div>
+  <p class="sub" id="hint" style="margin-top:10px">Tap the best contribution to give it a point.</p>
+  <div class="row"><button class="ghost" id="say">🔊 Read aloud</button><button id="next">Next sheet ▸</button></div></div>${scoreHtml()}`;
+  document.getElementById('story').textContent=story();
+  const ls=document.getElementById('ls');
+  sheet.ans.forEach((a,i)=>{const b=document.createElement('button');b.className='line ghost';b.style.cssText='display:block;width:100%;text-align:left;font-weight:normal;animation-delay:'+(i*0.6)+'s';
+   b.innerHTML=`<small>${lab[i]} · by ${esc(sheet.who[i])}</small>${esc(a)}`;
+   b.onclick=()=>{if(sheet.won!==undefined)return;sheet.won=i;b.classList.add('won');st.score[sheet.who[i]]=(st.score[sheet.who[i]]||0)+1;save();document.getElementById('hint').textContent='Point to '+sheet.who[i]+'! 🎉'};
+   ls.appendChild(b)});
+  document.getElementById('say').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(story());u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+  document.getElementById('next').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}st.rounds++;save();newSheet()};
+ };
+}
+home();
+</script></body></html>

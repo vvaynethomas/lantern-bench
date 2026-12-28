@@ -1,0 +1,187 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wish Eaters</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#44e2cd;color:#261448;font:700 16px Arial,sans-serif;text-align:center}
+main{width:min(940px,96%);margin:auto;padding:24px 0 12px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:3px solid;border-radius:17px;background:white;box-shadow:0 5px #261448;transition:transform .13s}
+button:active{transform:translateY(4px);box-shadow:none}
+button:focus-visible,summary:focus-visible{outline:4px dashed #8322a7;outline-offset:5px}
+header,.line,.field,.team,.track{display:flex;align-items:center;justify-content:space-between}
+header{padding:0 2%}
+h1{font:1000 clamp(31px,7.1vw,74px)/1 Arial,sans-serif;letter-spacing:-.075em;margin:0;color:#ff4399;transform:rotate(-4deg);-webkit-text-stroke:5px #261448;paint-order:stroke fill;filter:drop-shadow(0 4px white) drop-shadow(0 -3px white) drop-shadow(3px 0 white) drop-shadow(-3px 0 white) drop-shadow(1px 5px #261448)}
+h1 span{color:#fff446}
+#book{background:#fff446;padding:11px 15px;transform:rotate(4deg)}
+.track{margin:33px auto 20px;width:92%;gap:5px}
+.step{flex:1;background:#28bcae;border:2px solid #261448;height:17px;border-radius:12px}
+.done{background:#ff4598;border-color:white;box-shadow:0 2px #261448}
+.current{background:white}
+#score{margin-left:9px;font-size:18px}
+#hint{font-size:clamp(16px,2.35vw,23px);letter-spacing:-.04em;margin:0 0 6px}
+#sub{font-size:15px}
+.field{position:relative;padding:6px 0 12px;background:radial-gradient(circle,#fff8 2px,transparent 2.5px) 0 0/34px 34px}
+figure{margin:0;width:33.33%;animation:arrive .35s both}
+figure:nth-child(2){animation-delay:.06s}
+figure:nth-child(3){animation-delay:.12s}
+@keyframes arrive{from{transform:translateY(-9px) scale(.87);opacity:.4}}
+svg{display:block;width:100%;overflow:visible}
+figure svg{filter:drop-shadow(1px 6px #28144755)}
+figcaption{display:inline-block;background:white;padding:5px 12px;border-radius:20px;transform:rotate(-3deg);font-size:14px;box-shadow:0 3px #261448}
+.line{padding:0 2%;font-size:13px;letter-spacing:2px;margin:16px 0 10px}
+.line:after{content:"";border-top:3px dashed #261448;flex:1;margin-left:12px}
+.team{gap:12px}
+.team button{flex:1;padding:7px 3px 12px;position:relative}
+.team button:hover{translate:0 -3px}
+.team svg{width:80px;margin:auto}
+strong{display:block;font-size:20px;letter-spacing:-.04em}
+small{display:block;margin:3px 0 8px}
+kbd{position:absolute;top:7px;left:7px;border:2px solid;border-radius:7px;background:white;padding:1px 5px}
+i{display:inline-block;width:27%;height:11px;background:white;border:2px solid;border-radius:10px;margin:0 2px}
+i.full{background:#261448}
+.active:after{content:"LEAD";position:absolute;top:-11px;right:-4px;transform:rotate(9deg);background:#261448;color:white;font-size:11px;padding:4px 7px;border-radius:8px}
+.tired{opacity:.65}
+details{margin:24px auto 12px;max-width:580px;font-size:14px;line-height:1.5}
+summary{cursor:pointer}
+footer{font-size:12px;padding:5px 10px 18px}
+dialog{max-width:min(92%,490px);border:4px solid;border-radius:21px;background:#fff450;color:inherit;box-shadow:6px 7px #261448;padding:18px}
+dialog button,#again{padding:9px 18px}
+.entry{display:flex;align-items:center;text-align:left;margin:13px 0;background:white;border-radius:14px;padding:8px;font-size:14px}
+.entry svg{width:28%;flex:none}
+#again{margin:10px auto;background:#fff446}
+@media(max-width:600px){
+main{padding-top:26px}#book{font-size:13px;padding:8px}
+h1{-webkit-text-stroke:3px #261448}
+.track{margin-top:29px}.step{height:13px}
+#sub{font-size:13px}.field{padding:17px 0}
+figcaption{font-size:12px;padding:4px 8px}
+.team{gap:6px}.team svg{width:72px;margin-top:10px}
+strong{font-size:16px}small{font-size:12px}kbd{font-size:10px;left:3px;top:3px}
+footer{font-size:11px}.line{margin-top:24px}
+}
+@media(prefers-reduced-motion:reduce){figure{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>WISH <span>EATERS</span></h1><button id="book">★ Bestiary</button></header>
+<div class="track" id="path"></div>
+<div aria-live="polite"><p id="hint"></p><div id="sub"></div></div>
+<div class="field" id="field"></div>
+<button hidden id="again">Dive again ↻</button>
+<div class="line">YOUR RELAY</div>
+<div class="team" id="team"></div>
+<details><summary>How to cross the frosting reef</summary>
+<p>Reach the surface in nine crossings. A wish from beyond the stars hides in one guest as an extra eye. Count eyes against lit candles on each guest. Send the same species from your relay to eat the wish.</p>
+<p>The rescued species grows a year older forever on this dive. Expect another eye and candle next time. Each lead uses one bar and resting restores one. A spent swimmer sits out one crossing. A miss scatters the guests and the wish hides again. Your crossings are safe.</p>
+<p>Tap a swimmer or use 1–3. B opens the bestiary. Escape closes it.</p></details>
+</main>
+<footer>Seed TX-COSMIC-HORRO · transformation: chimera · mechanic: relay of selves</footer>
+<dialog id="guide"><h2>Reef bestiary</h2><div id="entries"></div><button id="close">Back to the reef</button></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const species=[
+['Crab','Snip','#ff679d','Clips the wish from a buttercream crab. Its claws keep cutting long after the song stops.'],
+['Jelly','Unravel','#c299ff','Unties the wish in a jelly éclair. Each ribbon trails into a different childhood.'],
+['Puffer','Pop','#ffb334','Pops the wish inside a puff pastry fish. The air it exhales is older than the sun.']]
+let age,energy,lead,target,steps,misses,locked=false,order
+const pick=a=>a[Math.floor(Math.random()*a.length)]
+function beast(n,c,e,mini=false){
+const color=species[n][2]
+let s=''
+function path(d,f=color){s+='<path d="'+d+'" fill="'+f+'"/>'}
+function circle(x,y,r,f){s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>'}
+function rect(x,y,w,h,r,f){s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'"/>'}
+if(n===1){
+for(let x=46;x<=154;x+=27)path('M'+x+' 139 q-23 23 -6 44 q9 13 17 1 q-13 -20 10 -40Z')
+}else{
+for(let flip of [0,1]){
+s+='<g transform="translate('+(flip?200:0)+' 0) scale('+(flip?-1:1)+' 1)">'
+if(n===0){
+path('M60 145 Q18 159 23 180 L50 165 L42 187 L82 157Z')
+path('M46 137 Q2 118 16 79 L32 96 L43 74 Q63 94 44 113 L65 119Z')
+}else path('M45 96 Q-5 72 20 124 Q-6 168 52 144 L66 174 L79 155Z')
+s+='</g>'
+}}
+rect(36,64,128,104,n===2?51:32,color)
+path('M34 94 Q30 61 63 60 Q99 48 137 60 Q170 61 166 94 Q156 109 145 93 Q131 108 117 93 Q99 111 84 93 Q66 109 54 93 Q44 104 34 94Z','#fff5fa')
+for(let j=0;j<5;j++)path('M'+(51+j*22)+' 75 l7 '+(j%2?5:-5), 'none')
+for(let j=0;j<c;j++){
+let x=100+(j-(c-1)/2)*Math.min(31,112/Math.max(1,c-1))
+rect(x-5,35,10,29,3,j%2?'#65eaff':'#ff60ad')
+path('M'+x+' 10 q-16 21 0 23 q15 -3 0 -23Z','#fff443')
+}
+let r=e<=4?12:9
+for(let j=0;j<e;j++){
+let cols=e<=4?e:Math.ceil(e/2),row=Math.floor(j/cols),len=row?e-cols:cols
+let x=100+(j%cols-(len-1)/2)*(2*r+3),y=e<=4?122:112+row*21
+circle(x,y,r,'white')
+circle(x+1,y,3.6,'#261448')
+}
+path('M87 148 Q100 169 113 148Z','#261448')
+return '<svg viewBox="'+(mini?'3 50 194 150':'0 0 200 203')+'" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round" stroke="#261448" stroke-width="3.6"><g stroke="white" stroke-width="14">'+s+'</g>'+s+'</g></svg>'
+}
+function draw(msg){
+$('path').innerHTML=Array.from({length:9},(_,i)=>'<div class="step '+(i<steps?'done':i===steps?'current':'')+'"></div>').join('')+'<b id="score">'+steps+'/9</b>'
+$('hint').textContent=steps===9?'You brought the whole brood home!':'Which guest has more eyes than candles?'
+$('sub').textContent=steps===9?'9 wishes eaten · '+misses+' misses · '+(misses?'Try a perfect dive!':'Perfect dive!'):msg
+$('field').innerHTML=order.map(n=>'<figure aria-label="'+species[n][0]+', '+age[n]+' candles, '+(age[n]+(n===target))+' eyes">'+beast(n,age[n],age[n]+(n===target))+'<figcaption>'+species[n][0]+'</figcaption></figure>').join('')
+species.forEach(([name,skill,color],n)=>{
+let b=$('team').children[n]
+b.style.background=color
+b.className=(lead===n?'active ':'')+(!energy[n]?'tired':'')
+b.disabled=steps===9
+b.innerHTML='<kbd>'+(n+1)+'</kbd>'+beast(n,0,2,true)+'<strong>'+name+'</strong><small>'+(energy[n]?skill:'Resting')+'</small>'+[1,2].map(j=>'<i class="'+(energy[n]>=j?'full':'')+'"></i>').join('')
+})
+$('again').hidden=steps!==9
+}
+function scatter(){
+order=[0,1,2]
+for(let j=2;j>0;j--){let k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}
+target=steps===9?-1:pick(order.filter(n=>energy[n]))
+}
+function start(){
+age=[1,2,1];energy=[2,2,2];steps=misses=0;lead=-1
+scatter();draw('Send its twin below to eat the wish and cross 9 waves.')
+}
+function send(n){
+if(locked||steps===9||$('guide').open)return
+if(!energy[n]){$('sub').textContent='Resting this wave. Look at the other two.';return}
+locked=true
+let hit=n===target
+if(hit){
+steps++;age[n]++;lead=n
+energy=energy.map((v,i)=>i===n?v-1:Math.min(2,v+1))
+}else misses++
+$('sub').textContent=hit?'★ Wish eaten! '+species[n][0]+' grew a year older.':'Oops! The extra eye was on '+species[target][0]+'.'
+$('field').children[order.indexOf(target)].querySelector('figcaption').style.background='#fff446'
+setTimeout(()=>{
+scatter();draw(hit?species[n][0]+' grew to '+age[n]+' candles. Find the spare eye.':'The wish moved! Check each guest again.')
+locked=false
+},hit?650:1300)
+}
+species.forEach((a,n)=>{
+let b=document.createElement('button')
+b.addEventListener('click',()=>send(n))
+$('team').append(b)
+})
+function book(){
+$('entries').innerHTML=species.map(([name,skill,color,lore],n)=>'<div class="entry">'+beast(n,age[n],age[n])+'<div><strong>'+name+' · '+(age[n]-[1,2,1][n])+' rescued</strong>'+lore+'</div></div>').join('')
+$('guide').showModal()
+}
+$('book').addEventListener('click',book)
+$('close').addEventListener('click',()=>$('guide').close())
+$('again').addEventListener('click',start)
+document.addEventListener('keydown',ev=>{
+if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return
+if(ev.key.toLowerCase()==='b')$('guide').open?$('guide').close():book()
+if(['1','2','3'].includes(ev.key))send(+ev.key-1)
+})
+start()
+window.__tenx={progress:()=>steps/9,ended:()=>steps===9?'won':null}
+</script>
+</body>
+</html>

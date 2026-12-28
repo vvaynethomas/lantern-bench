@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Double Passage</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:white;color:#243e39;font:15px/1.4 system-ui,sans-serif}
+main{width:min(820px,95%);margin:2vh auto}
+header,.bar,.legend,.feedback{display:flex;align-items:center;justify-content:space-between;gap:8px}
+small,.bar,.legend,footer,summary{font:12px/1.5 Consolas,monospace}
+small{text-transform:uppercase;letter-spacing:2px;color:#53756d}
+h1{font:italic bold clamp(34px,6vw,56px)/1 Georgia;margin:6px 0;letter-spacing:-1.8px}
+header svg{width:24%;max-height:100px}
+p{margin:8px 0 14px}
+.bar{border-block:1px solid #849d95;padding:9px 0;font-weight:bold;text-transform:uppercase}
+.legend{justify-content:center;gap:4%;padding:8px 0}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend svg{width:23px;height:23px}
+.row{display:flex;align-items:center;border-bottom:1px solid #cddad6;position:relative}
+.num{width:7%;font:13px monospace;text-align:center;color:#67817a}
+.num b{display:block;font:22px/1 system-ui;color:#204439}
+.window{width:93%;overflow:hidden;background:linear-gradient(#f1f6f5,white 75%)}
+.row:nth-child(even) .window{background:linear-gradient(#f2f5ed,white 75%)}
+.track{display:flex;width:100%}
+button{cursor:pointer;color:inherit;font:inherit;background:white;border:1px solid #718a81;padding:7px 12px}
+button:focus-visible{outline:3px solid #b14f36;outline-offset:-3px}
+.bird{border:0;background:transparent;flex:0 0 25%;padding:0;position:relative;height:clamp(59px,10vh,96px)}
+.bird{min-width:0}.bird svg{width:100%;height:100%;display:block}
+.bird+.bird{border-left:1px dotted #cddbd7}
+@media(hover:hover){button:hover{background:#deede7}}
+.hit{background:#cadecf!important;box-shadow:inset 0 -4px #30745c}
+.hit:after{content:'✓';position:absolute;top:0;left:4%;font-weight:bold;color:#175e45}
+.selected{background:#fae2c9}
+.feedback{min-height:60px;font-size:14px}
+#action{white-space:nowrap}
+.ready{background:#254f43!important;color:white}
+summary{cursor:pointer;text-decoration:underline}
+details{max-width:68ch}
+footer{margin-top:16px;border-top:1px solid #cedbd6;padding:10px 0;color:#56736c}
+@media(max-width:520px){.bird{height:clamp(57px,8.6vh,74px)}.bar,.legend,footer{font-size:11px}.num{font-size:11px}.feedback{font-size:13px}small{letter-spacing:1px;font-size:10px}p{font-size:14px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" xmlns="http://www.w3.org/2000/svg"><defs>
+<g id="goose" stroke="#334342" stroke-width="1" stroke-linejoin="round">
+<path fill="#818e89" d="M60 47Q51 20 21 9L30 18 19 14 32 25 23 22 46 51Z"/>
+<path fill="#bb7350" d="M39 56L13 62 8 61 14 59 32 53Z"/>
+<path fill="#344543" d="M33 48L5 44 19 56 32 58Z"/>
+<path fill="#e8e7da" d="M15 48Q32 42 57 46L79 44 80 53Q62 66 29 60Z"/>
+<path fill="#a69c88" d="M20 49Q46 37 71 48Q52 63 26 54Z"/>
+<path fill="#293b3c" d="M63 46Q82 45 95 36Q101 29 110 35L112 41Q108 46 100 44Q84 54 71 56Z"/>
+<path fill="white" stroke="none" d="M99 38Q106 36 107 42L99 44 95 43Z"/>
+<circle cx="106" cy="36.5" r="1" fill="white" stroke="none"/>
+<path fill="#ad6741" d="M111 37L123 41 111 42Z"/>
+</g>
+<g id="wing" stroke="#374846" stroke-width=".9" stroke-linejoin="round">
+<path fill="#465654" d="M57 50L37 47 9 30 28 35 5 22 25 28 3 13 25 21 8 6 31 16 19 3Q53 12 57 50Z"/>
+<path fill="#998f7f" d="M60 50Q55 24 33 14L29 22 23 25 32 33 29 37Q41 52 60 50Z"/>
+<path fill="none" stroke="#e6dfce" d="M33 15L29 22 23 25 32 33 29 37M35 23L44 31M32 26L43 35M36 35L47 42M44 29L52 39"/>
+</g>
+<g id="grain" fill="#b57222"><path d="M0 -13Q-7 -6 0 -3Q7 -6 0 -13M-10 -7Q-10 1 -1 2Q-1 -5 -10 -7M10 -7Q10 1 1 2Q1 -5 10 -7M-10 1Q-10 9 -1 10Q-1 3 -10 1M10 1Q10 9 1 10Q1 3 10 1"/><path stroke="#b57222" stroke-width="2" d="M0 0V13"/></g>
+<g id="fish" fill="#397499"><path d="M-14 -8L-7 -4Q5 -13 14 0Q5 13 -7 4L-14 8Z"/><circle cx="7" cy="-1" r="2" fill="white"/></g>
+<g id="berry" fill="#ae465c"><circle cy="5" r="6"/><circle cx="-6" cy="-3" r="6"/><circle cx="6" cy="-3" r="6"/><path d="M0 -5Q-9 -14 5 -13Z"/></g>
+</defs></svg>
+<main>
+<header><div><small>Estuary studies &nbsp; / &nbsp; Plate <span id="plate"></span></small><h1>Double Passage</h1></div>
+<svg viewBox="0 0 134 76" aria-hidden="true"><use href="#goose"/><use href="#wing"/><path d="M45 33L74 10H106" stroke="#798e83" fill="none"/><circle cx="114" cy="10" r="8" fill="white" stroke="#798e83"/><text x="111" y="14" font-size="11">1</text></svg></header>
+<p>Tap a goose to slide its strip one space toward its beak. At landing, duplicate meal deductions directly above or below trigger the next flight.</p>
+<div class="bar"><span id="goal"></span><span id="score"></span><span id="turn"></span></div>
+<div class="legend" id="key"></div>
+<div id="board"></div>
+<div class="feedback"><span role="status" id="note"></span><button id="action">Rewind</button></div>
+<details><summary>Field notes &amp; controls</summary>
+<p>① Follow the chosen bird’s meal mark one column along the arrow. The outer columns wrap around. Check both neighboring strips at that destination. Each matching goose carries the same claim onward in its own direction.</p>
+<p>Each strip flies only once per chain. Start in the middle to split the inquiry both ways. Reach the target in one chain. Short flights shift the landscape for your next try. Rewind restores the plate.</p>
+<p>The first 20 seconds after takeoff are free practice. Afterward you get three starts per attempt, with unlimited retries. Clear five plates to finish. Use arrows to explore and Enter or Space to launch.</p></details>
+<footer>Seed TX-A-TAX-AUDIT- · transformation: stripomania · mechanic: chain reaction</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), meals=['grain','fish','berry'], goals=[4,5,5,6,6];
+let level=0,dirs,initial,rows,best,count,tries,phase,started=0,focusIndex=0,seen;
+const icon=m=>'<use href="#'+meals[m]+'"/>';
+$('key').innerHTML=meals.map((n,i)=>'<span><svg viewBox="-15 -15 30 30">'+icon(i)+'</svg>'+n+'</span>').join('');
+const wrap=c=>(c+4)%4;
+function generate(){
+ dirs=Array.from({length:6},(_,i)=>level===0?(i%2?-1:1):Math.random()<.5?-1:1);
+ initial=dirs.map(()=>Array.from({length:4},()=>Math.floor(Math.random()*(level<2?2:3))));
+ let r=2+level%2,c=level===0?1:Math.floor(Math.random()*4),m=level%3;
+ initial[r][c]=m;
+ for(let d of [-1,1]){
+ let x=c;
+ for(let i=r+d;i>=0&&i<6;i+=d){x=wrap(x+dirs[i-d]);initial[i][x]=m}
+ }
+ best=0;reset();
+}
+function reset(){
+ rows=initial.map(a=>a.slice());tries=3;count=0;phase=null;seen=new Set();
+ $('action').textContent='Rewind';$('action').className='';
+ $('note').textContent=level===0?'03 · Second goose · Grain':'Trace one meal through '+goals[level]+' strips.';
+ draw();stats()
+}
+function free(){return !started||performance.now()-started<20000}
+function stats(){
+ $('plate').textContent='0'+(level+1)+' / 05';
+ $('goal').textContent='Chain ≥ '+goals[level];
+ $('score').textContent='Linked '+count+' · Best '+best;
+ $('turn').textContent=free()?'Practice':tries+' starts'
+}
+setInterval(stats,500);
+function draw(){
+ $('board').innerHTML=rows.map((a,r)=>'<div class="row"><div class="num">0'+(r+1)+'<b>'+(dirs[r]>0?'→':'←')+'</b></div><div class="window"><div class="track">'+a.map((m,c)=>{
+ const flip=dirs[r]<0?'translate(126 0) scale(-1 1)':'';
+ return '<button class="bird" aria-label="Strip '+(r+1)+', column '+(c+1)+', '+meals[m]+', '+(dirs[r]>0?'right':'left')+'"><svg viewBox="0 0 138 84"><g transform="translate(1 4) scale(.92) '+flip+'"><use href="#goose"/><use href="#wing" transform="rotate('+[0,-19,9,-32][(c+r)%4]+' 55 48)"/></g><g transform="translate(117 62) scale(1.24)"><circle r="16" fill="white" stroke="#c5d0ca"/>'+icon(m)+'</g></svg></button>'
+ }).join('')+'</div></div></div>').join('');
+}
+const birds=()=>Array.from(document.querySelectorAll('.bird'));
+const delay=t=>new Promise(resolve=>setTimeout(resolve,t));
+async function launch(index){
+ if(phase)return;
+ phase='moving';if(!started)started=performance.now();
+ if(!free())tries--;
+ let queue=[[Math.floor(index/4),index%4]];
+ seen=new Set();count=0;draw();stats();
+ $('action').disabled=true;
+ $('note').textContent='Following the '+meals[rows[queue[0][0]][index%4]]+' claim…';
+ while(queue.length){
+ const next=[];
+ await Promise.all(queue.map(async ([r,c])=>{
+ seen.add(r);
+ const d=dirs[r],x=wrap(c+d),a=rows[r],m=a[c],track=document.querySelectorAll('.track')[r];
+ track.children[c].classList.add('selected');
+ const clone=track.children[d===1?3:0].cloneNode(true);
+ clone.tabIndex=-1;
+ if(d===1)track.prepend(clone);else track.append(clone);
+ const from=d===1?'-25%':'0%',to=d===1?'0%':'-25%';
+ const animation=track.animate([{transform:'translateX('+from+')'},{transform:'translateX('+to+')'}],{duration:320,easing:'ease-in-out',fill:'both'});
+ await animation.finished;
+ animation.cancel();clone.remove();
+ if(d===1)a.unshift(a.pop());else a.push(a.shift());
+ for(let j of [r-1,r+1])if(rows[j]&&!seen.has(j)&&rows[j][x]===m)next.push([j,x]);
+ return [r,x]
+ })).then(hits=>{
+ draw();
+ for(const [r,x] of hits)marks.set(r,x);
+ for(const [r,x] of marks)birds()[4*r+x].classList.add('hit');
+ count=seen.size;best=Math.max(count,best);stats()
+ });
+ queue=next;
+ await delay(90)
+ }
+ $('action').disabled=false;
+ if(count>=goals[level]){
+ phase=level===4?'won':'clear';
+ $('note').textContent=phase==='won'?'All five crossings cleared. Final chain of '+count+'!':count+' strips linked. Duplicates struck out!';
+ $('action').textContent=phase==='won'?'Play again':'Next plate';
+ $('action').className='ready'
+ }else if(!tries){
+ phase='lost';$('note').textContent='Crossing closed. Best chain '+best+' of '+goals[level]+'.';$('action').textContent='Retry'
+ }else{
+ phase=null;$('note').textContent=count+' linked. Look one space ahead for a match above and below.'
+ }
+ if(document.activeElement===document.body)(phase?$('action'):birds()[index]).focus({preventScroll:true})
+}
+const marks=new Map();
+$('board').addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b||phase)return;
+ marks.clear();focusIndex=birds().indexOf(b);launch(focusIndex)
+});
+$('board').addEventListener('keydown',e=>{
+ const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];
+ if(!k||phase)return;
+ e.preventDefault();birds()[(birds().indexOf(e.target)+k+24)%24].focus()
+});
+$('action').addEventListener('click',()=>{
+ if(phase==='won'||phase==='clear'){level=(level+1)%5;generate()}
+ else {const remaining=tries;reset();tries=remaining||3;stats()}
+ birds()[0].focus({preventScroll:true})
+});
+window.__tenx={progress:()=> (level+Math.min(1,best/goals[level]))/5,ended:()=>['won','lost'].includes(phase)?phase:null};
+generate();
+</script>
+</body>
+</html>

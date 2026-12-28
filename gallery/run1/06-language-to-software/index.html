@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Dead Letter Desk: Apologies by Command</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#d9cdb2;background-image:repeating-linear-gradient(0deg,rgba(80,60,30,.05) 0 2px,transparent 2px 5px);color:#2b2118;font:16px/1.45 "Courier New",Courier,monospace;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 20px}
+h1{font:italic 700 clamp(22px,5vw,34px) Georgia,serif;margin:4px 0 2px;letter-spacing:.5px}
+.sub{margin:0 0 12px;font-size:13px;opacity:.75}
+.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:14px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.col{min-width:0}
+.slip{background:#f6efdc;border:1px solid #8a7550;padding:14px;box-shadow:3px 4px 0 rgba(60,40,10,.25);position:relative;transform:rotate(-.4deg)}
+.slip h2{margin:0 0 6px;font:700 13px monospace;letter-spacing:2px;text-transform:uppercase;color:#7a2e22}
+.slip p{margin:4px 0}
+.q{font-family:Georgia,serif;font-style:italic;font-size:17px}
+.env{margin-top:12px;border:2px dashed #7a2e22;padding:8px 10px;background:#fbf6e8}
+.env div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #b9a67c;padding:2px 0}
+.env div:last-child{border:0}
+.env b{color:#7a2e22}
+.env span{min-width:0;overflow-wrap:anywhere;text-align:right}
+.hud{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;flex-wrap:wrap;gap:4px}
+.term{background:#221a12;color:#e9dcb8;border:3px solid #55432b;padding:10px;height:340px;overflow-y:auto;font-size:14px}
+.term div{margin:2px 0;overflow-wrap:anywhere}
+.term .me{color:#9fd3a0}
+.term .bad{color:#ff9d84}
+.term .good{color:#ffe08a}
+.term .dim{opacity:.65}
+form{display:flex;margin-top:6px}
+input{flex:1;min-width:0;font:inherit;padding:10px;border:3px solid #55432b;background:#fbf6e8;color:#2b2118}
+button{font:inherit;cursor:pointer;border:2px solid #55432b;background:#e8d9ae;color:#2b2118;padding:6px 9px}
+button:hover,button:focus-visible{background:#f2c66d;outline:none}
+form button{border-left:0;background:#7a2e22;color:#fbf6e8;padding:10px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chips button{font-size:13px;padding:5px 8px}
+.stamp{position:absolute;right:10px;top:8px;border:3px solid #2e6b4a;color:#2e6b4a;font-weight:700;padding:1px 8px;transform:rotate(9deg);opacity:0;transition:opacity .2s;letter-spacing:2px}
+.stamp.r{border-color:#a02a1a;color:#a02a1a}
+.stamp.on{opacity:.9}
+footer{margin-top:16px;font-size:12px;text-align:center;opacity:.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>The Dead Letter Desk</h1>
+<p class="sub">Every apology never sent ends up here. Type the sentence; the office executes it.</p>
+<div class="grid">
+<div class="col">
+<div class="slip" id="slip">
+<div class="stamp" id="stamp">SENT</div>
+<h2 id="slipHead">Slip</h2>
+<p class="q" id="slipText"></p>
+<p id="slipNote"></p>
+<div class="env" id="env"></div>
+</div>
+<div class="chips" id="chips"></div>
+</div>
+<div class="col">
+<div class="hud"><span id="hShift"></span><span id="hScore"></span><span id="hBest"></span></div>
+<div class="term" id="term" aria-live="polite"></div>
+<form id="f" autocomplete="off"><input id="in" aria-label="command" placeholder="e.g. post it solemn by dream with an ancient stamp"><button>Do</button></form>
+</div>
+</div>
+<footer>Seed TX-A-POSTAL-SER · transformation: language to software</footer>
+</div>
+<script>
+document.title="The Dead Letter Desk: Apologies by Command";
+var OFF=[
+["ate the last of your plum cake",0],["forgot your birthday",0],["kept your umbrella for a year",0],["interrupted your story, twice",0],
+["laughed at your poem",1],["told your secret at the wedding",1],["missed your recital",1],["borrowed money and went quiet",1],
+["left without saying goodbye",2],["stayed away from the funeral",2],["took credit for your invention",2],["said the unforgivable thing",2]];
+var NAMES=["Odalys","Mr. Pemberton","Aunt Wren","Tamsin","Old Corvin","Little Bea","Ines","Dr. Halloran","Marguerite","Yusuf","Perrin","Sister Agnes"];
+var PLACES=["Lisbon","Reykjavik","Valparaiso","Osaka","Tromso","Cape Town"];
+var TONES={breezy:"breezy",light:"breezy",casual:"breezy",airy:"breezy",plain:"plain",honest:"plain",simple:"plain",solemn:"solemn",serious:"solemn",grave:"solemn",heavy:"solemn",solemnly:"solemn",breezily:"breezy",plainly:"plain"};
+var STAMPS={swift:"swift",new:"swift",recent:"swift",fresh:"swift",patient:"patient",middling:"patient",faded:"patient",ancient:"ancient",old:"ancient",aged:"ancient",dusty:"ancient"};
+var ROUTES={door:"door",hand:"door",walk:"door",lane:"door",sea:"sea",ship:"sea",boat:"sea",dream:"dream",sleep:"dream",wind:"wind",air:"wind",breeze:"wind",sky:"wind"};
+var LEN=8;
+var S={shift:0,score:0,done:0,cur:null,d:{},tries:0,guide:false,over:false};
+var best=0;try{best=+localStorage.getItem("dld_best")||0}catch(e){}
+var term=document.getElementById("term"),inp=document.getElementById("in");
+function R(a){return a[Math.floor(Math.random()*a.length)]}
+function say(t,c){var d=document.createElement("div");d.textContent=t;if(c)d.className=c;term.appendChild(d);term.scrollTop=term.scrollHeight}
+function mk(){
+var o=R(OFF),y=[0.3,0.6,3,6,12,25,40];y=R(y);
+var st=R(["near","far","dead","lost"]);
+var c={name:R(NAMES),off:o[0],sev:o[1],yrs:y,st:st,place:R(PLACES)};
+c.tone=["breezy","plain","solemn"][o[1]];
+c.stamp=y<1?"swift":y<10?"patient":"ancient";
+c.route={near:"door",far:"sea",dead:"dream",lost:"wind"}[st];
+return c}
+function ageTxt(y){return y<1?"a few months ago":y+" years ago"}
+function stTxt(c){return {near:c.name+" still lives down the lane.",far:c.name+" now lives across the water, in "+c.place+".",dead:c.name+" has since died.",lost:"Nobody knows where "+c.name+" went."}[c.st]}
+function draw(){
+var c=S.cur;
+document.getElementById("slipHead").textContent="Slip "+(S.done+1)+" of "+LEN;
+document.getElementById("slipText").textContent="“I "+c.off+". Tell "+c.name+" I'm sorry.”";
+document.getElementById("slipNote").textContent="Regret dated "+ageTxt(c.yrs)+". "+stTxt(c);
+var e=document.getElementById("env");e.innerHTML="";
+[["tone",S.d.tone],["stamp",S.d.stamp],["route",S.d.route],["words",S.d.words]].forEach(function(p){
+var r=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");
+b.textContent=p[0];s.textContent=p[1]||"—";r.appendChild(b);r.appendChild(s);e.appendChild(r)});
+document.getElementById("hShift").textContent="Letter "+Math.min(S.done+1,LEN)+"/"+LEN;
+document.getElementById("hScore").textContent="Score "+S.score;
+document.getElementById("hBest").textContent="Best "+best}
+function flash(ok){var s=document.getElementById("stamp");s.textContent=ok?"DELIVERED":"RETURNED";s.className="stamp on"+(ok?"":" r");setTimeout(function(){s.className="stamp"+(ok?"":" r")},1400)}
+function next(){S.cur=mk();S.d={};S.tries=0;draw()}
+function start(){S.score=0;S.done=0;S.over=false;term.innerHTML="";
+say("THE DEAD LETTER DESK. Apologies that never left the drawer.","good");
+say("Fill the envelope by writing sentences: choose a tone, a stamp, a route. Then post it.");
+say("Try: 'post it solemn by dream with an ancient stamp'. Type 'help' for verbs, 'guide' for the rulebook (costs 1 point).","dim");
+next()}
+function help(){say("Verbs: tone <x>, stamp <x>, route <x>, say <your words>, post, read, guide, skip, help, new. Chain clauses with 'and' or commas. Loose sentences work: any tone, stamp or route word you write gets applied.","dim");
+say("Tones: breezy, plain, solemn. Stamps: swift, patient, ancient. Routes: door, sea, dream, wind.","dim")}
+function guide(){if(!S.guide){S.guide=true;S.score=Math.max(0,S.score-1)}
+say("POSTMASTER'S GUIDE","good");
+say("Tone follows the weight of the wrong: trivial = breezy, hurtful = plain, grave = solemn.","dim");
+say("Stamp follows the age of the regret: under a year = swift, up to ten = patient, longer = ancient.","dim");
+say("Route follows the recipient: nearby = door, overseas = sea, deceased = dream, unknown = wind.","dim");
+say("Hurtful: mocking, secrets, broken promises. Grave: abandonment, funerals, theft, cruelty.","dim");draw()}
+function setv(k,v,map){S.d[k]=map[v]}
+function scan(w){var hit=false;
+if(TONES[w]){S.d.tone=TONES[w];hit=true}
+else if(STAMPS[w]){S.d.stamp=STAMPS[w];hit=true}
+else if(ROUTES[w]){S.d.route=ROUTES[w];hit=true}
+return hit}
+function post(){
+var c=S.cur,d=S.d,miss=[];
+if(!d.tone)miss.push("tone");if(!d.stamp)miss.push("stamp");if(!d.route)miss.push("route");
+if(miss.length){say("The envelope is incomplete. Missing: "+miss.join(", ")+".","bad");return}
+var bad=[];
+if(d.tone!==c.tone)bad.push("the tone rang wrong for that kind of wrong");
+if(d.stamp!==c.stamp)bad.push("the stamp does not match the age of the regret");
+if(d.route!==c.route)bad.push("the route cannot reach "+c.name+" like that");
+S.tries++;
+if(!bad.length){
+var pts=S.tries===1?3:1,bonus=0;
+if(d.words&&/sorry|forgive|wrong|regret/.test(d.words.toLowerCase())){bonus=1}
+S.score+=pts+bonus;flash(true);
+var echo={door:"A boy carries it down the lane.",sea:"It leaves on the morning tide.",dream:"It folds itself into someone's sleep.",wind:"It lifts from the sill and is gone."}[c.route];
+say("DELIVERED. "+echo+" +"+pts+(bonus?" +1 for honest words":""),"good");
+S.done++;fin()}
+else{flash(false);say("RETURNED: "+bad.join("; ")+".","bad");
+if(S.tries>=2){say("Two returns. The slip goes back in the drawer. +0.","bad");S.done++;fin()}else say("You may correct it once.","dim");draw()}}
+function fin(){
+if(S.done>=LEN){over();return}
+setTimeout(function(){next();say("— next slip —","dim")},700);draw()}
+function over(){S.over=true;
+var t=S.score>=24?"Postmaster of Lost Regrets":S.score>=17?"Senior Sorter":S.score>=10?"Careful Clerk":"Apprentice of the Drawer";
+if(S.score>best){best=S.score;try{localStorage.setItem("dld_best",best)}catch(e){}}
+say("SHIFT OVER. Score "+S.score+"/"+(LEN*4)+". Rank: "+t+".","good");
+say("Type 'new' for another shift.","dim");draw()}
+function run(line){
+line=line.trim();if(!line)return;say("> "+line,"me");
+var l=line.toLowerCase();
+if(l==="new"||l==="restart"){S.guide=false;start();return}
+if(S.over){say("The shift is over. Type 'new'.","dim");return}
+var clauses=l.split(/\s*(?:,|;|\band\b|\bthen\b)\s*/),doPost=false,hit=false;
+clauses.forEach(function(cl){
+if(!cl)return;
+var m;
+if(m=cl.match(/^(?:say|write|words|body)\s+(.+)/)){var i=line.toLowerCase().indexOf(m[1]);S.d.words=line.substr(i).slice(0,60);hit=true;return}
+var w=cl.replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
+if(!w.length)return;
+var v=w[0];
+if(v==="help"||v==="?"){help();hit=true;return}
+if(v==="guide"||v==="rules"){guide();hit=true;return}
+if(v==="read"||v==="look"||v==="slip"){say(document.getElementById("slipText").textContent+" "+document.getElementById("slipNote").textContent);hit=true;return}
+if(v==="skip"){hit=true;say("Slip returned to the drawer. +0.","dim");S.done++;fin();w=[];return}
+if(v==="post"||v==="send"||v==="mail"||v==="deliver"||v==="seal"){doPost=true;hit=true}
+w.forEach(function(x){if(scan(x))hit=true});
+if(w.indexOf("post")>0||w.indexOf("send")>0||w.indexOf("mail")>0)doPost=true});
+if(!hit){say("The office does not understand that. Try 'help'.","bad");return}
+draw();
+if(doPost&&!S.over)post();else if(S.d.tone||S.d.stamp||S.d.route)say("Noted.","dim")}
+document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();var v=inp.value;inp.value="";run(v);inp.focus()});
+var chips=[["breezy","tone breezy"],["plain","tone plain"],["solemn","tone solemn"],["swift","stamp swift"],["patient","stamp patient"],["ancient","stamp ancient"],["door","route door"],["sea","route sea"],["dream","route dream"],["wind","route wind"],["POST","post"],["guide","guide"],["help","help"]];
+var ch=document.getElementById("chips");
+chips.forEach(function(c){var b=document.createElement("button");b.type="button";b.textContent=c[0];b.addEventListener("click",function(){run(c[1])});ch.appendChild(b)});
+start();inp.focus();
+</script>
+</body>
+</html>

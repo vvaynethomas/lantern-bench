@@ -1,0 +1,182 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silk &amp; Perjury</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fafafa;font:16px Arial,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(166deg,transparent 0 42px,#0006 43px 71px),radial-gradient(ellipse at 18% 30%,#666,#151515 60%,#070707)}
+main,footer{width:min(1080px,92%);margin:auto}
+header,.strip,.status,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:32px 0 16px;border-bottom:4px solid}
+h1,h2{font-family:Impact,'Arial Black',Arial,sans-serif;font-weight:1000;font-style:italic;text-transform:uppercase;margin:0;line-height:.98;letter-spacing:-.055em}
+h1{font-size:clamp(35px,6.6vw,84px)}
+h1 span{color:#aaa}
+small,.strip,.status,summary,footer,b,nav{font: bold 12px 'Courier New',monospace;letter-spacing:1px;text-transform:uppercase}
+header small{text-align:right;line-height:1.6}
+section{display:grid;grid-template-columns:1.05fr 1fr;border-bottom:1px solid #aaa}
+figure{margin:0;position:relative;min-width:0;background:radial-gradient(ellipse,#8887,transparent 67%);display:grid;align-content:center}
+svg{display:block;width:100%;height:auto}
+figcaption{position:absolute;bottom:16px;left:12px;font:bold italic 15px Arial}
+article{background:#090909ed;padding:32px;min-width:0}
+.strip{color:#bbb}
+h2{font-size:clamp(30px,3.7vw,47px);margin:16px 0 10px}
+blockquote{margin:14px 0;font:bold italic 23px/1.2 Arial;min-height:3.6em}
+.status{border-block:1px solid #777;padding:12px 0}
+#drops{font-size:20px;letter-spacing:3px}
+#hint{color:#ccc;font-size:14px;line-height:1.35;min-height:2.7em;margin:12px 0}
+button{cursor:pointer;border:1px solid #888;background:#161616;color:white;padding:12px;font:inherit;text-align:left;touch-action:manipulation}
+button:hover:enabled,button:focus-visible,button.primary{background:white;color:black}
+button.primary:hover{background:#ccc}
+button:disabled{opacity:.4;cursor:default}
+#choices{display:grid;gap:6px}
+#choices button{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+button strong{font:bold italic 18px Arial}
+button small{color:inherit;letter-spacing:0;font-size:11px}
+button em{grid-row:1/3;grid-column:2;font:bold 15px monospace}
+nav{margin-top:12px}
+nav button{font:inherit;padding:7px 10px;background:none;border:0;text-decoration:underline}
+details{border-bottom:1px solid #666}
+summary{padding:16px 0;cursor:pointer}
+p{line-height:1.5}
+footer{padding:18px 0 26px;text-transform:none;color:#bbb;letter-spacing:0;font-weight:400;line-height:1.6}
+#book{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}
+.entry{background:#111;padding:16px;margin-bottom:16px}
+.entry h2{font-size:25px}
+@media(max-width:720px){
+header{padding:16px 0 10px}header small{font-size:9px;letter-spacing:0}
+section{display:block}figure svg{height:clamp(170px,26vh,250px)}figcaption{font-size:11px;bottom:4px;left:0}
+article{padding:14px}blockquote{font-size:18px;margin:10px 0;min-height:2.4em}
+.status{padding:7px 0}#hint{margin:7px 0}button{padding:9px}
+nav{margin-top:6px}.strip,.status{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Silk <span>&amp;</span> Perjury</h1><small>No. 09<br>Night mill</small></header>
+<section>
+<figure><div id="art"></div><figcaption id="caption"></figcaption></figure>
+<article>
+<div class="strip"><span id="speaker"></span><span id="round"></span></div>
+<div aria-live="polite"><div id="speech"></div>
+<div class="status"><span>Tears <span id="drops"></span></span><span id="mood"></span></div>
+<p id="hint"></p></div>
+<div id="choices"></div>
+<nav><span id="count"></span><button id="reset">Rehearse again</button></nav>
+</article>
+</section>
+<details id="ledger"><summary id="label">Field guide</summary><div id="book"></div></details>
+<details><summary>How the mill works</summary>
+<p>The mill spins apologies for guilty strangers. Its storm moths breed with the tools on the floor. Pass yourself off as a penitent worker and the foreman will let you hatch one.</p>
+<p>Read his demand. Each admission cools one measure of steam into a tear. Excuses heat tears back into steam. Repeat either tone and the moth doubles the change, up to four tears or down to zero. The foreman hears the act and won’t accept a vow until you change tone. A compliment distracts him without changing the weather.</p>
+<p>Vow when the tears match and he trusts you. A rejected vow keeps his suspicion. Rehearse to refill your words and start this conversation over. The last admission, excuse or compliment determines the tool that breeds with the storm. Try a different approach on the next shift.</p>
+</details>
+</main>
+<footer>Seed TX-AN-APOLOGY-F · transformation: chimera · mechanic: bluffing a conversation</footer>
+<script>
+const $=id=>document.getElementById(id);
+const demands=[
+[2,"You broke the loom. Give me a pair of tears and a vow."],
+[3,"The silk was soaked through. I want all but one tear, then your word."],
+[1,"You cut her thread. One tear will do, if you mean your vow."],
+[4,"You flooded the basement. Fill every tear before you swear."],
+[2,"Two missing spools. A tear for each, then swear it stops."],
+[3,"Three widows at the gate. Weep once for each and give your word."]
+];
+const tools=["Shear","Needle","Spindle"];
+const names=["Mist","Drizzle","Squall","Thunder"];
+const lore=["Snips the guilty initials out of every cuff.","Stitches excuses into the lining of a coat.","Winds a broken promise around its tail."];
+const habits=["Lives in the breath on mirrors.","Leaves twin stains on collars.","Rattles windows when someone lies.","Only feeds during blackouts."];
+let shift=0,water,last,doubt,stock,won,hint,collection=[];
+const target=()=>demands[shift%demands.length][0];
+function moth(w,t,seed){
+let s=seed+47;
+function rand(){s=(s*16807)%2147483647;return s/2147483647}
+let wings='',cloud='',rain='';
+for(let i=0;i<21;i++){
+let x=rand()*340-170,y=rand()*58-55;
+cloud+='<circle cx="'+x+'" cy="'+y+'" r="'+(22+rand()*38)+'" fill="#eee"/>';
+}
+for(let i=0;i<25;i++){
+let x=rand()*430-215,y=rand()*250-105;
+rain+='<path d="M'+x+' '+y+'l-8 21" stroke="white" opacity=".55"/>';
+}
+let tip=185+rand()*40;
+wings+='<path d="M4 8Q155 -62 143 69Q120 146 86 115L53 155L46 106Q9 104 4 8" fill="#111" stroke="white" stroke-width="3"/>';
+for(let i=0;i<6;i++)wings+='<path d="M12 14Q'+(40+i*15)+' 40 '+(50+i*14)+' '+(106-i*7)+'" stroke="#aaa" stroke-width="2" fill="none"/>';
+wings+='<path d="M8 14Q55 -112 '+tip+' -117L199 -63L216 -55L177 -9L186 0Q111 58 8 14" fill="#080808" stroke="white" stroke-width="4"/>';
+for(let i=0;i<9;i++)wings+='<path d="M18 10L'+(78+i*14)+' '+(-64-i*5)+'L'+(60+i*13)+' '+(-34+rand()*33)+'Z" fill="#eee"/>';
+wings+='<path d="M29 11Q125 26 187 -29" stroke="white" stroke-width="5" fill="none"/>';
+for(let i=0;i<w;i++)wings+='<circle cx="'+(64+i*24)+'" cy="'+(7-i*i*2)+'" r="7" fill="#111" stroke="white" stroke-width="2"/>';
+wings+='<path d="M5 -20Q20 -101 75 -124Q91 -126 80 -113" stroke="#080808" stroke-width="6" fill="none"/>';
+if(t===0)wings+='<g transform="rotate(-19 0 46)"><path d="M-6 44L7 44L0 168Z" fill="white" stroke="black"/><ellipse cy="28" rx="12" ry="18" fill="none" stroke="white" stroke-width="5"/></g>';
+if(t===1)wings+='<path d="M13 33L28 51L20 167Z" fill="white" stroke="black"/><ellipse cx="20" cy="55" rx="3" ry="10"/>';
+if(t===2)wings+='<path d="M0 39Q62 94 0 165Z" stroke="white" stroke-width="3"/>'+Array.from({length:8},(_,i)=>'<path d="M0 '+(63+i*9)+'l30 -5" stroke="white" stroke-width="4"/>').join('');
+return '<svg viewBox="-250 -190 500 390" role="img" aria-label="Storm moth with patterned wings and a single red eye"><circle r="177" fill="#bbb"/>'+cloud+'<g stroke="#111" stroke-width="17" opacity=".38" transform="rotate(-14)">'+Array.from({length:9},(_,i)=>'<path d="M-230 '+(i*38-150)+'h460"/>').join('')+'</g>'+rain+'<ellipse rx="23" ry="82" fill="#080808"/>'+wings+'<g transform="scale(-1 1)">'+wings+'</g><path d="M-31 -34Q0 -62 31 -34Q0 1 -31 -34" fill="#fff" stroke="#080808" stroke-width="7"/><circle cy="-32" r="12" fill="#ed202b"/><circle cy="-32" r="5"/><circle cx="-4" cy="-36" r="2" fill="white"/></svg>';
+}
+function start(){
+water=0;last=-1;doubt=false;stock=[4,3,1,2];won=false;
+hint="Fake remorse to hatch a moth. Repeating a tone doubles the change but raises suspicion.";
+render();
+}
+function reply(i){
+if(won||!stock[i])return;
+stock[i]--;
+if(i===3){
+if(!doubt&&water===target()&&last>=0){
+won=true;
+let item={w:water,t:last,seed:shift};
+collection.push(item);
+hint=lore[last]+" "+habits[water-1];
+}else hint=doubt?"“Still sounds rehearsed.” Change tone before you swear.":water<target()?"“Dry eyes, slick tongue.” Cool more steam into tears.":"“Spare me the flood.” Make excuses to evaporate tears.";
+}else{
+doubt=i===last;
+let delta=doubt?2:1;
+if(i===0)water=Math.min(4,water+delta);
+if(i===1)water=Math.max(0,water-delta);
+last=i;
+hint=doubt?"“You’re repeating yourself.” Change tone or flatter him to keep the tears.":water===target()?"“That sounds real enough.” Seal it with a vow.":water<target()?"“I’ve seen wetter dust.” Admit fault to condense tears.":"“That’s laying it on thick.” An excuse burns off tears.";
+}
+if(!won&&(!stock[3]||(!stock[0]&&!stock[1]&&!stock[2]&&(doubt||water!==target()))))hint="Out of words. Rehearse again for a fresh supply.";
+render();
+}
+function titleFor(a){return names[a.w-1]+" "+tools[a.t]}
+function render(){
+$('speaker').textContent=won?"Hatched":"Mr. Flint / Foreman";
+$('round').textContent="Shift "+String(shift+1).padStart(2,"0");
+$('art').innerHTML=moth(water,last,shift);
+$('caption').textContent=last<0?"Fig. 01  /  Wild strain":"Host  /  "+tools[last];
+$('speech').innerHTML=won?'<h2>'+titleFor(collection.at(-1))+'</h2><blockquote>“You almost had me believing it myself.”</blockquote>':'<blockquote>“'+demands[shift%demands.length][1]+'”</blockquote>';
+$('drops').textContent="●".repeat(water)+"○".repeat(4-water);
+$('mood').textContent=won?"Released":doubt?"Suspicious":last<0?"Watching":"Trusting";
+$('hint').textContent=hint;
+$('count').textContent=collection.length+" hatched";
+$('reset').hidden=won;
+let box=$('choices');box.replaceChildren();
+if(won){
+let b=document.createElement("button");b.className="primary";b.textContent="Take the next shift →";
+b.addEventListener("click",()=>{shift++;start()});box.append(b);
+$('book').innerHTML=collection.slice().reverse().map(a=>'<div class="entry">'+moth(a.w,a.t,a.seed).replace('#ed202b','#aaa')+'<h2>'+titleFor(a)+'</h2><p>'+lore[a.t]+' '+habits[a.w-1]+'</p></div>').join('');
+$('label').textContent="Field guide ("+collection.length+")";
+return;
+}
+let lines=["It was my fault.","The wind made me.","You see right through me.","I swear I’ll mend it."];
+let effects=["Admit / +"+(last===0?2:1)+" tear","Deflect / −"+(last===1?2:1)+" tear","Flatter / keep tears","Vow / seal"];
+lines.forEach((line,i)=>{
+let b=document.createElement("button");b.disabled=!stock[i];
+b.innerHTML='<strong>'+line+'</strong><small>'+(i+1)+' · '+effects[i]+'</small><em>×'+stock[i]+'</em>';
+if(i===3&&water===target()&&!doubt)b.className="primary";
+b.addEventListener("click",()=>{reply(i);if(!won&&box.children[i]&&!box.children[i].disabled)box.children[i].focus({preventScroll:true})});box.append(b);
+});
+}
+$('book').textContent="Your first hatchling will appear here.";
+$('reset').addEventListener("click",start);
+document.addEventListener("keydown",e=>{if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[1-4]$/.test(e.key)&&!won)reply(Number(e.key)-1)});
+window.__tenx={progress:()=>won?1:Math.max(0,.85*(1-Math.abs(target()-water)/target())-(doubt?.2:0)),ended:()=>won?'won':null};
+start();
+</script>
+</body>
+</html>

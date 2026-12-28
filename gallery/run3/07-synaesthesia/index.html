@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saltmere Tide Carillon</title>
+<style>
+:root{--ink:#0b1f24;--deep:#123238;--brass:#d9a441;--brass2:#8a6422;--pearl:#f1e6cc;--sea:#2f9c93;--rose:#e87d7a}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1c4a4f,var(--ink) 70%) fixed;color:var(--pearl);font-family:Georgia,"Palatino Linotype",serif;overflow-x:hidden}
+main{max-width:640px;margin:0 auto;padding:14px 12px 20px}
+h1{font-variant:small-caps;letter-spacing:.12em;font-weight:normal;font-size:1.5rem;margin:6px 0 2px;text-align:center;color:var(--brass)}
+.sub{text-align:center;font-style:italic;opacity:.8;margin:0 0 10px;font-size:.92rem}
+.stats{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;margin:6px 2px}
+.stats b{color:var(--brass);font-weight:normal;font-size:1.15rem}
+.box{position:relative;padding:12px 10px;border-radius:10px;background:linear-gradient(160deg,#6b4a1c,#3b2810);border:2px solid var(--brass2);box-shadow:0 8px 30px #000a,inset 0 0 14px #000a}
+.comb{position:relative;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;background:#1a1208;padding:3px;border-radius:5px}
+.comb button{height:30px;min-width:0;padding:0;border:0;border-radius:3px;background:#2b1f0e;position:relative;cursor:pointer;touch-action:manipulation}
+.comb button.beat{background:#33260f}
+.comb button:focus-visible{outline:2px solid var(--pearl);outline-offset:-2px;z-index:3}
+.comb button.pin::after{content:"";position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--brass) 55%,var(--brass2));box-shadow:0 0 6px #d9a44188}
+.comb button.ghost{box-shadow:inset 0 0 0 2px var(--rose);animation:gl 1.2s infinite alternate}
+.comb button.ghost:not(.pin)::before{content:"";position:absolute;inset:30%;border-radius:50%;border:1px dashed var(--rose)}
+.comb button.play{background:#5a4a28}
+.comb button.hit::after{transform:scale(1.5);background:#fff}
+@keyframes gl{from{filter:brightness(.8)}to{filter:brightness(1.5)}}
+.water{position:absolute;left:3px;right:3px;bottom:3px;pointer-events:none;background:linear-gradient(#2f9c9366,#0e4a5ccc);border-top:2px solid #8fe3d8aa;border-radius:0 0 4px 4px;backdrop-filter:blur(1.6px);transition:height .25s linear}
+.water::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;background:radial-gradient(circle at 8px 8px,#2f9c9366 7px,transparent 8px) 0 0/16px 8px repeat-x;animation:wv 3s linear infinite}
+@keyframes wv{to{background-position:16px 0}}
+canvas{display:block;width:100%;height:56px;margin-top:10px;background:#0a171b;border-radius:6px;border:1px solid #2f9c9355}
+.msg{min-height:2.6em;text-align:center;font-style:italic;margin:10px 0 4px}
+.hint{font-size:.82rem;opacity:.7;text-align:center;margin:4px 0}
+.row{display:flex;gap:10px;justify-content:center;margin:8px 0}
+button.big{font:inherit;font-variant:small-caps;letter-spacing:.1em;font-size:1.1rem;padding:10px 22px;border-radius:24px;border:2px solid var(--brass);background:#2a1d0a;color:var(--brass);cursor:pointer}
+button.big:hover,button.big:focus-visible{background:var(--brass);color:var(--ink)}
+#over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#061418ee;text-align:center;padding:20px;z-index:10}
+#over[hidden]{display:none}
+#over h2{color:var(--brass);font-variant:small-caps;letter-spacing:.1em;font-weight:normal;font-size:1.8rem;margin:0 0 8px}
+#over p{max-width:30em;margin:6px 0 16px;line-height:1.45}
+footer{text-align:center;font-size:.78rem;opacity:.65;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Saltmere Tide Carillon</h1>
+<p class="sub">The drowned city sings what the tide lets it keep.</p>
+<div class="stats"><span>Kept <b id="kept">0</b>/10</span><span>Lost <b id="lost">0</b>/5</span><span id="tideTxt">Tide: low</span><span>Best <b id="best">0</b></span></div>
+<div class="box">
+<div class="comb" id="comb"></div>
+<div class="water" id="water"></div>
+</div>
+<canvas id="tide" width="600" height="56" aria-label="Tide table"></canvas>
+<div class="msg" id="msg">Pin brass studs on the drum. Rose rings are memories surfacing: pin all of them before they fade.</div>
+<p class="hint">Click or tap a cell to pin it. Keyboard: arrows move, Space pins. Lower rows drown and sound muffled.</p>
+</main>
+<footer>Seed TX-A-TIDE-TABLE · transformation: synaesthesia</footer>
+<div id="over"><h2 id="oh">Saltmere Tide Carillon</h2><p id="op">A music box for a city that floods with memories. Rose rings rise with the tide; pin their notes on the drum and the playhead will carry them to the surface. Keep ten before the sea takes five.</p><button class="big" id="go">Wind the box</button></div>
+<script>
+(function(){
+var COLS=16,ROWS=6,STEP=0.2;
+var SCALE=[784,659.3,587.3,523.3,440,392];
+var comb=document.getElementById('comb'),water=document.getElementById('water');
+var cells=[],pins=[],ghosts=[],ghostSet={};
+for(var r=0;r<ROWS;r++){pins.push([]);for(var c=0;c<COLS;c++)pins[r].push(false)}
+for(r=0;r<ROWS;r++)for(c=0;c<COLS;c++){
+ var b=document.createElement('button');b.type='button';
+ b.setAttribute('aria-label','Row '+(r+1)+' step '+(c+1));
+ b.tabIndex=(r===0&&c===0)?0:-1;
+ if(c%4===0)b.className='beat';
+ b.dataset.r=r;b.dataset.c=c;
+ comb.appendChild(b);cells.push(b);
+}
+function cell(r,c){return cells[r*COLS+c]}
+function paint(r,c){var e=cell(r,c);e.classList.toggle('pin',pins[r][c]);}
+var kept=0,lost=0,best=0,running=false,gt=0,nextSpawn=3,lastNow=0,ctx=null,nextTime=0,step=0,queue=[],playCol=-1,wash=null,washGain=null,gid=0;
+try{best=+localStorage.getItem('saltmere-best')||0}catch(e){}
+document.getElementById('best').textContent=best;
+function level(t){return 2.3-1.9*Math.cos(2*Math.PI*t/36)}
+function flooded(r,t){return r>=ROWS-level(t)}
+function say(s){document.getElementById('msg').textContent=s}
+
+function toggle(r,c){
+ pins[r][c]=!pins[r][c];paint(r,c);
+ if(ctx&&running)tone(r,ctx.currentTime,flooded(r,gt),.6);
+}
+comb.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;toggle(+t.dataset.r,+t.dataset.c)});
+comb.addEventListener('keydown',function(e){
+ var t=e.target.closest('button');if(!t)return;
+ var r=+t.dataset.r,c=+t.dataset.c,k=e.key,n=null;
+ if(k==='ArrowRight')n=[r,(c+1)%COLS];else if(k==='ArrowLeft')n=[r,(c+COLS-1)%COLS];
+ else if(k==='ArrowDown')n=[Math.min(ROWS-1,r+1),c];else if(k==='ArrowUp')n=[Math.max(0,r-1),c];
+ if(n){e.preventDefault();t.tabIndex=-1;var m=cell(n[0],n[1]);m.tabIndex=0;m.focus()}
+ else if(k===' '||k==='Enter'){e.preventDefault();toggle(r,c)}
+});
+
+function tone(r,t,deep,vol){
+ var f=SCALE[r],g=ctx.createGain(),lp=ctx.createBiquadFilter();
+ lp.type='lowpass';lp.frequency.value=deep?520:6000;
+ var o1=ctx.createOscillator(),o2=ctx.createOscillator();
+ o1.type='sine';o2.type='triangle';o1.frequency.value=f;o2.frequency.value=f*(deep?1.006:2.0);
+ var v=(deep?.2:.16)*vol;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);
+ g.gain.exponentialRampToValueAtTime(.0005,t+(deep?2:1.3));
+ o1.connect(lp);o2.connect(lp);lp.connect(g);g.connect(ctx.destination);
+ o1.start(t);o2.start(t);o1.stop(t+2.1);o2.stop(t+2.1);
+}
+function bell(freqs,t,gap,vol,len){
+ freqs.forEach(function(f,i){
+  var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;
+  var s=t+i*gap;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.01);
+  g.gain.exponentialRampToValueAtTime(.0005,s+len);o.connect(g);g.connect(ctx.destination);o.start(s);o.stop(s+len+.05);
+ });
+}
+function startWash(){
+ var n=ctx.sampleRate*2,buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0),l=0;
+ for(var i=0;i<n;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*6}
+ wash=ctx.createBufferSource();wash.buffer=buf;wash.loop=true;
+ var f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=500;
+ washGain=ctx.createGain();washGain.gain.value=0;
+ wash.connect(f);f.connect(washGain);washGain.connect(ctx.destination);wash.start();
+}
+
+function spawn(){
+ var n=3,cols=[];
+ while(cols.length<n){var c=Math.floor(Math.random()*COLS);if(cols.indexOf(c)<0&&!cols.some(function(x){return Math.abs(x-c)<1}))cols.push(c)}
+ cols.sort(function(a,b){return a-b});
+ var cs=cols.map(function(c){var r=Math.floor(Math.random()*ROWS);var k=0;while(ghostSet[r+','+c]&&k++<20)r=Math.floor(Math.random()*ROWS);return{r:r,c:c}});
+ var g={id:++gid,cells:cs,born:gt,ttl:18,check:cols[n-1]};
+ ghosts.push(g);cs.forEach(function(x){ghostSet[x.r+','+x.c]=g.id;cell(x.r,x.c).classList.add('ghost')});
+ say('A memory surfaces. Pin the three rose rings.');
+}
+function clearGhost(g){
+ g.cells.forEach(function(x){delete ghostSet[x.r+','+x.c];var e=cell(x.r,x.c);e.classList.remove('ghost');e.style.opacity=''});
+ ghosts=ghosts.filter(function(h){return h!==g});
+}
+function stepLogic(col){
+ ghosts.slice().forEach(function(g){
+  if(g.check!==col)return;
+  if(g.cells.every(function(x){return pins[x.r][x.c]})){
+   kept++;clearGhost(g);
+   var base=[523.3,659.3,784,1046.5,1318.5];bell(base,ctx.currentTime,.07,.12,1.8);
+   say('Remembered. A window lights somewhere under the water.');
+   document.getElementById('kept').textContent=kept;
+   if(kept>=10)finish(true);
+  }
+ });
+}
+function loseGhost(g){
+ lost++;clearGhost(g);bell([392,330,261.6,196],ctx.currentTime,.14,.14,2.2);
+ say('The sea took one. It will not come back the same.');
+ document.getElementById('lost').textContent=lost;
+ if(lost>=5)finish(false);
+}
+function finish(win){
+ running=false;
+ if(washGain)washGain.gain.value=0;
+ if(win&&kept>best){best=kept}
+ var score=win?(10-lost):0;
+ try{var b=+localStorage.getItem('saltmere-best')||0;if(score>b)localStorage.setItem('saltmere-best',score)}catch(e){}
+ try{best=+localStorage.getItem('saltmere-best')||0}catch(e){}
+ document.getElementById('best').textContent=best;
+ document.getElementById('oh').textContent=win?'The city remembers':'The city forgets';
+ document.getElementById('op').textContent=win?'Ten memories kept, '+lost+' lost. Best clean run: '+best+' of 10 kept without loss.':'Five memories drowned. Wind the box again and the tide will return.';
+ document.getElementById('go').textContent='Wind it again';
+ document.getElementById('over').hidden=false;
+}
+function reset(){
+ for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){pins[r][c]=false;paint(r,c)}
+ ghosts.slice().forEach(clearGhost);ghostSet={};
+ kept=0;lost=0;gt=0;nextSpawn=2;step=0;queue=[];
+ document.getElementById('kept').textContent=0;document.getElementById('lost').textContent=0;
+}
+function sched(){
+ if(!running)return;
+ while(nextTime<ctx.currentTime+.12){
+  var col=step%COLS,t=nextTime,tt=gt+(t-ctx.currentTime);
+  for(var r=0;r<ROWS;r++)if(pins[r][col])tone(r,t,flooded(r,tt),.9);
+  queue.push({col:col,t:t});step++;nextTime+=STEP;
+ }
+}
+var tc=document.getElementById('tide'),tx=tc.getContext('2d');
+function drawTide(){
+ var W=tc.width,H=tc.height;tx.clearRect(0,0,W,H);
+ tx.strokeStyle='#2f9c93';tx.lineWidth=2;tx.beginPath();
+ for(var x=0;x<=W;x++){var t=gt-10+(x/W)*60;var y=H-6-(level(t)/4.2)*(H-14);x?tx.lineTo(x,y):tx.moveTo(x,y)}
+ tx.stroke();
+ var nx=W*(10/60);tx.strokeStyle='#d9a441';tx.beginPath();tx.moveTo(nx,0);tx.lineTo(nx,H);tx.stroke();
+ tx.fillStyle='#f1e6cc99';tx.font='11px Georgia';tx.fillText('tide table · now',nx+4,12);
+}
+function frame(now){
+ requestAnimationFrame(frame);
+ var dt=Math.min(.1,(now-lastNow)/1000);lastNow=now;
+ if(running){
+  gt+=dt;
+  water.style.height=(level(gt)/ROWS*100)+'%';
+  if(gt>nextSpawn&&ghosts.length<2){spawn();nextSpawn=gt+7+Math.random()*4}
+  ghosts.slice().forEach(function(g){
+   var life=1-(gt-g.born)/g.ttl;
+   if(life<=0){loseGhost(g);return}
+   g.cells.forEach(function(x){cell(x.r,x.c).style.opacity=(.35+.65*life).toFixed(2)});
+  });
+  var l=level(gt);document.getElementById('tideTxt').textContent=Math.sin(2*Math.PI*gt/36)>0?(l>3.4?'Tide: high':'Tide: ebbing'):(l<1.2?'Tide: low':'Tide: rising');
+  if(washGain)washGain.gain.value=.03+.05*(l/4.2);
+  while(queue.length&&queue[0].t<=ctx.currentTime){
+   var q=queue.shift();
+   if(playCol>=0)for(var r=0;r<ROWS;r++)cell(r,playCol).classList.remove('play','hit');
+   playCol=q.col;
+   for(r=0;r<ROWS;r++){var e=cell(r,playCol);e.classList.add('play');if(pins[r][playCol])e.classList.add('hit')}
+   stepLogic(q.col);
+  }
+ }
+ drawTide();
+}
+document.getElementById('go').addEventListener('click',function(){
+ if(!ctx){var A=window.AudioContext||window.webkitAudioContext;ctx=new A();startWash()}
+ if(ctx.state==='suspended')ctx.resume();
+ reset();
+ document.getElementById('over').hidden=true;
+ nextTime=ctx.currentTime+.1;running=true;lastNow=performance.now();
+ say('Pin brass studs on the drum. The sea is rising.');
+ cells[0].focus();
+});
+requestAnimationFrame(function(t){lastNow=t;frame(t)});
+setInterval(sched,30);
+})();
+</script>
+</body>
+</html>

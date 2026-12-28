@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bureau of Unsent Contrition: Form 27-B Processing Desk</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#566545;background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0 2px,transparent 2px 7px);color:#2a2418;font-family:"Courier New",Courier,monospace;font-size:15px;line-height:1.4;min-height:100vh;padding:12px 12px 8px;overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto}
+header{background:#1f3a2a;color:#f0e2b6;padding:10px 14px;border:3px double #c9b370;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
+header h1{font:700 17px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.08em;text-transform:uppercase;margin:0;min-width:0}
+header h1 small{display:block;font:400 11px "Courier New",monospace;letter-spacing:.05em;text-transform:none;opacity:.8}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.stats b{color:#ffd978}
+main{margin-top:12px}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+@media(max-width:720px){.cols{grid-template-columns:1fr}}
+.sheet{background:#f0e2b6;border:1px solid #9c8a52;box-shadow:2px 3px 0 rgba(0,0,0,.35);padding:14px;position:relative;min-width:0}
+.sheet h2{font:700 14px Georgia,serif;text-transform:uppercase;letter-spacing:.1em;margin:0 0 8px;border-bottom:2px solid #2a2418;padding-bottom:4px}
+.formno{float:right;font-size:11px;opacity:.7}
+table.f{width:100%;border-collapse:collapse}
+table.f th{text-align:left;width:38%;font-weight:400;font-size:12px;text-transform:uppercase;letter-spacing:.04em;vertical-align:top;padding:5px 6px 5px 0;border-bottom:1px dotted #8a7a48}
+table.f td{padding:5px 0;border-bottom:1px dotted #8a7a48;font-weight:700;overflow-wrap:anywhere}
+.sig{font-family:Georgia,serif;font-style:italic;color:#1b3a8a}
+.missing{color:#a3201c;text-decoration:underline wavy}
+ol.rules{margin:0;padding-left:26px}
+ol.rules li{padding:4px 4px;margin-bottom:2px;border-left:4px solid transparent}
+ol.rules li.new{background:#fff3b0}
+ol.rules li.hit{border-left-color:#1f6b3a;background:#d6ecc8}
+ol.rules li.last{list-style:none;margin-left:-26px;padding-left:8px}
+.v{font-weight:700}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+button{font:700 14px "Courier New",monospace;cursor:pointer;border:2px solid #2a2418;background:#e5d49a;color:#2a2418;padding:10px 6px;min-height:48px;letter-spacing:.04em}
+button:hover:not(:disabled){filter:brightness(1.08)}
+button:focus-visible{outline:3px solid #1b3a8a;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.sb{color:#fff;border-radius:3px;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.sb:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.sb small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.ap{background:#1f6b3a}.dn{background:#a3201c}.rf{background:#3b3a8c}
+.stamp{position:absolute;right:10px;top:46%;border:5px solid;padding:6px 12px;font:900 22px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;transform:rotate(-12deg);opacity:.88;animation:thud .25s ease-out;background:rgba(240,226,182,.55);text-align:center;max-width:90%}
+.stamp.ap{color:#1f6b3a;border-color:#1f6b3a;background:rgba(240,226,182,.6)}
+.stamp.dn{color:#a3201c;border-color:#a3201c;background:rgba(240,226,182,.6)}
+.stamp.rf{color:#3b3a8c;border-color:#3b3a8c;background:rgba(240,226,182,.6)}
+@keyframes thud{from{transform:rotate(-12deg) scale(2.2);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:.88}}
+.note{margin-top:10px;padding:8px;border:1px dashed #2a2418;min-height:3.2em;font-size:13px}
+.note.bad{background:#f4c7bf}.note.good{background:#d6ecc8}
+.prog{font-size:12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.shop{display:grid;gap:8px;margin:10px 0}
+.shop button{text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:400}
+.shop button span:first-child{min-width:0}
+.big{font-size:16px;padding:12px 18px;background:#1f3a2a;color:#f0e2b6;width:100%}
+p{margin:6px 0}
+footer{max-width:980px;margin:14px auto 4px;text-align:center;font-size:12px;color:#e8dca8;overflow-wrap:anywhere}
+.memo{border-left:6px solid #a3201c;padding-left:10px;margin:10px 0;background:#fff3b0;padding-block:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Bureau of Unsent Contrition<small>Processing Desk, Form 27-B (Notice of Apology Not Dispatched)</small></h1>
+<div class="stats" id="stats"></div>
+</header>
+<main id="main"></main>
+</div>
+<footer>Seed TX-A-POSTAL-SER · transformation: bureaucratisation</footer>
+<script>
+(function(){
+var RULES=[
+{t:function(c){return !c.signed},v:'deny',x:'Any application lacking the applicant\'s signature is DENIED.',r:'Unsigned.'},
+{t:function(c){return c.rec==='deceased'},v:'refer',x:'Where the intended recipient is deceased, REFER to the Seance Annex.',r:'Recipient deceased.'},
+{t:function(c){return c.years<2},v:'deny',x:'Apologies must mature two years before filing. Under two years: DENIED.',r:'Insufficiently matured.'},
+{t:function(c){return c.att==='a wet fish'},v:'refer',x:'Applications with perishable attachments are REFERRED to the Cold Desk.',r:'Perishable attached.'},
+{t:function(c){return c.sev===3&&c.sinc<3},v:'deny',x:'Grave offences with remorse below three tears are DENIED.',r:'Remorse inadequate for gravity.'},
+{t:function(c){return c.rec==='unknown'},v:'deny',x:'Recipient of unknown whereabouts: DENIED (cannot be not-sent-to).',r:'Recipient untraceable.'}
+];
+var VL={approve:'Approved',deny:'Denied',refer:'Referred'};
+var OFF=[['borrowed a pen and kept it',1],['said "fine" in a tone',1],['microwaved fish in a shared office',1],['forgot a birthday',2],['laughed at the wrong moment',2],['left a wedding before the cake',2],['sold the shared canoe',3],['did not call back for eleven years',3],['replied "k" to a eulogy',3],['named the dog after their rival',2]];
+var FN=['Ottoline','Barnaby','Philippa','Desmond','Maud','Cuthbert','Ines','Fenwick','Agnes','Lorcan','Hester','Wilbur'];
+var LN=['Pargeter','Quillfeather','Dunmore','Ashby-Lowe','Trundle','Okonkwo','Vass','Merriweather','Baptiste','Holloway'];
+var REC={living:'Living, nearby',moved:'Moved, forwarding on file',deceased:'Deceased',unknown:'Whereabouts unknown'};
+var UP=[
+{id:'pad',n:'Premium Ink Pad',d:'+1 credit per correct stamp.',c:12,max:5},
+{id:'intern',n:'Hire an Intern',d:'Earns 1 credit every 3 seconds on shift.',c:18,max:5},
+{id:'hl',n:'Regulation Highlighter',d:'Marks the governing regulation on each case.',c:40,max:1},
+{id:'amn',n:'Clerical Amnesty',d:'Expunge one citation from your file.',c:15,max:99}
+];
+var S,lock=false,tm=null;
+var best=0;try{best=+localStorage.getItem('buc_best')||0}catch(e){}
+function rnd(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rnd(a.length)]}
+function fresh(){S={phase:'break',shift:0,credits:0,cites:0,correct:0,total:0,combo:0,up:{pad:0,intern:0,hl:0},order:[0],cases:[],i:0,memo:'',last:null,sum:null,shiftOK:0,shiftBad:0,earned:0};prep(1)}
+function unlocked(n){return Math.min(6,n)}
+function prep(n){
+S.shift=n;
+if(n<=6){var k=[];for(var j=0;j<n;j++)k.push(j);
+ var keep=S.order.filter(function(x){return x<n});
+ if(n===1)S.order=[0];else{S.order=keep;S.order.push(n-1)}
+ S.memo=n===1?'Welcome, Clerk. Applicants submit apologies they never sent. You decide whether the Bureau will formally not-send them. Regulation 1 is in force. Rules are applied in the order listed; the first that matches decides the case. Otherwise: APPROVE.':'Amendment: Regulation '+S.order.length+' is now in force (shown highlighted, at the bottom of the list).';
+}else{
+ var a=rnd(S.order.length-1),t=S.order[a];S.order[a]=S.order[a+1];S.order[a+1]=t;
+ S.memo='Circular '+(100+n)+': Regulations '+(a+1)+' and '+(a+2)+' have exchanged precedence, effective immediately. The Bureau regrets any clarity this may cause.';
+}
+S.newIdx=S.order.length-1;S.newFlag=(n<=6&&n>1)?S.order[S.order.length-1]:-1;S.swapFlag=n>6?a:-1;
+var cnt=Math.min(12,5+n);S.cases=[];for(var i=0;i<cnt;i++)S.cases.push(mk());
+S.i=0;S.last=null;S.shiftOK=0;S.shiftBad=0;S.earned=0;
+}
+function mk(){
+var o=pick(OFF),r=Math.random(),rec=r<.45?'living':r<.7?'moved':r<.87?'deceased':'unknown';
+var y=Math.random()<.25?rnd(2):2+rnd(30);
+var ar=Math.random(),att=ar<.15?'a wet fish':ar<.3?'a small cake':ar<.4?'a pressed flower':'none';
+return {name:pick(FN)+' '+pick(LN),off:o[0],sev:o[1],years:y,rec:rec,att:att,sinc:1+rnd(5),signed:Math.random()<.82};
+}
+function judge(c){
+for(var i=0;i<S.order.length;i++){var R=RULES[S.order[i]];if(R.t(c))return {v:R.v,r:R.r,n:i+1}}
+return {v:'approve',r:'No regulation prevents approval.',n:0};
+}
+function stats(){
+var h='Shift <b>'+S.shift+'</b> · Credits <b>'+S.credits+'</b> · Citations <b>'+'&#9746;'.repeat(S.cites)+'&#9744;'.repeat(3-S.cites)+'</b> · Best <b>'+best+'</b>';
+document.getElementById('stats').innerHTML=h;
+}
+function rulesHtml(hit){
+var h='<ol class="rules">';
+for(var i=0;i<S.order.length;i++){var R=RULES[S.order[i]];
+ var cls=(S.order[i]===S.newFlag?'new ':'')+(hit===i+1?'hit':'');
+ h+='<li class="'+cls+'">'+R.x+'</li>';}
+h+='<li class="last'+(hit===0?' hit':'')+'">Otherwise: <span class="v">APPROVE</span>.</li></ol>';
+return h;
+}
+function render(){
+stats();var m=document.getElementById('main'),h='';
+if(S.phase==='work'){
+ var c=S.cases[S.i],j=judge(c),hit=(S.up.hl&&!lock)||(lock&&S.last)?j.n:-1;
+ h+='<div class="cols"><div class="sheet"><span class="formno">Form 27-B</span><h2>Notice of Apology Not Dispatched</h2>';
+ h+='<div class="prog"><span>File '+(S.i+1)+' of '+S.cases.length+'</span><span>Queue: '+'&#9646;'.repeat(S.cases.length-S.i)+'&#9647;'.repeat(S.i)+'</span><span>Streak '+S.combo+'</span></div>';
+ h+='<table class="f"><tr><th>Applicant</th><td>'+c.name+'</td></tr>';
+ h+='<tr><th>Offence</th><td>Once '+c.off+'</td></tr>';
+ h+='<tr><th>Years unsent</th><td>'+c.years+'</td></tr>';
+ h+='<tr><th>Intended recipient</th><td>'+REC[c.rec]+'</td></tr>';
+ h+='<tr><th>Attachment</th><td>'+c.att+'</td></tr>';
+ h+='<tr><th>Remorse</th><td>'+'&#9829;'.repeat(c.sinc)+'<span style="opacity:.3">'+'&#9829;'.repeat(5-c.sinc)+'</span> ('+c.sinc+'/5 tears)</td></tr>';
+ h+='<tr><th>Signature</th><td>'+(c.signed?'<span class="sig">'+c.name+'</span>':'<span class="missing">(blank)</span>')+'</td></tr></table>';
+ if(lock&&S.last)h+='<div class="stamp '+(S.last.v==='approve'?'ap':S.last.v==='deny'?'dn':'rf')+'">'+VL[S.last.v]+'</div>';
+ h+='<div class="btns"><button class="sb ap" data-s="approve"'+(lock?' disabled':'')+'>APPROVE<small>key A / 1</small></button><button class="sb dn" data-s="deny"'+(lock?' disabled':'')+'>DENY<small>key D / 2</small></button><button class="sb rf" data-s="refer"'+(lock?' disabled':'')+'>REFER<small>key R / 3</small></button></div>';
+ h+='<div class="note'+(S.last?(S.last.ok?' good':' bad'):'')+'" aria-live="polite">'+(S.last?S.last.msg:'Examine the file against the regulations, then apply a stamp.')+'</div></div>';
+ h+='<div class="sheet"><h2>Regulations in Order of Precedence</h2>'+rulesHtml(hit)+'</div></div>';
+}else if(S.phase==='break'){
+ h+='<div class="sheet">';
+ if(S.sum){h+='<h2>Shift '+(S.shift-1)+' Report</h2><p>Correct stamps: <b>'+S.sum.ok+'</b>. Errors: <b>'+S.sum.bad+'</b>. Credits earned: <b>'+S.sum.earned+'</b>.</p><p>'+S.sum.line+'</p>'}
+ else h+='<h2>Induction Notice</h2>';
+ h+='<div class="memo"><b>Memo for Shift '+S.shift+':</b> '+S.memo+'</div>';
+ h+='<h2>Requisitions (spend credits)</h2><div class="shop">';
+ UP.forEach(function(u){
+  var own=u.id==='amn'?S.cites:S.up[u.id];
+  var maxed=u.id==='amn'?S.cites<1:own>=u.max;
+  var cost=u.id==='amn'?u.c:u.c+own*Math.round(u.c*.6);
+  h+='<button data-b="'+u.id+'"'+(maxed||S.credits<cost?' disabled':'')+'><span><b>'+u.n+'</b>'+(u.id==='amn'?'':' (owned '+own+')')+'<br><small>'+u.d+'</small></span><span>'+(maxed?(u.id==='amn'?'none needed':'MAX'):cost+' cr')+'</span></button>';
+ });
+ h+='</div><button class="big" id="go">BEGIN SHIFT '+S.shift+'</button></div>';
+}else{
+ h+='<div class="sheet"><h2>Disciplinary Hearing</h2><p>Three citations have been entered on your file. The panel has deliberated, for a long time, about lunch.</p><p>Total correct stamps: <b>'+S.correct+'</b> over <b>'+(S.shift)+'</b> shifts.<br>Best career on record: <b>'+best+'</b>.</p><p>'+(S.correct>=best&&S.correct>0?'This is a new record. A plaque will be requisitioned and then not delivered.':'Your resignation has been accepted, in triplicate.')+'</p><button class="big" id="again">SUBMIT NEW APPLICATION FOR EMPLOYMENT</button></div>';
+}
+m.innerHTML=h;
+var g=document.getElementById('go')||document.getElementById('again');if(g)g.focus();
+}
+function stamp(v){
+if(S.phase!=='work'||lock)return;
+var c=S.cases[S.i],j=judge(c),ok=v===j.v;S.total++;
+var msg;
+if(ok){
+ var gain=1+S.up.pad+Math.floor(S.combo/3);S.combo++;S.credits+=gain;S.correct++;S.shiftOK++;S.earned+=gain;
+ msg='Correct. '+j.r+(j.n?' (Regulation '+j.n+')':'')+' +'+gain+' credit'+(gain>1?'s':'')+'.';
+}else{
+ S.combo=0;S.cites++;S.shiftBad++;var loss=Math.min(3,S.credits);S.credits-=loss;
+ msg='Incorrect. Should have been '+VL[j.v].toUpperCase()+': '+j.r+(j.n?' (Regulation '+j.n+')':'')+' Citation issued'+(loss?', '+loss+' credits docked':'')+'.';
+}
+S.last={v:v,ok:ok,msg:msg};lock=true;render();
+tm=setTimeout(function(){
+ lock=false;S.last=null;S.i++;
+ if(S.cites>=3){end();return}
+ if(S.i>=S.cases.length){endShift();return}
+ render();
+},ok?750:1700);
+}
+function end(){S.phase='over';if(S.correct>best){best=S.correct;try{localStorage.setItem('buc_best',best)}catch(e){}}render()}
+function endShift(){
+var bonus=S.shiftBad===0?5:0;S.credits+=bonus;S.earned+=bonus;
+var line=S.shiftBad===0?'Flawless shift. A commendation bonus of 5 credits has been awarded and will be forgotten.':'The Bureau notes the errors and has filed them under "Learning".';
+S.sum={ok:S.shiftOK,bad:S.shiftBad,earned:S.earned,line:line};
+if(S.correct>best){best=S.correct;try{localStorage.setItem('buc_best',best)}catch(e){}}
+S.phase='break';prep(S.shift+1);render();
+}
+document.getElementById('main').addEventListener('click',function(e){
+var t=e.target.closest('button');if(!t)return;
+if(t.dataset.s){stamp(t.dataset.s);return}
+if(t.id==='go'){S.phase='work';render();return}
+if(t.id==='again'){fresh();render();return}
+if(t.dataset.b){
+ var u=UP.filter(function(x){return x.id===t.dataset.b})[0];
+ if(u.id==='amn'){if(S.cites>0&&S.credits>=u.c){S.credits-=u.c;S.cites--}}
+ else{var own=S.up[u.id],cost=u.c+own*Math.round(u.c*.6);if(own<u.max&&S.credits>=cost){S.credits-=cost;S.up[u.id]++}}
+ render();
+}
+});
+document.addEventListener('keydown',function(e){
+if(e.ctrlKey||e.metaKey||e.altKey||S.phase!=='work')return;
+var k=e.key.toLowerCase();
+if(k==='a'||k==='1')stamp('approve');else if(k==='d'||k==='2')stamp('deny');else if(k==='r'||k==='3')stamp('refer');
+});
+setInterval(function(){
+if(S.phase==='work'&&S.up.intern>0&&S.cites<3){S.tick=(S.tick||0)+1;if(S.tick%3===0){S.credits+=S.up.intern;S.earned+=S.up.intern;stats()}}
+},1000);
+function blot(x,y,txt,big){
+var d=document.createElement('div');
+d.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;pointer-events:none;z-index:99;transform:translate(-50%,-50%);transition:opacity .7s,transform .7s;opacity:.85;font:700 '+(big?16:12)+'px "Courier New",monospace;color:#1b3a8a;border:2px solid #1b3a8a;border-radius:'+(txt?'2px':'50%')+';padding:'+(txt?'2px 8px':'0')+';background:rgba(240,226,182,.85);'+(txt?'':'width:22px;height:22px;');
+d.textContent=txt||'';document.body.appendChild(d);
+requestAnimationFrame(function(){d.style.opacity='0';d.style.transform='translate(-50%,-80%) scale(1.5)'});
+setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},800);
+}
+var dragging=false,lastB=0;
+document.addEventListener('pointerdown',function(e){dragging=true;blot(e.clientX,e.clientY,'')});
+document.addEventListener('pointermove',function(e){if(!dragging||e.timeStamp-lastB<60)return;lastB=e.timeStamp;blot(e.clientX,e.clientY,'')});
+document.addEventListener('pointerup',function(){dragging=false});
+document.addEventListener('pointercancel',function(){dragging=false});
+document.addEventListener('keydown',function(e){
+if(e.ctrlKey||e.metaKey||e.altKey)return;
+var w=window.innerWidth/2,h=window.innerHeight*.3;
+if(S.phase==='work'&&!lock){var k=e.key.toLowerCase();if('ad123r'.indexOf(k)>=0&&k.length===1)return;}
+if(S.phase==='break'&&(e.key==='Enter'||e.key===' ')&&document.activeElement===document.body){S.phase='work';render();e.preventDefault();return}
+blot(w,h,'Key "'+(e.key.length===1?e.key:e.key)+'" noted. No form exists for it.',true);
+});
+fresh();render();
+})();
+</script>
+</body>
+</html>

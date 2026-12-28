@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Letter Office for Unsent Apologies</title>
+<style>
+:root{--paper:#e9dfc3;--sheet:#f6f0dc;--ink:#26231d;--red:#b3261e;--blue:#1f3f73;--line:#c9bc94;--green:#2d5a33}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.45 "Courier New",Courier,monospace;background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(0,0,0,.04) 27px 28px);overflow-x:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 20px}
+header{border-bottom:4px double var(--ink);padding-bottom:8px;margin-bottom:12px}
+h1{font-size:19px;margin:0;letter-spacing:.04em;text-transform:uppercase}
+.sub{font-size:12px;opacity:.75}
+.bar{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-weight:bold}
+.bar span{white-space:nowrap}
+.sheet{background:var(--sheet);border:1px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:12px;margin-bottom:14px;position:relative;min-width:0}
+.sheet h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--ink);padding-bottom:3px}
+.case dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+.case dt{opacity:.7}.case dd{margin:0;border-bottom:1px dotted var(--ink);min-width:0;overflow-wrap:anywhere}
+.grp{margin-top:10px}
+.grp b{display:block;font-size:12px;text-transform:uppercase;margin-bottom:4px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);padding:7px 10px;cursor:pointer;min-height:40px}
+button:hover:not(:disabled){background:#fff8d8}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sel{background:var(--ink);color:var(--sheet)}
+.opts button{flex:1 1 140px;text-align:left}
+.opts small{display:block;opacity:.75;font-size:11px}
+#stamp{width:100%;margin-top:12px;background:var(--red);color:#fff;border-color:var(--red);font-weight:bold;letter-spacing:.15em;text-transform:uppercase;font-size:17px;min-height:50px}
+#stamp:hover:not(:disabled){background:#d03a31}
+#stamp:active:not(:disabled){transform:translateY(3px)}
+.mark{position:absolute;right:10px;top:40px;border:4px solid;padding:2px 10px;font-weight:bold;font-size:22px;letter-spacing:.1em;transform:rotate(-12deg);opacity:0;pointer-events:none;background:rgba(246,240,220,.8)}
+.mark.ok{color:var(--green);border-color:var(--green)}.mark.bad{color:var(--red);border-color:var(--red)}
+.mark.show{animation:thunk 1.1s ease-out}
+@keyframes thunk{0%{opacity:0;transform:scale(2.2) rotate(-12deg)}15%{opacity:1;transform:scale(1) rotate(-12deg)}75%{opacity:1}100%{opacity:0}}
+#log{min-height:3.2em;margin:0}
+.circ{border:2px dashed var(--red);color:var(--red);padding:6px 8px;margin-top:8px;display:none}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.shop button{text-align:left}
+.shop small{display:block;font-size:11px;opacity:.8}
+details summary{cursor:pointer;font-weight:bold;text-transform:uppercase;font-size:13px}
+details ul{margin:6px 0 0;padding-left:18px}
+.empty{padding:20px 0;text-align:center;opacity:.7}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.top button{min-height:32px;padding:3px 8px;font-size:12px}
+footer{margin-top:16px;padding-top:8px;border-top:4px double var(--ink);font-size:12px;text-align:center;overflow-wrap:anywhere}
+@media(max-width:420px){.mark{font-size:17px;top:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Dead Letter Office &mdash; Unsent Apologies Division</h1>
+<div class="sub">Form 0: "Regret, Deferred, Processing Of"</div>
+<div class="bar"><span id="rank"></span><span>Credits: <span id="cr">0</span></span><span>In-tray: <span id="q">0</span></span><span>Streak: <span id="st">0</span></span></div>
+<div class="top"><button id="mute">Stamp sound: off</button><button id="reset">Request fresh career</button></div>
+</header>
+
+<section class="sheet case" aria-live="polite">
+<h2>Case file <span id="cid"></span></h2>
+<div id="empty" class="empty" hidden>The in-tray is empty. Please await further regret.</div>
+<div id="casebody">
+<dl>
+<dt>Sender</dt><dd id="c-from"></dd>
+<dt>Addressee</dt><dd id="c-to"></dd>
+<dt>Offence</dt><dd id="c-off"></dd>
+<dt>Gravity</dt><dd id="c-grav"></dd>
+<dt>Overdue</dt><dd id="c-yrs"></dd>
+<dt>Addressee status</dt><dd id="c-stat"></dd>
+</dl>
+<div class="grp"><b>Step 1 &middot; Affix form (keys 1 2 3)</b><div class="opts" id="forms"></div></div>
+<div class="grp"><b>Step 2 &middot; Select routing (keys Q W E)</b><div class="opts" id="routes"></div></div>
+<button id="stamp">Stamp &amp; dispatch (Enter)</button>
+</div>
+<div class="mark" id="mark"></div>
+</section>
+
+<section class="sheet">
+<h2>Clerk's log</h2>
+<p id="log">Welcome, Clerk. Consult the Handbook. Do not apologise to the Bureau.</p>
+<div class="circ" id="circ"></div>
+</section>
+
+<section class="sheet">
+<h2>Requisitions (spend credits)</h2>
+<div class="shop" id="shop"></div>
+</section>
+
+<section class="sheet">
+<details open><summary>Handbook of Procedure</summary>
+<ul id="hb"></ul>
+</details>
+</section>
+
+<footer>Seed TX-A-POSTAL-SER · transformation: bureaucratisation</footer>
+</div>
+<script>
+(function(){
+var KEY="dlo-apologies-v1";
+var NAMES=["M. Pettigrew","A. Okonkwo-Reyes","D. Halloran","P. Vandersloot","J. Mbeki","R. Tuckett","S. Lindqvist","H. Abernathy","C. Delacroix-Boyd","T. Nakamura","E. Wolstenholme","B. Fairweather"];
+var REL=["former friend","sibling","landlord","colleague","neighbour","ex-partner","godparent","bus driver","choir leader","person at the party"];
+var OFF=[["borrowed an umbrella and kept it",1],["said 'fine' when it was not fine",2],["forgot a birthday (twice)",2],["laughed at the wrong moment",3],["left a group chat without notice",3],["ate the last biscuit, then denied it",1],["missed a wedding on a technicality",4],["repeated a secret, in part",5],["took credit for a casserole",4],["did not stand up in the meeting",6],["lost a borrowed cat for a weekend",6],["sold the family piano",7],["said the thing at the funeral",8],["left without saying goodbye, permanently",9],["let a great friendship expire from neglect",8],["the Incident at the lake",9]];
+var STAT=[["Living, address known","std"],["Living, address unknown","pig"],["Deceased","post"]];
+var FORMS=[["Form 1","Minor Misgiving"],["Form 2","Standard Regret"],["Form 3","Grave Contrition"]];
+var ROUTES=[["Standard Post","living, known address"],["Carrier Pigeon (Unmarked)","living, no address"],["Posthumous Annex","deceased"]];
+var RK=["std","pig","post"];
+var RANKS=[[0,"Probationary Clerk"],[10,"Clerk, Grade III"],[30,"Clerk, Grade II"],[60,"Senior Clerk"],[100,"Asst. Under-Registrar of Remorse"],[200,"Registrar of Apologies"],[400,"Director-General of Contrition"]];
+var UP={
+clerk:{n:"Hire Junior Clerk",d:"Processes cases unsupervised. Mostly correctly.",c:25,g:1.45},
+ink:{n:"Premium Indelible Ink",d:"+1 credit per approved case.",c:15,g:1.7},
+tube:{n:"Pneumatic Tube",d:"Clerks work 50% faster per tube.",c:70,g:1.8}
+};
+var CIRC=["Circular 14: Gravity thresholds revised in light of recent feelings.","Memorandum 9(b): The distinction between 'minor' and 'standard' is hereby adjusted.","Notice of Amendment: Regret has been reclassified. Please re-read the Handbook.","Directive 77: Grave contrition now begins earlier than previously thought."];
+var D={cr:0,done:0,right:0,wrong:0,streak:0,clerk:0,ink:0,tube:0,lo:3,hi:6,q:3,acc:0,arr:0,n:0,sound:false};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv)for(var k in sv)D[k]=sv[k]}catch(e){}
+var cur=null,selF=-1,selR=-1,ac=null;
+function $(i){return document.getElementById(i)}
+function R(n){return Math.floor(Math.random()*n)}
+function gen(){var o=OFF[R(OFF.length)],s=STAT[R(3)];var a=R(NAMES.length),b=(a+1+R(NAMES.length-1))%NAMES.length;
+D.n++;return{id:"UA-"+(1000+D.n),from:NAMES[a],to:NAMES[b]+" ("+REL[R(REL.length)]+")",off:o[0],g:o[1],yrs:1+R(40),st:s[0],route:s[1]}}
+function formFor(g){return g<=D.lo?0:g<=D.hi?1:2}
+function ok(){return D.ink+1}
+function val(){var m=1+Math.floor(D.streak/5)*0.5;return Math.round(ok()*m*10)/10}
+function rate(){return D.clerk*0.2*(1+D.tube*0.5)}
+function cost(k){return Math.ceil(UP[k].c*Math.pow(UP[k].g,D[k]))}
+function rankName(){var r=RANKS[0][1];for(var i=0;i<RANKS.length;i++)if(D.done>=RANKS[i][0])r=RANKS[i][1];return r}
+function say(t){$("log").textContent=t}
+function beep(f,d){if(!D.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function mark(good){var m=$("mark");m.className="mark "+(good?"ok":"bad");m.textContent=good?"APPROVED":"RETURNED";void m.offsetWidth;m.className+=" show"}
+function maybeCirc(){if(D.done>0&&D.done%10===0&&D.lastc!==D.done){D.lastc=D.done;D.lo=2+R(3);D.hi=D.lo+2+R(2);if(D.hi>8)D.hi=8;var c=$("circ");c.style.display="block";c.textContent=CIRC[R(CIRC.length)]+" (New limits: Form 1 up to gravity "+D.lo+"; Form 2 up to "+D.hi+".)";renderHB()}}
+function stampIt(){
+if(!cur)return;
+if(selF<0||selR<0){say("Application incomplete. Both a form and a route are required. This has been noted.");return}
+var fOK=selF===formFor(cur.g),rOK=RK[selR]===cur.route;
+var good=fOK&&rOK;D.done++;
+if(good){D.right++;D.streak++;var v=val();D.cr+=v;
+say("Case "+cur.id+" approved. +"+v+" credits. The apology has been filed under 'Intended'."+(D.streak%5===0?" Streak bonus increased. Do not let it go to your head.":""));beep(180,.12);setTimeout(function(){beep(120,.15)},90)}
+else{D.wrong++;D.streak=0;var p=Math.min(D.cr,2);D.cr-=p;
+say("Case "+cur.id+" RETURNED. "+(!fOK&&!rOK?"Wrong form and wrong route.":!fOK?"Wrong form for gravity "+cur.g+" (correct: "+FORMS[formFor(cur.g)][0]+").":"Wrong routing for '"+cur.st+"' (correct: "+ROUTES[RK.indexOf(cur.route)][0]+").")+" Query fee: "+p+" credits.");beep(90,.3)}
+mark(good);cur=null;selF=selR=-1;maybeCirc();next();render()}
+function next(){if(!cur&&D.q>0){D.q--;cur=gen();selF=selR=-1}}
+function render(){
+$("cr").textContent=Math.floor(D.cr*10)/10;$("q").textContent=D.q;$("st").textContent=D.streak;
+$("rank").textContent=rankName()+" ("+D.done+" processed)";
+$("casebody").hidden=!cur;$("empty").hidden=!!cur;
+if(cur){$("cid").textContent="No. "+cur.id;$("c-from").textContent=cur.from;$("c-to").textContent=cur.to;$("c-off").textContent=cur.off;$("c-grav").textContent=cur.g+" / 9";$("c-yrs").textContent=cur.yrs+" year"+(cur.yrs>1?"s":"");$("c-stat").textContent=cur.st}
+else $("cid").textContent="";
+var f=$("forms").children,r=$("routes").children,i;
+for(i=0;i<f.length;i++)f[i].className=i===selF?"sel":"";
+for(i=0;i<r.length;i++)r[i].className=i===selR?"sel":"";
+var sh=$("shop").children;
+["clerk","ink","tube"].forEach(function(k,i){var b=sh[i];b.disabled=D.cr<cost(k);b.innerHTML="";var t=document.createElement("b");t.textContent=UP[k].n+" ["+D[k]+"] — "+cost(k)+" cr";var s=document.createElement("small");s.textContent=UP[k].d+(k==="clerk"?" (Output: "+rate().toFixed(2)+"/s)":"");b.appendChild(t);b.appendChild(s)});
+$("mute").textContent="Stamp sound: "+(D.sound?"on":"off");
+}
+function renderHB(){var h=$("hb");h.innerHTML="";[
+"Gravity 1–"+D.lo+": affix Form 1 (Minor Misgiving).",
+"Gravity "+(D.lo+1)+"–"+D.hi+": affix Form 2 (Standard Regret).",
+"Gravity "+(D.hi+1)+"–9: affix Form 3 (Grave Contrition).",
+"Living, address known: Standard Post.",
+"Living, address unknown: Carrier Pigeon (Unmarked).",
+"Deceased: Posthumous Annex. No return postage will be accepted.",
+"Correct cases earn credits; every 5 in a row adds 50% to the rate. Errors incur a query fee.",
+"Limits are amended every 10 cases. Read the Circular."].forEach(function(t){var l=document.createElement("li");l.textContent=t;h.appendChild(l)})}
+function build(){
+FORMS.forEach(function(f,i){var b=document.createElement("button");b.innerHTML="";b.appendChild(document.createTextNode((i+1)+". "+f[0]));var s=document.createElement("small");s.textContent=f[1];b.appendChild(s);b.onclick=function(){selF=i;render()};$("forms").appendChild(b)});
+ROUTES.forEach(function(f,i){var b=document.createElement("button");b.appendChild(document.createTextNode("QWE"[i]+". "+f[0]));var s=document.createElement("small");s.textContent=f[1];b.appendChild(s);b.onclick=function(){selR=i;render()};$("routes").appendChild(b)});
+["clerk","ink","tube"].forEach(function(k){var b=document.createElement("button");b.onclick=function(){var c=cost(k);if(D.cr>=c){D.cr-=c;D[k]++;say("Requisition granted: "+UP[k].n+". Triplicate copy sent to nobody.");beep(300,.1);render()}};$("shop").appendChild(b)});
+}
+$("stamp").onclick=stampIt;
+$("mute").onclick=function(){D.sound=!D.sound;beep(200,.1);render()};
+var armed=false;
+$("reset").onclick=function(){if(!armed){armed=true;$("reset").textContent="Confirm: surrender career?";setTimeout(function(){armed=false;$("reset").textContent="Request fresh career"},3000);return}
+armed=false;$("reset").textContent="Request fresh career";var snd=D.sound;D={cr:0,done:0,right:0,wrong:0,streak:0,clerk:0,ink:0,tube:0,lo:3,hi:6,q:3,acc:0,arr:0,n:0,sound:snd};cur=null;$("circ").style.display="none";next();renderHB();render();say("Career withdrawn. Form 0 has been re-issued.")};
+document.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var k=e.key.toLowerCase();
+if(k==="1"||k==="2"||k==="3"){if(cur){selF=+k-1;render()}}
+else if(k==="q"||k==="w"||k==="e"){if(cur){selR="qwe".indexOf(k);render()}}
+else if(k==="enter"&&e.target.tagName!=="BUTTON"){e.preventDefault();stampIt()}});
+var last=Date.now(),sc=0;
+setInterval(function(){var n=Date.now(),dt=Math.min((n-last)/1000,5);last=n;
+D.arr+=(0.3+D.done*0.003)*dt;while(D.arr>=1){D.arr--;if(D.q<99)D.q++}
+D.acc+=rate()*dt;
+while(D.acc>=1){D.acc--;if(D.q>0){D.q--;D.done++;var good=Math.random()<0.8;if(good)D.cr+=ok()*0.6;else D.cr=Math.max(0,D.cr-0.5);maybeCirc()}}
+if(!cur)next();render();sc+=dt;if(sc>4){sc=0;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}},250);
+build();renderHB();next();render();
+})();
+</script>
+</body>
+</html>

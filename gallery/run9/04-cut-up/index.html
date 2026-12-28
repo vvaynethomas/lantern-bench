@@ -1,0 +1,209 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Echo Plan</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#e8fcff;--line:#70d7fa;--mint:#71ffde;--blue:#06479a}
+body{margin:0;color:var(--ink);background-color:#063f90;background-image:linear-gradient(#50baff12 1px,transparent 1px),linear-gradient(90deg,#50baff12 1px,transparent 1px),linear-gradient(#50baff22 1px,transparent 1px),linear-gradient(90deg,#50baff22 1px,transparent 1px),radial-gradient(ellipse at 50% 20%,#0756ad,transparent 85%);background-size:20px 20px,20px 20px,100px 100px,100px 100px,cover;font:14px 'Courier New',monospace;min-height:100vh}
+main{width:min(950px,94%);margin:auto;padding:22px 0}
+header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-block:1px solid var(--line);position:relative}
+header svg{width:46%;color:#acf2ff}
+small,.tag,button,summary{font:bold 12px 'Courier New',monospace;text-transform:uppercase;letter-spacing:1px}
+small,.tag{color:#abedff}
+h1{margin:7px 0 0;font:1000 clamp(38px,6vw,76px)/1 Impact,'Arial Black',Arial,sans-serif;letter-spacing:-.04em;white-space:nowrap;transform:scaleX(.84);transform-origin:left;width:118%;background:linear-gradient(transparent 47%,#0853a8 47% 50%,transparent 50%),var(--ink);background-clip:text;color:transparent}
+header div{width:52%}
+.bar{padding:14px 0;font:bold 16px Arial,sans-serif}
+strong{color:var(--mint)}
+section{display:grid;grid-template-columns:1.23fr 1fr;gap:5%}
+figure{margin:0;padding:0 0 0 21px;position:relative}
+.dimension{text-align:center;display:flex;align-items:center;gap:8px;height:28px;font-size:11px;color:var(--line)}
+.dimension:before,.dimension:after{content:"";flex:1;border-top:1px solid}
+.side{position:absolute;left:-5px;top:42%;writing-mode:vertical-rl;color:var(--line);font-size:11px}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);border:2px solid var(--ink);outline:1px solid var(--line);outline-offset:4px;background:#00388066}
+button{border:1px solid var(--line);color:inherit;background:#06459188;cursor:pointer;min-height:38px;padding:6px}
+button:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:2px;z-index:3}
+button:hover{background:#3faade66}
+button:disabled{opacity:.48;cursor:default}
+.cell{aspect-ratio:1;min-width:0;width:100%;border:0;box-shadow:inset 0 0 0 .5px #89dbff99;position:relative;background:transparent;padding:0;font-size:clamp(10px,1.45vw,16px);letter-spacing:0}
+.cell:empty:before{content:"+";color:#87ceee88}
+.live{background:repeating-linear-gradient(135deg,#69e5ff24 0 2px,transparent 2px 6px);border:2px solid var(--line)}
+.ghost{border:1px dashed #a3e7ff;color:#9bd6ff}
+.seed,.over{background:var(--mint)!important;color:#003e79}
+.future:after{content:"";position:absolute;inset:10%;border:2px dotted var(--mint)}
+figcaption{margin-top:16px;font-size:12px;color:#bcf6ff}
+aside{padding-top:5px}
+#tray,.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 16px}
+.scrap{color:#063c80;background:#e2faff;border:none;transform:rotate(-2deg);clip-path:polygon(2% 0,100% 3%,97% 40%,100% 99%,0 97%,3% 60%);touch-action:none;user-select:none;font:bold 17px Georgia,serif;text-transform:lowercase;letter-spacing:0;min-height:46px}
+.scrap:nth-child(even){transform:rotate(2deg)}
+.scrap:disabled{text-decoration:line-through}
+.scrap:hover,.active{background:var(--mint);color:#003c76}
+#shuffle,#undo,#reset{border:0;text-decoration:underline;text-underline-offset:4px;min-height:32px}
+#verbs{grid-template-columns:1fr 1fr;margin-bottom:6px}
+#dirs{margin-top:0}
+#dirs button{font-size:21px}
+#quote{font:bold 21px Georgia,serif;margin:10px 0;border-block:1px dashed var(--line);padding:13px 0}
+#status{min-height:42px;line-height:1.4}
+#go{width:100%;background:var(--mint);color:#00386c;font-size:16px;min-height:48px}
+#drag{position:fixed;pointer-events:none;z-index:10;width:80px;text-align:center;padding:12px}
+details,footer{margin-top:15px;border-top:1px solid var(--line);padding-top:12px;line-height:1.55}
+summary{cursor:pointer}
+footer{text-align:center;font-size:11px;color:#b1e7ff}
+#log{font:italic 16px Georgia,serif;line-height:1.5}
+@media(max-width:720px){
+main{width:min(92%,480px);padding:10px 0}
+section{display:block}header{min-height:74px}h1{font-size:8vw}small,.tag{font-size:10px;letter-spacing:.4px}
+.bar{font-size:13px;padding:9px 0 0}
+figure{padding-left:14px}.dimension{height:23px}figcaption{margin-top:10px;font-size:10px}
+#tray,.choices{margin:4px 0 8px}.scrap{min-height:38px}
+#quote{padding:6px 0;margin:6px 0;font-size:17px}
+#status{font-size:12px;min-height:34px}
+#go{min-height:40px}footer{font-size:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><small>Fig. 04 / Acoustic survey</small><h1>THE ECHO PLAN</h1></div>
+<svg viewBox="0 0 440 150" fill="none" stroke="currentColor" aria-label="Section drawing of a whale carrying a furnished apartment">
+<defs><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" opacity=".6"/></pattern></defs>
+<path d="M9 79Q7 39 30 34Q134 17 226 47L254 40L262 55Q339 88 380 51Q375 25 339 15Q382 9 395 33Q413 12 435 17Q415 30 403 57Q367 107 239 113L165 122Q80 134 21 104Z" stroke-width="2"/>
+<path fill="url(#h)" d="M10 84Q105 112 169 102Q317 99 385 65Q340 108 240 113L165 122Q80 134 21 104Z"/>
+<path d="M154 96Q170 132 225 135L190 95M12 88L109 101M28 34L20 15M29 33Q28 12 45 7M30 33Q38 19 53 21"/>
+<circle cx="116" cy="88" r="4"/><circle cx="116" cy="88" r="1"/>
+<path d="M138 45H204V54H244V65H281V91H138ZM140 85H279M185 45V85M222 55V85M148 85V65H154V73H177V85M194 84V68H215V84M194 73H215M254 84V71H272V84M254 75H272M157 45V56L151 62H163L157 56" stroke-width="1.6"/>
+<path stroke-dasharray="4 4" d="M0 65H437M134 12V139M285 28V129"/>
+<path d="M139 24H281M145 20L139 24L145 28M275 20L281 24L275 28M301 88L335 123H421"/>
+<g stroke="none" fill="currentColor" font-size="11" font-family="monospace"><text x="177" y="17">SECTION A–A</text><text x="337" y="118">RECALL / 01</text></g>
+</svg>
+</header>
+<div class="bar"><span>Finish breath 4 with <strong id="target"></strong> occupied cells.</span><span id="count"></span></div>
+<section>
+<figure>
+<div class="dimension">◀ ─ 06 BAYS ─ ▶</div><div class="side">◀ 05 DECKS ▶</div>
+<div id="grid"></div>
+<figcaption>+ vacant　 ▧ occupied　 <strong>┄ next breath</strong>　 ≈ echo</figcaption>
+<div id="log"></div>
+</figure>
+<aside>
+<div class="row"><span class="tag">01 / Plant one scrap</span><button id="shuffle">⤨ Shuffle</button></div>
+<div id="tray"></div>
+<span class="tag">02 / Splice the movers’ call</span>
+<div id="verbs" class="choices"></div>
+<div id="dirs" class="choices"></div>
+<div id="quote"></div>
+<div id="status" role="status"></div>
+<button id="go"></button>
+<div class="row"><button id="undo">↶ Undo</button><small id="breath"></small><button id="reset">Restart</button></div>
+</aside>
+</section>
+<details><summary>Field notes / how it grows</summary>
+<p>Drag a scrap to a blank square or select it and tap a square. Keyboard players can tab and press Enter. Replant freely until you breathe.</p>
+<p>Each call affects every word. Double leaves the original and grows a copy one square away. Shift moves the whole plan and leaves a faint echo at every departure. Anything crossing the edge disappears.</p>
+<p>The whale sings those departures back at the end of the following breath, after growth. Fresh words cover returning ones. A stack counts as one. Dotted outlines include returning echoes. Try shifting a dense patch, then doubling across its wake.</p>
+<p>Each scrap gets one turn. Undo even after the fourth breath to revise the poem.</p>
+</details>
+<footer>Seed TX-MOVING-HOUSE · transformation: cut-up · mechanic: cellular garden</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), words=['crib','sink','stove','bed'], arrows=['←','↑','↓','→'], directions=['left','up','down','right'], goals=[15,19,12,17];
+let level=0,order=[...words],word,spot,verb,dir,board,echo,historyList,result;
+const size=a=>a.filter(Boolean).length;
+function button(parent,label,fn){
+ const b=document.createElement('button'); b.textContent=label;b.addEventListener('click',fn);$(parent).append(b);return b
+}
+function plant(i){
+ if(result||board[i])return;
+ spot=i;render()
+}
+const cells=Array.from({length:30},(_,i)=>button('grid','',()=>plant(i)));
+const verbs=['Double','Shift'].map((v,i)=>button('verbs',v,()=>{verb=i;render()}));
+const dirs=arrows.map((v,i)=>{let b=button('dirs',v,()=>{dir=i;render()});b.title=directions[i];return b});
+const pieces=words.map(w=>{
+ const b=button('tray',w,()=>{word=w;render()});b.className='scrap';
+ b.addEventListener('pointerdown',e=>{
+ if(b.disabled||e.button!==0)return;
+ word=w;render();b.setPointerCapture(e.pointerId);
+ const copy=document.createElement('div');copy.id='drag';copy.className='scrap';copy.textContent=w;
+ function move(ev){
+ copy.style.left=ev.clientX-40+'px';copy.style.top=ev.clientY-54+'px';
+ if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>5)document.body.append(copy);
+ const hit=document.elementFromPoint(ev.clientX,ev.clientY);
+ cells.forEach(c=>c.classList.toggle('over',c===hit&&!board[cells.indexOf(c)]))
+ }
+ function end(ev){
+ copy.remove();cells.forEach(c=>c.classList.remove('over'));
+ b.removeEventListener('pointermove',move);b.removeEventListener('pointerup',end);b.removeEventListener('pointercancel',end);
+ const i=cells.indexOf(document.elementFromPoint(ev.clientX,ev.clientY));
+ if(ev.type==='pointerup'&&i>=0)plant(i)
+ }
+ b.addEventListener('pointermove',move);b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)
+ });return b
+});
+function available(w){return !historyList.some(h=>h.word===w)}
+function predict(){
+ let source=board.slice();if(spot!==null)source[spot]=word;
+ let next=echo.slice();
+ if(!verb)source.forEach((w,i)=>{if(w)next[i]=w});
+ source.forEach((w,i)=>{
+ const j=i+[-1,-6,6,1][dir];
+ if(w&&j>=0&&j<30&&!(dir===0&&i%6===0)&&!(dir===3&&i%6===5))next[j]=w
+ });
+ return {next,trail:verb?source:Array(30).fill(null)}
+}
+function phrase(){return '“'+(verb?'Shift':'Double')+' the '+word+' — '+directions[dir]+'.”'}
+let protectedStart=true;function render(){
+ const turn=historyList.length,n=size(board),goal=goals[level],{next}=predict();
+ result=turn===4?(n===goal?'won':'lost'):null;
+ $('target').textContent=goal;$('count').textContent=n+' / '+goal;
+ $('breath').textContent='Breath '+Math.min(turn+1,4)+' of 4';
+ cells.forEach((b,i)=>{
+ const seed=spot===i;
+ b.className='cell'+(seed?' seed':board[i]?' live':echo[i]&&!result?' ghost':'')+(!result&&seedOrReady()&&next[i]?' future':'');
+ b.textContent=seed?word:board[i]||(echo[i]&&!result?'≈'+echo[i]:'');
+ b.setAttribute('aria-label','Row '+(1+Math.floor(i/6))+' column '+(1+i%6)+' '+(b.textContent||'empty'));
+ b.disabled=!!result
+ });
+ function seedOrReady(){return spot!==null}
+ pieces.forEach((b,i)=>{b.disabled=!available(words[i]);b.classList.toggle('active',words[i]===word);b.style.order=order.indexOf(words[i])});
+ [verbs,dirs].forEach((group,k)=>group.forEach((b,i)=>{b.disabled=!!result;b.classList.toggle('active',i===(k?dir:verb));b.setAttribute('aria-pressed',i===(k?dir:verb))}));
+ $('quote').textContent=result?(result==='won'?'“That’s it. We’re home.”':'“Hold it. Count again.”'):phrase();
+ $('status').textContent=result?(result==='won'?'Exact fit. The next plan needs '+goals[(level+1)%goals.length]+' cells.':Math.abs(goal-n)+' cells '+(n>goal?'over':'short')+'. Undo to revise the last call.'):spot===null?'Drag a scrap or tap a vacant cell.':'Next: '+size(next)+' / '+goal+' · '+size(echo)+' returning now · '+size(predict().trail)+' echoes left behind';
+ $('go').disabled=!result&&spot===null;$('go').textContent=result?(result==='won'?'Next plan →':'Revise last call'):'Breathe →';
+ $('reset').disabled=protectedStart;
+ if(protectedStart&&turn===3&&spot!==null&&size(next)!==goal){
+ $('go').disabled=true;
+ $('go').textContent='Preview: '+size(next)+' / '+goal+' · adjust call'
+ }
+ $('shuffle').disabled=!!result;$('undo').disabled=!turn&&spot===null;
+ $('log').textContent=historyList.map(h=>h.line).join(' ')
+}
+function reset(){
+ historyList=[];board=Array(30).fill(null);echo=board.slice();word=order[0];spot=null;verb=0;dir=3;render()
+}
+function undo(){
+ if(spot!==null)spot=null;
+ else if(historyList.length){const h=historyList.pop();({board,echo,word,spot,verb,dir}=h)}
+ render()
+}
+$('go').addEventListener('click',()=>{
+ if(result==='lost')return undo();
+ if(result==='won'){level=(level+1)%goals.length;return reset()}
+ if(spot===null)return;
+ historyList.push({board,echo,word,spot,verb,dir,line:phrase()});
+ const p=predict();board=p.next;echo=p.trail;spot=null;word=order.find(available)||'';render()
+});
+$('undo').addEventListener('click',undo);$('reset').addEventListener('click',reset);
+$('shuffle').addEventListener('click',()=>{
+ for(let i=3;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ word=order.find(available);dir=(dir+1+Math.floor(Math.random()*3))%4;verb=Math.floor(Math.random()*2);render()
+});
+reset();
+setTimeout(()=>{protectedStart=false;render()},20100);window.__tenx={progress:()=>result==='won'?1:Math.max(0,1-Math.abs(size(board)-goals[level])/goals[level])*(.6+.1*historyList.length),ended:()=>result};
+</script>
+</body>
+</html>

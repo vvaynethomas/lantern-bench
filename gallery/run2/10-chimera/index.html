@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Sorry Menagerie – Breeding Apologies Nobody Sent</title>
+<style>
+:root{--paper:#efe6d2;--paper2:#e4d8bd;--ink:#23304a;--seal:#b3402a;--moss:#5d7a58;--line:#bba97f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:Georgia,"Palatino Linotype",serif;line-height:1.4;overflow-x:hidden;
+background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(35,48,74,.07) 27px 28px)}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 30px}
+h1{font-size:clamp(26px,6vw,44px);margin:6px 0 0;font-style:italic;letter-spacing:-.5px}
+h1 span{color:var(--seal)}
+.sub{margin:2px 0 12px;font-size:15px;opacity:.85}
+h2{font:700 12px/1 "Courier New",monospace;letter-spacing:2px;text-transform:uppercase;margin:0 0 8px;color:var(--seal)}
+.panel{border:2px solid var(--ink);background:var(--paper2);padding:12px;margin-bottom:14px;box-shadow:4px 4px 0 var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;font:13px "Courier New",monospace;margin-bottom:12px}
+.stats b{color:var(--seal)}
+.comm{background:#f6efdd;border:2px dashed var(--seal);padding:10px;font-size:16px}
+.comm em{color:var(--seal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.card{font:inherit;color:inherit;text-align:center;background:#f6efdd;border:2px solid var(--line);padding:4px 4px 8px;cursor:pointer;min-width:0}
+.card:hover{border-color:var(--ink)}
+.card.sel{border-color:var(--seal);box-shadow:0 0 0 3px var(--seal);background:#fbf3df}
+.card svg{width:100%;height:auto;max-height:120px;display:block}
+.card .n{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.card .g{font:11px "Courier New",monospace;opacity:.7}
+.card.fresh{animation:pop .6s}
+@keyframes pop{0%{transform:scale(.6) rotate(-6deg);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+button.b{font:700 14px "Courier New",monospace;background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:10px 14px;cursor:pointer;min-height:44px}
+button.b.seal{background:var(--seal);border-color:var(--seal)}
+button.b.ghost{background:transparent;color:var(--ink)}
+button.b:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--moss);outline-offset:2px}
+.entry{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.entry svg{width:150px;height:auto;flex:none;background:#f6efdd;border:2px solid var(--line)}
+.entry div{flex:1;min-width:200px}
+.entry h3{margin:0 0 4px;font-size:22px;font-style:italic}
+.entry p{margin:4px 0;font-size:15px}
+.entry p i{font:700 11px "Courier New",monospace;letter-spacing:1px;text-transform:uppercase;color:var(--moss);display:block}
+.log{font:13px/1.5 "Courier New",monospace;min-height:40px;border-left:4px solid var(--seal);padding-left:10px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.col h4{margin:0 0 6px;font:700 12px "Courier New",monospace;letter-spacing:1px}
+.tr{font-size:13px;padding:5px 6px;border-bottom:1px dotted var(--line);overflow-wrap:anywhere}
+.tr.lock{opacity:.45;font-style:italic}
+.banner{background:var(--moss);color:#fff;padding:10px;margin-bottom:14px;font-style:italic;border:2px solid var(--ink)}
+footer{text-align:center;font:12px "Courier New",monospace;opacity:.8;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>The Sorry <span>Menagerie</span></h1>
+<p class="sub">Every apology never sent has to go somewhere. Here, they hatch. Breed them, find what they carry, and send the right creature to the right person.</p>
+<div id="ban"></div>
+<div class="stats" id="stats"></div>
+<div class="panel"><h2>Standing request</h2><div class="comm" id="comm"></div></div>
+<div class="panel"><h2>The pen (pick up to two)</h2><div class="grid" id="pen"></div>
+<div class="btns">
+<button class="b" id="bBreed">Breed the pair</button>
+<button class="b seal" id="bSend">Send this creature</button>
+<button class="b ghost" id="bStray">Hatch a stray (1 stamp)</button>
+<button class="b ghost" id="bFree">Let it go</button>
+</div></div>
+<div class="panel"><h2>Field entry</h2><div class="entry" id="entry"></div></div>
+<div class="panel"><h2>Ledger</h2><div class="log" id="log"></div></div>
+<div class="panel"><h2>Bestiary of parts</h2><div class="tabs" id="best"></div></div>
+<footer>Seed TX-A-POSTAL-SER · transformation: chimera</footer>
+</div>
+<script>
+(function(){
+var HEADS=[
+{w:"Candle",n:"Candle-crowned",t:"a birthday that went unmarked"},
+{w:"Thorn",n:"Thorn-crested",t:"words that should have been swallowed"},
+{w:"Hollow",n:"Hollow-faced",t:"the silence after you left the room"},
+{w:"Tick",n:"Clock-faced",t:"an answer that arrived years too late"},
+{w:"Key",n:"Key-eared",t:"a borrowed thing never given back"},
+{w:"Grin",n:"Wide-grinned",t:"a laugh at the worst moment"}];
+var BODIES=[
+{w:"moth",n:"Moth",t:"drawn to porch lights it should have left alone"},
+{w:"teapot",n:"Teapot",t:"always warm, never poured"},
+{w:"heron",n:"Heron",t:"stands in shallow water waiting for the nerve"},
+{w:"snail",n:"Snail",t:"carries its house and every reason not to knock"},
+{w:"beacon",n:"Beacon",t:"swings a light across a coast nobody sails"},
+{w:"umbrella",n:"Umbrella",t:"opens indoors, which is bad luck and also true"}];
+var TAILS=[
+{n:"Fern",t:"unfurls a little each time it is forgiven in dreams"},
+{n:"Fuse",t:"burns slowly toward a conversation"},
+{n:"Kite-string",t:"tugs gently at whoever is holding the other end"},
+{n:"Eel",t:"slips out of every explanation"},
+{n:"Antlers",t:"branch where the sentence should have stopped"},
+{n:"Bell",t:"rings once when someone nearly says it"}];
+var WHO=["Mara, who stopped answering in 2014","an old roommate in a flat that no longer exists","a brother, across one long dinner","a teacher who was right","Dov, the best friend of a summer","a grandmother's kitchen table","the neighbour whose fence got broken","a first love, politely forgotten"];
+var MAX=8;
+var S;
+function $(i){return document.getElementById(i)}
+function rnd(n){return Math.floor(Math.random()*n)}
+function load(){try{var s=JSON.parse(localStorage.getItem("sorryMenagerie1"));if(s&&s.pen&&s.found)return s}catch(e){}return null}
+function save(){try{localStorage.setItem("sorryMenagerie1",JSON.stringify(S))}catch(e){}}
+function mk(h,b,t,hue,gen){return{id:S.next++,h:h,b:b,t:t,hue:hue,gen:gen}}
+function mark(c){var m=[];if(!S.found.h[c.h]){S.found.h[c.h]=1;m.push(HEADS[c.h].n)}
+if(!S.found.b[c.b]){S.found.b[c.b]=1;m.push(BODIES[c.b].n)}
+if(!S.found.t[c.t]){S.found.t[c.t]=1;m.push(TAILS[c.t].n)}
+var k=c.h+"-"+c.b;if(S.sp.indexOf(k)<0){S.sp.push(k);m.push("new species "+nm(c))}return m}
+function nm(c){return HEADS[c.h].w+"-"+BODIES[c.b].w}
+function stray(){return mk(rnd(6),rnd(6),rnd(6),rnd(360),0)}
+function newComm(){var hs=[],bs=[];S.pen.forEach(function(c){hs.push(c.h);bs.push(c.b)});
+var h,b,i=0;do{h=hs.length?hs[rnd(hs.length)]:rnd(6);b=bs.length?bs[rnd(bs.length)]:rnd(6);i++}
+while(i<20&&S.pen.some(function(c){return c.h==h&&c.b==b}));
+S.comm={h:h,b:b,who:WHO[rnd(WHO.length)]}}
+function init(){S=load();if(!S){S={next:1,pen:[],sel:[],stamps:3,done:0,found:{h:[],b:[],t:[]},sp:[],comm:null,log:"Two eggs, warm and faintly embarrassed. Pick a pair and breed them.",fresh:0};
+for(var i=0;i<3;i++){var c=stray();S.pen.push(c);mark(c)}
+newComm()}}
+function col(h,l,a){return"hsl("+h+","+l+"%,"+a+"%)"}
+function draw(c){var H=c.hue,C=col(H,45,55),D=col(H,40,26),L=col(H,50,82),o="";
+var T=c.t;
+if(T==0){o+='<path d="M88 86 Q112 72 114 40" stroke="'+D+'" fill="none" stroke-width="3"/>';
+[[99,76],[107,64],[112,50]].forEach(function(p){o+='<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="6" ry="3" fill="'+L+'" stroke="'+D+'"/>'})}
+if(T==1){o+='<path d="M88 86 q14 6 10 -12 t14 -14" stroke="'+D+'" fill="none" stroke-width="3"/><circle cx="112" cy="60" r="5" fill="#e8a33a"/><circle cx="112" cy="60" r="2" fill="#fff"/>'}
+if(T==2){o+='<path d="M88 86 q12 8 16 -6 t10 -18" stroke="'+D+'" fill="none" stroke-width="1.5"/><polygon points="114,34 124,48 114,62 104,48" fill="'+L+'" stroke="'+D+'" stroke-width="2"/>'}
+if(T==3){o+='<path d="M86 86 q18 -12 22 4 t16 6" stroke="'+C+'" fill="none" stroke-width="9" stroke-linecap="round"/>'}
+if(T==4){o+='<path d="M72 54 L82 32 M82 32 L74 22 M82 32 L94 28 M48 54 L38 32 M38 32 L46 22 M38 32 L26 28" stroke="'+D+'" fill="none" stroke-width="4" stroke-linecap="round"/>'}
+if(T==5){o+='<path d="M88 86 q16 -2 16 -22" stroke="'+D+'" fill="none" stroke-width="2.5"/><path d="M94 68 q0 -16 10 -16 q10 0 10 16z" fill="#d9a441" stroke="'+D+'" stroke-width="2"/><circle cx="104" cy="71" r="2.5" fill="'+D+'"/>'}
+var B=c.b;
+if(B==0)o+='<path d="M60 72 L16 46 Q20 92 58 94Z" fill="'+L+'" stroke="'+D+'" stroke-width="2"/><path d="M60 72 L104 46 Q100 92 62 94Z" fill="'+L+'" stroke="'+D+'" stroke-width="2"/><ellipse cx="60" cy="80" rx="9" ry="20" fill="'+C+'" stroke="'+D+'" stroke-width="2"/>';
+if(B==1)o+='<ellipse cx="60" cy="82" rx="30" ry="22" fill="'+C+'" stroke="'+D+'" stroke-width="2"/><path d="M32 78 Q14 74 14 58 L26 66Z" fill="'+C+'" stroke="'+D+'" stroke-width="2"/><ellipse cx="60" cy="60" rx="12" ry="4" fill="'+D+'"/><ellipse cx="52" cy="82" rx="8" ry="10" fill="'+L+'" opacity=".6"/>';
+if(B==2)o+='<path d="M54 98 V116 M66 98 V116" stroke="'+D+'" stroke-width="3"/><ellipse cx="60" cy="78" rx="17" ry="25" fill="'+C+'" stroke="'+D+'" stroke-width="2"/><ellipse cx="68" cy="80" rx="8" ry="16" fill="'+L+'" stroke="'+D+'"/>';
+if(B==3)o+='<ellipse cx="60" cy="100" rx="36" ry="8" fill="'+L+'" stroke="'+D+'" stroke-width="2"/><circle cx="58" cy="78" r="24" fill="'+C+'" stroke="'+D+'" stroke-width="2"/><path d="M58 78 a4 4 0 1 1 6 4 a9 9 0 1 1 -12 -10 a15 15 0 1 1 20 18" fill="none" stroke="'+D+'" stroke-width="2.5"/>';
+if(B==4)o+='<polygon points="42,106 78,106 70,56 50,56" fill="'+C+'" stroke="'+D+'" stroke-width="2"/><polygon points="46,90 74,90 73,98 45,98" fill="'+D+'"/><polygon points="49,68 71,68 70,76 50,76" fill="'+D+'"/>';
+if(B==5)o+='<path d="M60 80 V106 q0 8 -9 8" stroke="'+D+'" fill="none" stroke-width="4" stroke-linecap="round"/><path d="M22 82 Q22 48 60 48 Q98 48 98 82 Q86 72 74 82 Q60 72 46 82 Q34 72 22 82Z" fill="'+C+'" stroke="'+D+'" stroke-width="2"/>';
+var Hd=c.h,e='<circle cx="53" cy="38" r="2.2" fill="'+D+'"/><circle cx="67" cy="38" r="2.2" fill="'+D+'"/>';
+o+='<circle cx="60" cy="38" r="17" fill="'+(Hd==3?"#f6efe0":L)+'" stroke="'+D+'" stroke-width="2"/>';
+if(Hd==0)o+='<path d="M60 22 q-8 -10 0 -22 q8 12 0 22z" fill="#f0a030" stroke="#b3402a"/>'+e+'<path d="M55 46 q5 3 10 0" stroke="'+D+'" fill="none" stroke-width="2"/>';
+if(Hd==1){for(var k=0;k<9;k++){var a=k/9*Math.PI*2,x1=60+Math.cos(a-.2)*17,y1=38+Math.sin(a-.2)*17,x2=60+Math.cos(a+.2)*17,y2=38+Math.sin(a+.2)*17,x3=60+Math.cos(a)*28,y3=38+Math.sin(a)*28;o+='<polygon points="'+x1.toFixed(1)+','+y1.toFixed(1)+' '+x3.toFixed(1)+','+y3.toFixed(1)+' '+x2.toFixed(1)+','+y2.toFixed(1)+'" fill="'+D+'"/>'}
+o+='<circle cx="60" cy="38" r="17" fill="'+L+'" stroke="'+D+'" stroke-width="2"/>'+e+'<path d="M53 47 l3 -3 l4 3 l4 -3 l3 3" stroke="'+D+'" fill="none" stroke-width="2"/>'}
+if(Hd==2)o+='<circle cx="60" cy="38" r="17" fill="none" stroke="'+D+'" stroke-width="2" stroke-dasharray="3 3"/><ellipse cx="60" cy="40" rx="7" ry="10" fill="'+D+'" opacity=".85"/>';
+if(Hd==3)o+='<path d="M60 38 V27 M60 38 L67 42" stroke="'+D+'" stroke-width="2.5" stroke-linecap="round"/><circle cx="60" cy="38" r="2" fill="'+D+'"/><path d="M60 22v3M60 51v3M43 38h3M74 38h3" stroke="'+D+'" stroke-width="1.5"/>';
+if(Hd==4)o+='<circle cx="60" cy="14" r="7" fill="none" stroke="#b8893a" stroke-width="3"/>'+e+'<path d="M54 46 q6 3 12 0" stroke="'+D+'" fill="none" stroke-width="2"/><path d="M43 38 h-6 v4 h3 v3" stroke="#b8893a" stroke-width="3" fill="none"/>';
+if(Hd==5)o+='<path d="M50 36 q3 -4 6 0 M64 36 q3 -4 6 0" stroke="'+D+'" fill="none" stroke-width="2"/><path d="M48 42 Q60 56 72 42Z" fill="#fff" stroke="'+D+'" stroke-width="2"/>';
+return'<svg viewBox="0 0 130 120" role="img" aria-label="'+nm(c)+'">'+o+'</svg>'}
+function sel(){return S.sel.map(function(id){return S.pen.filter(function(c){return c.id==id})[0]}).filter(Boolean)}
+function render(focus){
+var fo=focus||(document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute("data-id"));
+S.sel=S.sel.filter(function(id){return S.pen.some(function(c){return c.id==id})});
+$("stats").innerHTML='<span>Stamps: <b>'+S.stamps+'</b></span><span>Delivered: <b>'+S.done+'</b>/10</span><span>Species: <b>'+S.sp.length+'</b>/36</span><span>Pen: <b>'+S.pen.length+'/'+MAX+'</b></span>';
+$("ban").innerHTML=S.done>=10?'<div class="banner">Ten apologies delivered. The menagerie sleeps easier. The post never stops, though; keep going if you like.</div>':'';
+var cm=S.comm;$("comm").innerHTML='For <em>'+cm.who+'</em>: they need a courier with a <em>'+HEADS[cm.h].n+'</em> head ('+HEADS[cm.h].t+') on a <em>'+BODIES[cm.b].n+'</em> body. Any tail will do.';
+$("pen").innerHTML=S.pen.map(function(c){var s=S.sel.indexOf(c.id)>=0;
+return'<button class="card'+(s?' sel':'')+(S.fresh==c.id?' fresh':'')+'" data-id="'+c.id+'" aria-pressed="'+s+'">'+draw(c)+'<div class="n">'+nm(c)+'</div><div class="g">gen '+c.gen+' · '+TAILS[c.t].n+'</div></button>'}).join("")||'<p>The pen is empty. Hatch a stray.</p>';
+var ss=sel(),e=$("entry");
+if(!ss.length)e.innerHTML='<div><p>Select a creature to read its entry.</p></div>';
+else{var c=ss[ss.length-1];e.innerHTML=draw(c)+'<div><h3>'+nm(c)+'</h3><p><i>Carries</i>'+HEADS[c.h].t+'</p><p><i>Built like a '+BODIES[c.b].n.toLowerCase()+'</i>'+BODIES[c.b].t+'</p><p><i>Tail: '+TAILS[c.t].n.toLowerCase()+'</i>'+TAILS[c.t].t+'</p></div>'}
+$("bBreed").disabled=!(ss.length==2&&S.pen.length<MAX);
+$("bSend").disabled=ss.length!=1&&!(ss.length==2);
+$("bSend").textContent=ss.length==2?"Send the second pick":"Send this creature";
+$("bStray").disabled=!(S.stamps>=1&&S.pen.length<MAX);
+$("bFree").disabled=!ss.length;
+$("log").textContent=S.log;
+function list(k,arr,f){return'<div class="col"><h4>'+k+' '+f.filter(Boolean).length+'/6</h4>'+arr.map(function(x,i){return f[i]?'<div class="tr"><b>'+x.n+'</b>'+(x.t?': '+x.t:'')+'</div>':'<div class="tr lock">unseen</div>'}).join("")+'</div>'}
+$("best").innerHTML=list("HEADS",HEADS,S.found.h)+list("BODIES",BODIES,S.found.b)+list("TAILS",TAILS,S.found.t);
+S.fresh=0;save();
+if(fo){var el=document.querySelector('[data-id="'+fo+'"]');if(el)el.focus()}}
+$("pen").addEventListener("click",function(ev){var b=ev.target.closest(".card");if(!b)return;var id=+b.getAttribute("data-id"),i=S.sel.indexOf(id);
+if(i>=0)S.sel.splice(i,1);else{S.sel.push(id);if(S.sel.length>2)S.sel.shift()}render(id)});
+function pick(a,b){return Math.random()<.5?a:b}
+$("bBreed").onclick=function(){var s=sel();if(s.length!=2||S.pen.length>=MAX)return;var a=s[0],b=s[1],m=[];
+function g(x,y){return Math.random()<.2?rnd(6):pick(x,y)}
+var hue=(Math.random()<.5?a.hue:b.hue)+rnd(41)-20;if(hue<0)hue+=360;hue%=360;
+var c=mk(g(a.h,b.h),g(a.b,b.b),g(a.t,b.t),hue,Math.max(a.gen,b.gen)+1);S.pen.push(c);S.fresh=c.id;
+var f=mark(c);S.log="A hatching: "+nm(c)+", gen "+c.gen+". "+(f.length?"Logged: "+f.join(", ")+".":"Nothing new, but it is healthy.");S.sel=[c.id];render()};
+$("bSend").onclick=function(){var s=sel();if(!s.length)return;var c=s[s.length-1],cm=S.comm;
+if(c.h==cm.h&&c.b==cm.b){S.pen=S.pen.filter(function(x){return x.id!=c.id});S.done++;S.stamps+=2;
+S.log=nm(c)+" flew off carrying "+HEADS[c.h].t+" to "+cm.who+". It was received. +2 stamps.";S.sel=[];newComm()}
+else S.log=nm(c)+" sniffed the address and refused. "+cm.who+" needs a "+HEADS[cm.h].n+" head on a "+BODIES[cm.b].n+" body.";render()};
+$("bStray").onclick=function(){if(S.stamps<1||S.pen.length>=MAX)return;S.stamps--;var c=stray();S.pen.push(c);S.fresh=c.id;var f=mark(c);
+S.log="A stray crawled out of the post-box: "+nm(c)+"."+(f.length?" Logged: "+f.join(", ")+".":"");render()};
+$("bFree").onclick=function(){var s=sel();if(!s.length)return;var ids=S.sel.slice();S.pen=S.pen.filter(function(x){return ids.indexOf(x.id)<0});S.sel=[];
+S.log="Released into the long grass. It looked back once.";if(!S.pen.length){var c=stray();S.pen.push(c);mark(c);S.log+=" A lone egg appears so the pen is never silent."}
+render()};
+init();render();
+})();
+</script>
+</body>
+</html>

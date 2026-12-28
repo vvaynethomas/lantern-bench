@@ -1,0 +1,201 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plume Tide</title>
+<style>
+*{box-sizing:border-box}
+:root{--t:#00778a;--p:#ff276e;--s:#faf9f2}
+body{margin:0;background:var(--s);color:var(--t);font: bold 16px Arial,Helvetica,sans-serif}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:none;opacity:.1}
+main{max-width:960px;margin:auto;padding:22px 18px}
+header,.row,.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{border-top:8px solid;padding:13px 0 8px}
+h1,h2,p{margin:0}
+h1{font:1000 clamp(36px,9vw,92px)/.96 Arial,sans-serif;letter-spacing:-.08em;transform:scaleY(1.1);text-shadow:3px 2px var(--p)}
+.issue{text-align:right;font:900 13px monospace;letter-spacing:.08em}
+.issue b{display:block;color:var(--p);font-size:2.1em}
+.bar{background:var(--t);color:var(--s);padding:9px 12px;font: bold 14px monospace;text-transform:uppercase;letter-spacing:.05em;margin:10px 0 14px}
+p{line-height:1.4}
+.grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.track{position:relative;height:62px;align-items:center;overflow:hidden;margin-top:8px}
+.track:before{content:"";position:absolute;width:100%;border-top:2px dashed}
+.gate{width:64%;height:38px;justify-self:center;background:var(--s);border:2px solid;border-radius:50%;display:grid;place-items:center;font:900 18px monospace}
+.active{background:var(--p);border-color:var(--p);color:var(--s)}
+#flight{position:absolute;width:46px;top:0;transform:translateX(-50%);filter:drop-shadow(2px 1px var(--s))}
+button,summary{cursor:pointer;touch-action:manipulation}
+button{color:inherit;background:none;border:0;font:inherit;padding:0}
+button:focus-visible,summary:focus-visible{outline:4px dashed var(--p);outline-offset:2px}
+.lane{min-width:0;border:2px solid;padding:9px 0 0;position:relative}
+.lane+.lane{border-left:0}
+.lane:hover:enabled{background:radial-gradient(var(--p) .65px,transparent .9px) 0 0/6px 6px}
+.lane svg,article svg{display:block;width:100%}
+.name{display:block;font-size:clamp(15px,2.8vw,28px);letter-spacing:-.05em;font-weight:1000;text-transform:uppercase}
+small{font: bold 13px monospace}
+.pips{display:flex;justify-content:center;gap:4px;height:32px;align-items:center}
+.pip{border:2px solid;width:22px;height:22px;border-radius:50%;font:bold 15px/18px monospace}
+.double,.won{background:var(--p);color:var(--s);border-color:var(--p)}
+.score{display:block;border-top:2px solid var(--t);padding:9px 0;font:900 18px monospace}
+.row{margin:14px 0}
+.action{padding:13px 22px;background:var(--p);color:var(--s);text-transform:uppercase;font-weight:1000;box-shadow:3px 3px var(--t)}
+.action:disabled{background:var(--s);color:var(--t);outline:2px solid;box-shadow:none;cursor:default}
+#clear{text-decoration:underline}
+#clear:disabled{visibility:hidden}
+#note{font: bold 15px/1.4 monospace;min-height:2.8em;color:var(--t)}
+details{padding:10px 0;border-block:2px solid;margin:10px 0 18px}
+details p{font-weight:500;margin:10px 0}
+h2{font-size:24px;letter-spacing:-1px;text-transform:uppercase}
+#book{gap:10px;margin:10px 0 22px}
+article{border-top:3px solid;padding:6px 0;font-size:14px;line-height:1.3}
+article b{color:var(--p);display:block;font-size:18px}
+article svg{max-width:150px}
+footer{font:12px monospace;border-top:5px solid;padding-top:10px}
+#paper{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:.15}
+@media(max-width:600px){
+main{padding:14px 10px}body{font-size:14px}.issue{font-size:10px}.bar{font-size:11px;padding:8px 5px;letter-spacing:0}
+.action{padding:12px}small{font-size:11px}.score{font-size:14px}.pip{width:17px;height:17px;font: bold 12px/13px monospace}.pips{gap:2px}
+#book{grid-template-columns:1fr 1fr}#note{font-size:13px}footer{font-size:11px}
+}
+</style>
+</head>
+<body>
+<svg id="paper" aria-hidden="true"><defs>
+<pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.65" fill="var(--t)"/></pattern>
+<pattern id="rose" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="var(--p)"/></pattern>
+</defs></svg>
+<main>
+<header><h1>PLUME TIDE</h1><div class="issue">FIELD GUIDE<b id="count">0/6</b>REEF FLOCK</div></header>
+<div class="bar"><span id="round"></span><span id="wind"></span></div>
+<p id="guide">Outbid the flock with at least one double per reef to record all six species. Tap when birds cross the oval for a double.</p>
+<div class="grid track" aria-hidden="true"><div class="gate"></div><div class="gate"></div><div class="gate"></div>
+<svg id="flight" viewBox="0 0 48 36" fill="none" stroke="var(--p)" stroke-width="5"><path d="M2 4l9 7 9-7m8 0 9 7 9-7M12 15l12 10 12-10"/></svg></div>
+<div class="grid" id="lanes"></div>
+<div class="row"><strong id="left"></strong><button id="clear">Clear [C]</button><button class="action" id="go"></button></div>
+<div id="note" role="status"></div>
+<details><summary>How the flock counts · controls</summary>
+<p>Each reef hosts two fish–bird crosses. Beat the visiting inspectors with at least one doubled shell on a reef to sketch its current species. Ties stay wild. You can retry forever.</p>
+<p>The inspectors seal seven claims before you place any shells. Four usually land where you declared the most shells last time, two on the next reef to the right and one on the last. They wrap around. Every fourth crossing they reverse direction. Equal declarations favor the leftmost reef.</p>
+<p>A shell declared under passing wings earns a migration deduction and counts twice, once per reef per pass. The inspectors follow raw shells, so even a finished reef can lure them away.</p>
+<p>Press 1, 2 or 3 to place, C to clear and Enter to reveal or continue. A filled oval marks the bonus window. A check means this pass has paid out.</p></details>
+<h2>Species plates</h2><div class="grid" id="book"></div>
+<footer>Seed TX-A-TAX-AUDIT- · transformation: chimera · mechanic: simultaneous commitment</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), gates=[...document.querySelectorAll('.gate')];
+const species=[
+['Sailtern','Tern × sailfish','Its striped sail catches the trade winds. It counts each silver scale as a separate export.'],
+['Puffray','Puffin × ray','Glides below the surf with a beak full of pearls. It exempts anything still inside a clam.'],
+['Koiwing','Goose × koi','It circles lily beds looking for undeclared spawn. Each spot marks a pond visited.'],
+['Pikebill','Stork × pike','Stands still for hours, then spears two receipts at once. Its long shadow scares off smugglers.'],
+['Fanfin','Crane × betta','Its fins fan out to measure salt flats. At dusk it folds the coast into neat pink pleats.'],
+['Moonauk','Auk × sunfish','Drifts on its side like a floating coin. The return flight begins when its rim turns blue.']
+];
+function art(n){
+ const t='var(--t)',p='var(--p)',s='var(--s)',h=[54,72,39,25,33,68][n],r=[39,42,40,30,38,54][n];
+ let a='<svg viewBox="0 0 240 188" aria-hidden="true">';
+ function path(d,f,c='none',w=3){a+='<path d="'+d+'" fill="'+f+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"/>'}
+ function oval(x,y,w,b,f){a+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+b+'" fill="'+f+'"/>'}
+ oval(117,99,87,76,'url(#rose)');
+ oval(115,168,86,8,'url(#dots)');
+ path('M96 128l-8 34h18m27-36 9 34h17','none',t,5);
+ for(let j=0;j<5+n;j++){
+ let y=42+j*109/(4+n),x=10+Math.sin(j*2+n)*8;
+ path('M86 99 Q42 '+(y-18)+' '+x+' '+y+' Q39 '+(y+22)+' 86 114',j%2?p:t)
+ }
+ if(n===0||n===3||n===5)for(let j=0;j<7;j++)path('M'+(63+j*9)+' 84l-13 -'+(58-j*4)+' 30 46',j%2?t:p);
+ oval(110,104,68,r,t);
+ path('M137 126 Q175 125 171 '+h,'none',t,34);
+ oval(172,h,25,23,t);
+ let end=[239,222,220,239,231,210][n];
+ path('M184 '+(h-4)+' L'+end+' '+(h+10)+' L185 '+(h+(n===1?24:12))+'Z',p);
+ oval(176,h-4,10,10,s);oval(179,h-5,5,5,t);
+ for(let j=0;j<=n%3;j++)path('M162 '+(h-13)+'l-'+(25+j*9)+' -'+(7+j*6)+' 20 23',p);
+ oval(106,116,52,r*.62,s);oval(109,115,52,r*.62,'url(#rose)');
+ for(let j=0;j<5;j++){
+ let y=60+j*13;
+ path('M150 99 Q126 '+(y-30)+' '+(39+j*7)+' '+y+' Q100 '+(y+27)+' 150 99',j%2?s:p,t,2)
+ }
+ for(let j=0;j<4;j++)oval(101+j*12,126+Math.sin(j+n)*4,4,4,t);
+ return a+'</svg>'
+}
+let turn=1,target=0,levels=[0,0,0],bets,claims,shown=false,won=false,seen=[],last=[],used=[],phase=0,lap=0;
+const total=i=>bets[i].reduce((a,b)=>a+b,0),remaining=()=>5-bets.flat().length;
+const cards=levels.map((_,i)=>{
+ let el=document.createElement('button');el.className='lane';el.addEventListener('click',()=>place(i));$('lanes').append(el);return el
+});
+function begin(){
+ shown=false;bets=[[],[],[]];used=[-1,-1,-1];claims=[1,1,1];claims[target]=4;claims[(target+(turn%4?1:2))%3]=2;
+ $('round').textContent='Crossing '+String(turn).padStart(2,'0');
+ $('wind').textContent='Trail '+(target+1)+(turn%4?' →':' ←')+'  /  7 sealed';
+ $('note').textContent=last.length?'Last claims '+last.join(' · ')+' — your largest pile drew the flock to reef '+(target+1)+'.':'The flock favors reef 1. Try the two on the right.';
+ draw()
+}
+const qualifies=i=>total(i)>claims[i]&&bets[i].includes(2);
+function draw(){
+ cards.forEach((el,i)=>{
+ let n=i*2+Math.min(levels[i],1),win=shown&&qualifies(i);
+ el.disabled=shown||!remaining();
+ el.innerHTML='<small>0'+(i+1)+' / '+(levels[i]===2?'COMPLETE':species[n][1])+'</small>'+art(n)+'<span class="name">'+species[n][0]+'</span><span class="pips">'+bets[i].map(v=>'<span class="pip '+(v===2?'double':'')+'">'+v+'</span>').join('')+'</span><span class="score '+(win?'won':'')+'">'+total(i)+' vs '+(shown?claims[i]:'?')+(win?' ✓':'')+'</span>'
+ });
+ $('left').textContent=shown?(won?'Guide complete':seen.length+' / 6 found'):remaining()+' shells left';
+ $('clear').disabled=shown||remaining()===5;
+ $('go').disabled=!shown&&remaining()>0;
+ $('go').textContent=won?'Play again':shown?'Next tide':'Reveal';
+ $('count').textContent=seen.length+'/6';
+}
+function place(i){
+ if(shown||!remaining())return;
+ let bonus=Math.abs(phase-i-.5)<.32&&used[i]!==lap;
+ if(bonus)used[i]=lap;
+ bets[i].push(bonus?2:1);
+ $('note').textContent=(bonus?'Migration deduction! +2':'Ordinary shell +1')+' · '+(remaining()?'Next pass refreshes each bonus.':'Reveal the sealed claims or clear to retry.');
+ draw()
+}
+function clearBets(){if(!shown){bets=[[],[],[]];used.fill(-1);draw();$('note').textContent='Shells returned. The sealed claims stay the same.'}}
+function book(){
+ $('book').innerHTML=species.map(([name,pair,bio],n)=>'<article>'+(seen.includes(n)?art(n)+'<b>'+name+'</b><small>'+pair+'</small><br>'+bio:'<small>0'+(n+1)+' / UNSEEN</small>')+'</article>').join('')
+}
+function advance(){
+ if(won){turn=1;target=0;levels.fill(0);seen=[];last=[];won=false;book();begin();return}
+ if(shown){turn++;begin();return}
+ if(remaining())return;
+ shown=true;last=claims.slice();let added=[];
+ draw();
+ cards.forEach((el,i)=>{
+ if(qualifies(i)&&levels[i]<2){let n=2*i+levels[i]++;seen.push(n);added.push(species[n][0])}
+ });
+ target=bets.findIndex(b=>b.length===Math.max(...bets.map(a=>a.length)));
+ won=seen.length===6;
+ $('count').textContent=seen.length+'/6';
+ $('left').textContent=won?'Guide complete':seen.length+' / 6 found';
+ $('go').textContent=won?'Play again':'Next tide';
+ $('note').textContent=won?'All six recorded in '+turn+' crossings! See your field notes below.':(added.length?'Recorded '+added.join(' + ')+'.':'Beat the claim with a ×2 in your pile.')+' Next flock follows reef '+(target+1)+'.';
+ book()
+}
+function tick(time){
+ let v=time/1250;phase=v%3;lap=Math.floor(v/3);
+ $('flight').style.left=phase*100/3+'%';
+ $('flight').style.visibility=shown?'hidden':'visible';
+ gates.forEach((el,i)=>{
+ let on=!shown&&used[i]!==lap&&Math.abs(phase-i-.5)<.32;
+ el.classList.toggle('active',on);
+ let label=shown?String(claims[i]):used[i]===lap?'✓':on?'×2':String(i+1);
+ if(el.textContent!==label)el.textContent=label
+ });requestAnimationFrame(tick)
+}
+$('go').addEventListener('click',advance);$('clear').addEventListener('click',clearBets);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='Enter'&&e.target.tagName!=='SUMMARY'){e.preventDefault();if(!e.repeat)advance()}
+ else if(!e.repeat&&/^[123]$/.test(e.key))place(+e.key-1);
+ else if(e.key.toLowerCase()==='c')clearBets()
+});
+window.__tenx={progress:()=>seen.length/6,ended:()=>won?'won':null};
+let paper=$('paper'),noise='';
+for(let j=0;j<2500;j++)noise+='M'+Math.floor(Math.random()*160)+' '+Math.floor(Math.random()*160)+'h1 ';
+paper.insertAdjacentHTML('beforeend','<defs><pattern id="fleck" width="160" height="160" patternUnits="userSpaceOnUse"><path d="'+noise+'" stroke="var(--t)"/></pattern></defs><rect width="100%" height="100%" fill="url(#fleck)"/>');
+book();begin();requestAnimationFrame(tick)
+</script>
+</body>
+</html>

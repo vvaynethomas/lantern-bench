@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Blotter — one-stroke ink routing</title>
+<style>
+:root{--paper:#dcdcd6;--ink:#111;--red:#d4141c;--rule:#222;--soft:#8d8d88}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;padding:10px max(12px,env(safe-area-inset-left,0px));min-height:100vh;overflow-x:hidden}
+.page{max-width:980px;margin:0 auto}
+.mast{border-top:6px double var(--ink);border-bottom:3px solid var(--ink);text-align:center;padding:4px 0 2px}
+.mast h1{margin:0;font-family:Impact,"Arial Black","Arial Narrow",sans-serif;font-weight:900;font-size:clamp(40px,11vw,92px);letter-spacing:.01em;line-height:.95;text-transform:uppercase;transform:scaleX(.88)}
+.dateline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--ink);font-size:12px;text-transform:uppercase;letter-spacing:.08em;padding:3px 0;font-weight:700}
+.dateline b{color:var(--red)}
+.cols{display:grid;grid-template-columns:1fr;gap:0;margin-top:8px}
+@media(min-width:760px){.cols{grid-template-columns:170px 1fr 170px}}
+.side{display:none;font-size:11px;line-height:1.25;text-align:justify;hyphens:auto;columns:1;padding:0 10px;min-width:0}
+@media(min-width:760px){.side{display:block}.side.l{border-right:1px solid var(--ink)}.side.r{border-left:1px solid var(--ink)}}
+.side h3{margin:0 0 3px;font-family:Impact,"Arial Black",sans-serif;font-size:17px;line-height:1;text-transform:uppercase;font-weight:900}
+.side p{margin:0 0 6px}
+.main{min-width:0;padding:0 8px}
+.head{font-family:Impact,"Arial Black","Arial Narrow",sans-serif;font-size:clamp(26px,6vw,44px);line-height:1;text-transform:uppercase;margin:0 0 2px;font-weight:900}
+.head.red{color:var(--red)}
+.sub{font-size:14px;margin:0 0 6px;border-bottom:1px solid var(--ink);padding-bottom:5px}
+.plate{position:relative;border:2px solid var(--ink);background:#e9e9e4;touch-action:none}
+canvas{display:block;width:100%;touch-action:none;outline:none;cursor:crosshair}
+canvas:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.bar{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.bar button{font:inherit;font-weight:900;text-transform:uppercase;letter-spacing:.06em;background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:7px 12px;cursor:pointer;min-height:40px}
+.bar button:hover{background:var(--ink);color:var(--paper)}
+.bar button.go{background:var(--red);border-color:var(--red);color:#fff}
+.bar button[hidden]{display:none}
+.stat{margin-left:auto;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+details{margin-top:8px;font-size:13px;border-top:1px solid var(--ink);padding-top:4px}
+summary{cursor:pointer;font-weight:900;text-transform:uppercase}
+details p{margin:4px 0}
+footer{margin-top:12px;border-top:3px double var(--ink);padding:5px 0;font-size:12px;text-align:center;letter-spacing:.03em}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="mast"><h1>The Blotter</h1></header>
+<div class="dateline"><span>Sheet <b id="sheet">1</b></span><span>Vol. LXVI · One Stroke · No Lifting</span><span>Blots <b id="blots">0</b></span></div>
+<div class="cols">
+<aside class="side l" aria-hidden="true"><h3>Wet Floor Persists</h3><p>Witnesses describe a slow gloss spreading under the long tables, patient and bright, pooling where no one had spilled anything. Nobody asked it to stay. The ink says otherwise, and the ink is rarely wrong about such matters.</p><p>Candles guttered in sympathy.</p></aside>
+<main class="main">
+<h2 class="head" id="head">Trace every channel once</h2>
+<p class="sub" id="sub">Press a drop, drag along the lines. Never lift.</p>
+<div class="plate"><canvas id="cv" tabindex="0" aria-label="Ink graph puzzle. Arrow keys choose a drop or a channel, Enter starts, Backspace undoes."></canvas></div>
+<div class="bar">
+<button id="undo" type="button">Undo</button>
+<button id="redo" type="button">Re-pour</button>
+<button id="next" type="button" class="go" hidden>Next sheet</button>
+<span class="stat" id="stat"></span>
+</div>
+<details><summary>Rules</summary>
+<p>Cross every channel exactly once in one unbroken stroke. Arrowed channels flow one way only. Dotted red channels are fragile: they dissolve behind you and cannot be undone past. Undo and Re-pour leave blots; a clean sheet leaves none. Cleared strokes soak into the paper and stay as stains.</p>
+<p>Keys: arrows pick a drop or channel, Enter or Space starts, Backspace undoes, R re-pours, N next sheet.</p>
+</details>
+</main>
+<aside class="side r" aria-hidden="true"><h3>Balloons Rise, Slowly</h3><p>Observers noted the string went up but the balloon did not come along. The paper held its breath. Columns of grey type bent very slightly toward the centre of the room, as if listening.</p><p>More on page nine.</p></aside>
+</div>
+<footer>Seed TX-COSMIC-HORRO · transformation: liquefaction · mechanic: one-stroke routing</footer>
+</div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var elHead=document.getElementById('head'),elSub=document.getElementById('sub'),elSheet=document.getElementById('sheet'),elBlots=document.getElementById('blots'),elStat=document.getElementById('stat');
+var bUndo=document.getElementById('undo'),bRedo=document.getElementById('redo'),bNext=document.getElementById('next');
+var W=300,H=300,dpr=1,M=34,R=24;
+var sheet=0,nodes=[],edges=[],path=[],cur=-1,blots=0,down=false,px=0,py=0,state='play',kbSel=0,parts=[],stains=[],shake=0;
+try{sheet=parseInt(localStorage.getItem('blotter.sheet')||'0',10)||0;}catch(e){}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function sx(n){return M+n.x*(W-2*M);}
+function sy(n){return M+n.y*(H-2*M);}
+function resize(){
+  var w=cv.parentNode.clientWidth;dpr=Math.min(window.devicePixelRatio||1,2);
+  W=w;H=Math.max(300,Math.min(520,Math.round(w*0.9)));
+  cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function gen(){
+  var n=Math.min(5+Math.floor(sheet/2),9),E=Math.min(6+Math.round(sheet*1.5),17);
+  var pOne=sheet>=1?Math.min(0.25+sheet*0.04,0.5):0,pFr=sheet>=2?Math.min(0.12+sheet*0.03,0.3):0;
+  for(var tries=0;tries<200;tries++){
+    nodes=[];var t=0;
+    while(nodes.length<n&&t<500){t++;var c={x:Math.random(),y:Math.random()},ok=true;
+      for(var i=0;i<nodes.length;i++){var dx=(nodes[i].x-c.x)*1.1,dy=nodes[i].y-c.y;if(dx*dx+dy*dy<0.045){ok=false;break;}}
+      if(ok)nodes.push(c);}
+    if(nodes.length<n)continue;
+    edges=[];var have={},at=Math.floor(Math.random()*n);
+    for(var k=0;k<E;k++){
+      var c2=[];
+      for(var j=0;j<n;j++){if(j!==at&&!have[at+'-'+j]){var ddx=nodes[j].x-nodes[at].x,ddy=nodes[j].y-nodes[at].y;c2.push({j:j,d:ddx*ddx+ddy*ddy});}}
+      if(!c2.length)break;
+      c2.sort(function(a,b){return a.d-b.d;});
+      var pick=c2[Math.floor(Math.random()*Math.min(4,c2.length))].j;
+      have[at+'-'+pick]=have[pick+'-'+at]=1;
+      edges.push({a:at,b:pick,dir:Math.random()<pOne?1:0,frag:Math.random()<pFr,used:false});
+      at=pick;
+    }
+    if(edges.length>=Math.min(E,n))break;
+  }
+}
+function newSheet(){
+  gen();path=[];cur=-1;blots=0;state='play';kbSel=0;parts=[];shake=0;
+  bNext.hidden=true;setMsg('Trace every channel once','Press a drop, drag along the lines. Never lift.',false);
+  upd();
+}
+function setMsg(h,s,red){elHead.textContent=h;elSub.textContent=s;elHead.className='head'+(red?' red':'');}
+function upd(){
+  elSheet.textContent=sheet+1;elBlots.textContent=blots;
+  var left=edges.filter(function(e){return !e.used;}).length;
+  elStat.textContent=left+' left';
+}
+function allowed(e,from){return !e.used&&(e.dir===0?(e.a===from||e.b===from):e.a===from);}
+function other(e,from){return e.a===from?e.b:e.a;}
+function moves(from){return edges.filter(function(e){return allowed(e,from);});}
+function burst(e){
+  var a=nodes[e.a],b=nodes[e.b],mx=(sx(a)+sx(b))/2,my=(sy(a)+sy(b))/2;
+  for(var i=0;i<46;i++){var t=Math.random();parts.push({x:sx(a)+(sx(b)-sx(a))*t,y:sy(a)+(sy(b)-sy(a))*t,vx:rnd(-.6,.6),vy:rnd(.2,2.2),life:rnd(50,110),r:rnd(1.2,3.2),red:Math.random()<.5});}
+  shake=8;
+}
+function go(e,from){
+  var to=other(e,from);e.used=true;path.push({e:e,from:from,to:to});cur=to;
+  if(e.frag)burst(e);
+  upd();check();
+}
+function check(){
+  var left=edges.filter(function(e){return !e.used;}).length;
+  if(left===0){
+    state='won';
+    path.forEach(function(p){var a=nodes[p.from],b=nodes[p.to];for(var i=0;i<3;i++){var t=Math.random();stains.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,r:rnd(6,22)});}});
+    if(stains.length>90)stains.splice(0,stains.length-90);
+    setMsg('Extra! Sheet cleared',blots===0?'Clean sheet. No blots.':blots+' blot'+(blots>1?'s':'')+' on the record.',true);
+    bNext.hidden=false;sheet++;try{localStorage.setItem('blotter.sheet',String(sheet));}catch(e){}
+    sheet--;
+    for(var i=0;i<80;i++)parts.push({x:rnd(0,W),y:-5,vx:rnd(-.3,.3),vy:rnd(.5,2.5),life:rnd(80,160),r:rnd(1,3),red:i%5===0});
+  }else if(!moves(cur).length){
+    state='stuck';setMsg('Clogged','Dead end. Undo to back up, or re-pour.',true);
+  }else if(state==='stuck'){state='play';setMsg('Trace every channel once','Keep going.',false);}
+}
+function undo(){
+  if(state==='won')return;
+  if(!path.length){return;}
+  var last=path[path.length-1];
+  if(last.e.frag){shake=8;setMsg('Dissolved','Fragile channels cannot be undone. Re-pour to start over.',true);return;}
+  path.pop();last.e.used=false;cur=path.length?last.from:-1;blots++;state='play';
+  setMsg('Trace every channel once','Backed up. One blot.',false);upd();
+}
+function redo(){
+  if(state==='won')return;
+  edges.forEach(function(e){e.used=false;});
+  if(path.length)blots++;
+  path=[];cur=-1;state='play';setMsg('Trace every channel once','Poured again.',false);upd();
+}
+function nextSheet(){if(state!=='won')return;sheet++;newSheet();}
+bUndo.addEventListener('click',undo);bRedo.addEventListener('click',redo);bNext.addEventListener('click',nextSheet);
+function pos(ev){var r=cv.getBoundingClientRect();return {x:(ev.clientX-r.left)*(W/r.width),y:(ev.clientY-r.top)*(H/r.height)};}
+function nearNode(x,y,rad){var best=-1,bd=rad*rad;for(var i=0;i<nodes.length;i++){var dx=sx(nodes[i])-x,dy=sy(nodes[i])-y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i;}}return best;}
+cv.addEventListener('pointerdown',function(ev){
+  var p=pos(ev);px=p.x;py=p.y;cv.focus({preventScroll:true});
+  if(state==='won')return;
+  var n=nearNode(p.x,p.y,R+14);
+  if(n<0)return;
+  if(cur===-1||cur===n){cur=n;down=true;kbSel=n;try{cv.setPointerCapture(ev.pointerId);}catch(e){}
+    if(!path.length&&state==='play')setMsg('Trace every channel once','Drag to a neighbouring drop.',false);}
+  ev.preventDefault();
+});
+cv.addEventListener('pointermove',function(ev){
+  var p=pos(ev);px=p.x;py=p.y;
+  if(!down||cur<0||state==='won')return;
+  var ms=moves(cur),best=null,bd=R*R;
+  ms.forEach(function(e){var o=nodes[other(e,cur)],dx=sx(o)-px,dy=sy(o)-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e;}});
+  if(best)go(best,cur);
+});
+function up(){down=false;}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',up);
+cv.addEventListener('keydown',function(ev){
+  var k=ev.key,dv=null;
+  if(k==='ArrowLeft')dv=[-1,0];else if(k==='ArrowRight')dv=[1,0];else if(k==='ArrowUp')dv=[0,-1];else if(k==='ArrowDown')dv=[0,1];
+  if(k==='Backspace'){undo();ev.preventDefault();return;}
+  if(k==='r'||k==='R'){redo();return;}
+  if(k==='n'||k==='N'||(k==='Enter'&&state==='won')){nextSheet();ev.preventDefault();return;}
+  if(state==='won')return;
+  if((k==='Enter'||k===' ')&&cur===-1){cur=kbSel;ev.preventDefault();setMsg('Trace every channel once','Arrow keys follow a channel.',false);return;}
+  if(!dv)return;
+  ev.preventDefault();
+  if(cur===-1){
+    var from=nodes[kbSel],bs=-1,bsc=-1e9;
+    for(var i=0;i<nodes.length;i++){if(i===kbSel)continue;var dx=nodes[i].x-from.x,dy=nodes[i].y-from.y,l=Math.sqrt(dx*dx+dy*dy)||1,dot=(dx*dv[0]+dy*dv[1])/l;if(dot>0.3){var sc=dot*2-l;if(sc>bsc){bsc=sc;bs=i;}}}
+    if(bs>=0)kbSel=bs;return;
+  }
+  var ms=moves(cur),be=null,bsc2=0.3;
+  ms.forEach(function(e){var o=nodes[other(e,cur)],c=nodes[cur],dx=o.x-c.x,dy=o.y-c.y,l=Math.sqrt(dx*dx+dy*dy)||1,dot=(dx*dv[0]+dy*dv[1])/l;if(dot>bsc2){bsc2=dot;be=e;}});
+  if(be)go(be,cur);
+});
+function arrow(x,y,ang,s){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(s,0);ctx.lineTo(-s,-s*.8);ctx.lineTo(-s,s*.8);ctx.closePath();ctx.fill();ctx.restore();}
+var tt=0;
+function draw(){
+  tt++;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  var ox=0,oy=0;if(shake>0){ox=rnd(-shake/2,shake/2);oy=rnd(-shake/2,shake/2);shake*=.85;if(shake<.3)shake=0;}
+  ctx.save();ctx.translate(ox,oy);
+  ctx.fillStyle='rgba(40,40,40,0.07)';
+  stains.forEach(function(s){ctx.beginPath();ctx.arc(M+s.x*(W-2*M)+Math.sin(tt*.01+s.r)*2,M+s.y*(H-2*M),s.r,0,6.283);ctx.fill();});
+  edges.forEach(function(e,i){
+    var a=nodes[e.a],b=nodes[e.b],x1=sx(a),y1=sy(a),x2=sx(b),y2=sy(b);
+    if(e.used){
+      if(e.frag){ctx.strokeStyle='rgba(212,20,28,.35)';ctx.lineWidth=2;ctx.setLineDash([2,7]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+      else{ctx.strokeStyle='#111';ctx.lineWidth=6+Math.sin(tt*.05+i)*1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+    }else{
+      ctx.strokeStyle=e.frag?'#d4141c':'#222';ctx.lineWidth=e.frag?2.2:1.6;
+      ctx.setLineDash(e.frag?[3,6]:[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+      if(e.dir===1){ctx.fillStyle=e.frag?'#d4141c':'#111';var ang=Math.atan2(y2-y1,x2-x1);arrow((x1+x2)/2,(y1+y2)/2,ang,8);}
+    }
+  });
+  if(down&&cur>=0&&state!=='won'){ctx.strokeStyle='rgba(212,20,28,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx(nodes[cur]),sy(nodes[cur]));ctx.lineTo(px,py);ctx.stroke();}
+  nodes.forEach(function(n,i){
+    var x=sx(n),y=sy(n),deg=0;
+    edges.forEach(function(e){if(!e.used&&(e.a===i||e.b===i))deg++;});
+    var isCur=i===cur,sel=(cur===-1&&i===kbSel&&document.activeElement===cv);
+    var wob=Math.sin(tt*.06+i*2)*1.2;
+    ctx.beginPath();ctx.arc(x,y,13+wob+(isCur?3:0),0,6.283);
+    ctx.fillStyle=isCur?'#d4141c':(deg===0?'#111':'#f2f2ee');ctx.fill();
+    ctx.lineWidth=2.5;ctx.strokeStyle='#111';ctx.stroke();
+    if(sel){ctx.beginPath();ctx.arc(x,y,21,0,6.283);ctx.strokeStyle='#d4141c';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);}
+    if(deg>0){ctx.fillStyle=isCur?'#fff':'#111';ctx.font='bold 13px Arial Narrow,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(deg,x,y+1);}
+  });
+  if(path.length&&Math.random()<.7){
+    var pe=path[Math.floor(Math.random()*path.length)],a2=nodes[pe.from],b2=nodes[pe.to],t=Math.random();
+    if(!pe.e.frag&&parts.length<600)parts.push({x:sx(a2)+(sx(b2)-sx(a2))*t,y:sy(a2)+(sy(b2)-sy(a2))*t,vx:rnd(-.1,.1),vy:rnd(.05,.5),life:rnd(40,90),r:rnd(1,2.4),red:false});
+  }
+  for(var i=parts.length-1;i>=0;i--){
+    var q=parts[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.02;q.life--;
+    if(q.life<=0||q.y>H+5){parts.splice(i,1);continue;}
+    ctx.globalAlpha=Math.min(1,q.life/40);ctx.fillStyle=q.red?'#d4141c':'#111';
+    ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.283);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  ctx.restore();
+  requestAnimationFrame(draw);
+}
+window.addEventListener('resize',resize);
+document.title='The Blotter — one-stroke ink routing';
+resize();newSheet();draw();
+})();
+</script>
+</body>
+</html>

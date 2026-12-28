@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oopsie Orchard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffefa;color:#323047;font: bold 17px "Comic Sans MS","Segoe Print",cursive,sans-serif;text-align:center}
+main{width:min(700px,96%);margin:auto;padding:12px 0}
+canvas{display:block;width:100%}
+#logo{width:min(100%,550px);margin:auto}
+p{margin:7px 0}
+.stats,.actions,.receipt{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.stats{font-size:clamp(15px,3vw,21px);color:#563996;border-bottom:3px dashed #c7bce7;padding:5px}
+#money{color:#118059}
+.strip{position:relative;touch-action:none;cursor:ew-resize;margin:5px 0}
+.strip canvas{height:clamp(89px,14vw,113px)}
+.caption{display:flex;justify-content:space-between;align-items:center;font-size:clamp(14px,3vw,19px);margin:9px 4px 0}
+.caption b{color:var(--ink);transform:rotate(-1deg)}
+.strip:focus-visible,button:focus-visible{outline:3px dashed #793abb;outline-offset:2px}
+button,summary{cursor:pointer;font:inherit}
+button{background:white;color:#463e68;padding:7px 11px;border:2px solid;border-radius:4% 10% 6% 9%;transform:rotate(-1deg)}
+#sell{background:#6639b8;color:white;border-color:#492488;padding:10px 17px;transform:rotate(1deg)}
+button:disabled{opacity:.5;cursor:default}
+.receipt{padding:6px 3px;font-size:clamp(14px,3vw,18px)}
+#tip{min-height:2.6em;color:#644490;font-size:15px;display:grid;place-items:center}
+details{margin:16px auto 8px;font:15px/1.45 system-ui;text-align:left}
+summary{text-align:center;font-weight:bold}
+footer{font:12px/1.5 system-ui;color:#706981;padding:10px}
+@media(max-width:500px){body{font-size:15px}main{padding-top:5px}button{padding:7px}#sell{padding:9px}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="logo" width="1100" height="174" role="img" aria-label="Oopsie Orchard"></canvas>
+<p>Slide the hills to grow peace offerings. Reach 164 coins in 8 days!</p>
+<div class="stats"><span id="day"></span><span id="money"></span><span id="space"></span></div>
+<div id="rows"></div>
+<div class="receipt"><span id="cost"></span><span id="sales"></span><strong id="net"></strong></div>
+<div class="actions"><button id="undo">↶ Undo</button><button id="sell">Grow &amp; sell →</button><button id="clear">Clear</button></div>
+<div id="tip" role="status"></div>
+<details><summary>How the orchard works</summary>
+<p>You start with 8 coins. Each morning, buy up to six seeds at 1 coin each. Drag a hill by its white grip or tap along it. With a hill focused, use arrow keys. Grow &amp; sell pays for the seeds and sells everything at today’s listed prices.</p>
+<p>The skies make trouble while they work. Sun scorches the town, so people want breezy pinwheels. Wind scatters nest twigs, so they need rain-grown vines. Rain soaks everyone, so they want sunny towel flowers.</p>
+<p>Tomorrow each gift sells for 2 coins plus one for every seed grown under the weather that caused the trouble. Only yesterday counts. Focus on a big repair or split your bets. Undo takes you back one morning, even after day eight.</p></details>
+<footer>Seed TX-AN-APOLOGY-F · transformation: stripomania · mechanic: tiny economy</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), logo=$('logo').getContext('2d');
+let seed=83;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function line(c,color,w,...pts){
+ c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();
+ for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.stroke()
+}
+function dot(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function wax(c){
+ let pic=c.getImageData(0,0,c.canvas.width,c.canvas.height),d=pic.data;
+ for(let i=0;i<d.length;i+=4){let f=rnd()<.095?rnd()*.9:rnd()*.14;d[i+3]*=1-f}
+ c.putImageData(pic,0,0)
+}
+const colors=['#f14945','#f8940b','#009f84','#3f79df','#8648bc'];
+logo.textAlign='center';logo.font='1000 113px Comic Sans MS, Arial Black, sans-serif';
+const fit=960/logo.measureText('OOPSIE ORCHARD').width;let x=68;
+for(let [i,l] of [...'OOPSIE ORCHARD'].entries()){
+ let w=logo.measureText(l).width*fit;
+ logo.save();logo.translate(x+w/2,126+rnd()*13);logo.rotate(rnd()*.19-.095);logo.scale(fit,1.15);
+ logo.fillStyle=colors[i%5];logo.fillText(l,0,0);logo.restore();x+=w
+}
+line(logo,'#37b780',7,83,154,282,149,574,156,992,148);wax(logo);
+const names=['Towel flowers','Pinwheels','Nest vines'], skies=['SUN','WIND','RAIN'], inks=['#bb4606','#7f38ad','#086ab4'], sky=['#ffda52','#dec0ff','#8fdcff'];
+const opening=performance.now();let count=[2,1,0],prices=[5,3,2],cash=8,history=[],strips=[],total=()=>count.reduce((a,b)=>a+b,0);
+function paint(i){
+ let el=strips[i],cv=el.firstChild,W=el.clientWidth,H=el.clientHeight;
+ cv.width=W*2;cv.height=H*2;let c=cv.getContext('2d');c.scale(2,2);seed=391+i;
+ let step=(W-64)/4,edge=32+step*count[i];
+ function shade(color,y,h){
+ for(let a=4;a<W-15;a+=2.6)line(c,color,2+rnd()*2,a,y+h-rnd()*5,a+6+rnd()*4,y+h*.55,a+13,y+rnd()*6)
+ }
+ shade(sky[i],0,H);
+ for(let j=0;j<35;j++){
+ let a=rnd()*W,b=8+rnd()*H*.47;
+ if(i===2)line(c,'#358fdf',2,a,b,a-5,b+10);
+ else if(i===1)line(c,'white',3,a,b,a+14,b-3,a+22,b);
+ else dot(c,a,b,2,'#fff6b4')
+ }
+ shade('#68c958',H*.6,H*.4);
+ for(let j=0;j<80;j++){let a=rnd()*W,b=H*(.71+rnd()*.26);line(c,'#289957',2,a,b,a-3,b-6,a+2,b-2)}
+ for(let j=0;j<4;j++){
+ let a=32+(j+.5)*step,b=H*.4+3*Math.sin(j*4);
+ line(c,'#227952',5,a,H*.8,a-2,b+14,a,b);
+ line(c,'#228354',6,a,H*.68,a+13,H*.57,a+7,H*.68,a,H*.7);
+ if(i===0){
+ for(let k=0;k<7;k++)dot(c,a+15*Math.cos(k*.9),b+15*Math.sin(k*.9),10,'#fffefa');
+ dot(c,a,b,12,'#ff6844');dot(c,a-4,b-2,1.6,'#493042');dot(c,a+4,b-2,1.6,'#493042');line(c,'#493042',1.5,a-4,b+3,a,b+6,a+4,b+3)
+ }else if(i===1){
+ c.save();c.translate(a,b);c.rotate(j+.3);
+ for(let k=0;k<4;k++){c.rotate(Math.PI/2);c.fillStyle=colors[k];c.beginPath();c.moveTo(0,0);c.lineTo(6,-24);c.lineTo(20,-15);c.fill()}dot(c,0,0,5,'white');c.restore()
+ }else{
+ for(let k=0;k<3;k++)dot(c,a+(k-1)*10,b-3,8,'#fffcdf');
+ for(let k=0;k<12;k++)line(c,k%2?'#227849':'#88bc29',3,a-21+rnd()*8,b+rnd()*9,a+rnd()*8,b+10+rnd()*8,a+20-rnd()*5,b+rnd()*8)
+ }
+ }
+ c.save();c.beginPath();c.rect(edge,0,W,H);c.clip();
+ shade('#e5e3ef',0,H);
+ for(let j=0;j<4;j++){
+ let a=32+(j+.5)*step;
+ dot(c,a,H*.61,11,'#bdafcd');dot(c,a,H*.61,8,'#fffefa');
+ line(c,'#806f9a',3,a,H*.61-4,a,H*.61+4);line(c,'#806f9a',3,a-4,H*.61,a+4,H*.61)
+ }
+ c.restore();
+ line(c,inks[i],4,edge,4,edge-2,H*.6,edge,H-5);
+ dot(c,edge,H/2,21,inks[i]);dot(c,edge,H/2,18,'white');
+ for(let k of [-1,1])line(c,inks[i],3,edge+k*6,H/2-6,edge+k*12,H/2,edge+k*6,H/2+6)
+ wax(c)
+}
+function set(i,n){
+ if(history.length===8)return;
+ let max=Math.min(4,6-total()+count[i]);
+ let next=Math.max(0,Math.min(max,n));if(next!==count[i]){count[i]=next;render()}
+ if(n>max)$('tip').textContent=max<4?'All six beds are full. Slide another hill left to free one.':'Four beds per hill.'
+}
+names.forEach((name,i)=>{
+ let label=document.createElement('div'),el=document.createElement('div');
+ label.className='caption';label.style.setProperty('--ink',inks[i]);label.innerHTML='<b>'+skies[i]+' · '+name+'</b><span></span>';
+ el.className='strip';el.tabIndex=0;el.setAttribute('role','slider');el.setAttribute('aria-label',skies[i]+' '+name);el.setAttribute('aria-valuemin',0);el.setAttribute('aria-valuemax',4);el.append(document.createElement('canvas'));$('rows').append(label,el);strips.push(el);
+ function slide(e){set(i,Math.round((e.clientX-el.getBoundingClientRect().left-32)*4/(el.clientWidth-64)))}
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);slide(e)});
+ el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))slide(e)});
+ el.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();set(i,count[i]+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1))}})
+});
+function render(){
+ let n=total(),sale=count.reduce((s,v,i)=>s+v*prices[i],0),done=history.length===8;
+ $('day').textContent='Day '+Math.min(8,history.length+1)+' / 8';
+ $('money').textContent=cash+' / 164 coins';$('space').textContent=n+' / 6 beds';
+ strips.forEach((el,i)=>{
+ el.setAttribute('aria-valuenow',count[i]);el.setAttribute('aria-disabled',done);
+ el.previousSibling.lastChild.textContent=count[i]+' × '+prices[i]+' coins';paint(i)
+ });
+ $('cost').textContent='Seeds −'+n;$('sales').textContent='Sales +'+sale;$('net').textContent='Profit +'+(sale-n);
+ $('undo').disabled=!history.length;$('clear').disabled=!n;
+ $('sell').disabled=!done&&!n;$('sell').textContent=done?'Play again':'Grow & sell →';
+ let last=history.at(-1);
+ $('tip').textContent=done?(cash>=164?'Town forgiven! '+cash+' coins earned and saved.':'Season over! '+(164-cash)+' coins short. Undo to try a different harvest.'):
+ n?'Tomorrow · '+names.map((name,i)=>name+' '+(2+count[(i+2)%3])).join(' / '):
+ last?'+'+(cash-last.cash)+' coins! '+['Sun left hot cheeks. Pinwheels cool them.','Wind broke nests. Vines mend them.','Rain soaked the town. Towel flowers dry it.'][last.count.indexOf(Math.max(...last.count))]:
+ 'Yesterday’s rain soaked the town. Towel flowers pay best!'
+}
+$('sell').addEventListener('click',()=>{
+ if(history.length===7 && performance.now()-opening<20000){$("tip").textContent="Final harvest opens in "+Math.ceil((20000-performance.now()+opening)/1000)+" seconds. Adjust your beds.";setTimeout(render,20001-performance.now()+opening);return} if(history.length===8){history=[];cash=8;prices=[5,3,2]}
+ else if(total()){
+ history.push({count,prices,cash});cash+=count.reduce((s,v,i)=>s+v*(prices[i]-1),0);
+ prices=names.map((_,i)=>2+count[(i+2)%3])
+ }
+ count=[0,0,0];render()
+});
+$('undo').addEventListener('click',()=>{if(history.length){({count,prices,cash}=history.pop());render()}});
+$('clear').addEventListener('click',()=>{count=[0,0,0];render()});
+window.addEventListener('resize',render);render()
+</script>
+</body>
+</html>

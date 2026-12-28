@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Letter Ink — post the apologies never sent</title>
+<style>
+:root{--paper:#efe6d2;--ink:#1d2b4a;--red:#a8322d;--mute:#7a7260}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+body{display:flex;flex-direction:column;height:100dvh}
+header{padding:8px 14px 0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px}
+header b{font-size:16px;letter-spacing:.04em}
+.hud{font-variant:small-caps;color:var(--mute)}
+#stage{position:relative;flex:1;min-height:0;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(239,230,210,.86);text-align:center}
+#ov[hidden]{display:none}
+.card{max-width:420px;border:2px dashed var(--ink);padding:20px;background:#f6efdd;transform:rotate(-.6deg)}
+.card h1{margin:0 0 8px;font-size:24px}
+.card p{margin:6px 0;line-height:1.4;font-size:15px}
+button{font:inherit;background:var(--ink);color:var(--paper);border:0;padding:10px 18px;margin:8px 4px 0;cursor:pointer;font-size:15px}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);padding:2px 10px;font-weight:bold;letter-spacing:.15em;transform:rotate(-6deg);margin:4px 0}
+footer{padding:6px 10px 8px;text-align:center;font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><b>DEAD LETTER INK</b><span class="hud" id="hud">letter 0/8</span><span class="hud" id="mode">hold to pull</span></header>
+<div id="stage">
+<canvas id="c" tabindex="0" aria-label="Ink field. Drag, or use arrow keys and space, to steer ink into the post slot."></canvas>
+<div id="ov"><div class="card" id="card"></div></div>
+</div>
+<footer>Seed TX-A-POSTAL-SER · transformation: liquefaction</footer>
+<script>
+(function(){
+var LETTERS=["I'm sorry I left without saying goodbye.","Forgive me for laughing when you cried.","I should have come to the funeral.","Sorry I never returned your borrowed book.","I was wrong about the money. So wrong.","I'm sorry I let you take the blame.","I meant to call. Every day. For years.","Sorry for everything I never said."];
+var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+var ov=document.getElementById('ov'),card=document.getElementById('card'),hud=document.getElementById('hud'),modeEl=document.getElementById('mode');
+var W=0,H=0,dpr=1,MAX=1500;
+var px=new Float32Array(MAX),py=new Float32Array(MAX),vx=new Float32Array(MAX),vy=new Float32Array(MAX),al=new Uint8Array(MAX);
+var N=0,alive=0,sent=0,need=0,idx=0,frame=0,phase='idle',sentOk=0,best=0,soundOn=false,ac=null;
+var ptr={x:0,y:0,px:0,py:0,down:false,on:false};
+var kb={x:0,y:0,l:0,r:0,u:0,d:0,pull:false},pushMode=false;
+var slot={x:0,w:90,y:0};
+try{best=+localStorage.getItem('dli-best')||0}catch(e){}
+
+function resize(){
+  var r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  slot.y=34;slot.w=Math.max(70,Math.min(110,W*.22));
+  if(!kb.x){kb.x=W/2;kb.y=H*.6}
+}
+window.addEventListener('resize',function(){resize();if(phase==='hold'||phase==='idle')loadLetter(true)});
+
+function beep(f,d,t){
+  if(!soundOn||!ac)return;
+  try{var o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);
+  o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+
+function sample(text){
+  var o=document.createElement('canvas');o.width=Math.max(200,Math.floor(W));o.height=Math.max(200,Math.floor(H));
+  var c=o.getContext('2d'),fs=Math.max(18,Math.min(44,W/10));
+  c.fillStyle='#000';c.font='bold '+fs+'px Georgia,serif';c.textAlign='center';c.textBaseline='middle';
+  var words=text.split(' '),lines=[],cur='';
+  words.forEach(function(w){var t=cur?cur+' '+w:w;if(c.measureText(t).width>W*.86&&cur){lines.push(cur);cur=w}else cur=t});
+  lines.push(cur);
+  var lh=fs*1.25,y0=H*.58-(lines.length-1)*lh/2;
+  lines.forEach(function(l,i){c.fillText(l,W/2,y0+i*lh)});
+  var d=c.getImageData(0,0,o.width,o.height).data,pts=[],step=3;
+  for(var y=0;y<o.height;y+=step)for(var x=0;x<o.width;x+=step)if(d[(y*o.width+x)*4+3]>128)pts.push([x,y]);
+  for(var i=pts.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=pts[i];pts[i]=pts[j];pts[j]=t}
+  return pts.slice(0,MAX);
+}
+var home=[];
+function loadLetter(keepFrame){
+  var pts=sample(LETTERS[idx]);N=pts.length;alive=N;home=pts;sent=0;
+  need=Math.ceil(N*.6);
+  for(var i=0;i<N;i++){px[i]=pts[i][0];py[i]=pts[i][1];vx[i]=vy[i]=0;al[i]=1}
+  if(!keepFrame){frame=0}
+  phase='hold';
+  hud.textContent='letter '+(idx+1)+'/'+LETTERS.length+' · posted '+sentOk;
+}
+
+function showCard(html){card.innerHTML=html;ov.hidden=false;var b=card.querySelector('button');if(b)b.focus()}
+function intro(){
+  showCard('<h1>Dead Letter Ink</h1><p>Every apology never sent sits here as wet ink. Watch it melt.</p><p><b>Hold and drag</b> to pull the ink toward you, then lead it into the post slot at the top before it dries. Deliver 60% to send the letter.</p><p>Keys: arrows move, <b>Space</b> pulls, <b>P</b> swaps pull/push.</p><p>Best: '+best+' of '+LETTERS.length+' sent.</p><button id="go">Open the office</button> <button class="alt" id="snd">Sound: off</button>');
+  document.getElementById('go').onclick=start;
+  document.getElementById('snd').onclick=function(e){soundOn=!soundOn;if(soundOn&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(x){soundOn=false}}
+    e.target.textContent='Sound: '+(soundOn?'on':'off');beep(440,.15)};
+}
+function start(){idx=0;sentOk=0;ov.hidden=true;loadLetter();cv.focus()}
+function endLetter(ok){
+  phase='between';
+  var pct=Math.round(sent/N*100);
+  if(ok){sentOk++;beep(660,.25);beep(880,.4)}else beep(140,.5,'triangle');
+  var last=idx>=LETTERS.length-1;
+  var h=ok?'<div class="stamp">DELIVERED</div><p>“'+LETTERS[idx]+'”</p><p>'+pct+'% of the ink reached the slot.</p>':'<div class="stamp">RETURN TO NOBODY</div><p>The ink dried at '+pct+'%. It stays unsent.</p>';
+  if(last){
+    if(sentOk>best){best=sentOk;try{localStorage.setItem('dli-best',best)}catch(e){}}
+    h+='<p><b>'+sentOk+' of '+LETTERS.length+' apologies posted.</b> Best: '+best+'.</p><button id="nx">Begin again</button>';
+  }else h+='<button id="nx">Next letter</button>';
+  showCard(h);
+  document.getElementById('nx').onclick=function(){ov.hidden=true;if(last){idx=0;sentOk=0}else idx++;loadLetter();cv.focus()};
+  hud.textContent='letter '+(idx+1)+'/'+LETTERS.length+' · posted '+sentOk;
+}
+
+function step(){
+  frame++;
+  var t=frame*.012;
+  slot.x=W/2+Math.sin(t*.9)*(W/2-slot.w/2-14)*.8;
+  if(phase!=='hold'&&phase!=='play'){return}
+  var liquid=frame>110;
+  if(frame===110)phase='play';
+  var cx,cy,act=false;
+  if(kb.pull||ptr.down){act=true}
+  if(ptr.on&&!kb.moved){cx=ptr.x;cy=ptr.y}else{cx=kb.x;cy=kb.y}
+  if(kb.l||kb.r||kb.u||kb.d){kb.x+=(kb.r-kb.l)*6;kb.y+=(kb.d-kb.u)*6;kb.x=Math.max(0,Math.min(W,kb.x));kb.y=Math.max(0,Math.min(H,kb.y));kb.moved=true;cx=kb.x;cy=kb.y}
+  var R=Math.max(90,Math.min(150,W*.25)),pmx=ptr.x-ptr.px,pmy=ptr.y-ptr.py;
+  var sx=slot.x,sw=slot.w/2;
+  for(var i=0;i<N;i++){
+    if(!al[i])continue;
+    var x=px[i],y=py[i],ax=0,ay=0;
+    if(!liquid){
+      var h=home[i];ax=(h[0]-x)*.05+(Math.random()-.5)*.15;ay=(h[1]-y)*.05+(Math.random()-.5)*.15;
+      var m=frame/110;ax+=Math.sin(y*.05+t*8)*m*.12;
+    }else{
+      ax=Math.sin(y*.013+t*2+i*.0)*.03+Math.cos(x*.02-t)*.015;
+      ay=Math.cos(x*.011+t*1.7)*.025+.012;
+      if(Math.random()<.00011){al[i]=0;alive--;continue}
+    }
+    if(ptr.on||kb.moved||kb.pull){
+      var dx=cx-x,dy=cy-y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<R&&d>.5){
+        var f=(1-d/R);
+        if(act){var s=pushMode?-1:1;ax+=dx/d*f*.9*s;ay+=dy/d*f*.9*s;if(!pushMode&&d<20){vx[i]*=.9;vy[i]*=.9}}
+        else{ax+=pmx*f*.05;ay+=pmy*f*.05}
+      }
+    }
+    var nvx=(vx[i]+ax)*.955,nvy=(vy[i]+ay)*.955;
+    x+=nvx;y+=nvy;
+    if(x<2){x=2;nvx=-nvx*.5}else if(x>W-2){x=W-2;nvx=-nvx*.5}
+    if(y>H-2){y=H-2;nvy=-nvy*.4}
+    if(y<slot.y+6){
+      if(liquid&&Math.abs(x-sx)<sw&&y<slot.y+14){al[i]=0;alive--;sent++;if(sent%40===0)beep(500+sent,.05);continue}
+      if(y<2){y=2;nvy=-nvy*.4}
+    }
+    px[i]=x;py[i]=y;vx[i]=nvx;vy[i]=nvy;
+  }
+  ptr.px=ptr.x;ptr.py=ptr.y;
+  if(liquid){
+    if(sent>=need&&alive<N*.45||sent>=N*.9||alive===0&&sent>=need)endLetter(true);
+    else if(sent+alive<need)endLetter(false);
+    else if(alive===0)endLetter(sent>=need);
+  }
+  hud.textContent='letter '+(idx+1)+'/'+LETTERS.length+' · posted '+sentOk+' · sent '+Math.round(sent/N*100)+'%/60%';
+}
+var cursorX=0,cursorY=0;
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // paper grain lines
+  ctx.strokeStyle='rgba(120,100,60,.08)';ctx.lineWidth=1;
+  for(var y=40;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  // slot
+  var sx=slot.x,sw=slot.w;
+  ctx.fillStyle='#a8322d';ctx.fillRect(sx-sw/2-6,0,sw+12,slot.y+8);
+  ctx.fillStyle='#2a0f0e';ctx.fillRect(sx-sw/2,slot.y-2,sw,10);
+  ctx.fillStyle='#efe6d2';ctx.font='bold 11px Georgia,serif';ctx.textAlign='center';ctx.fillText('POST',sx,14);
+  // meter
+  if(N){var p=Math.min(1,sent/need);ctx.fillStyle='rgba(29,43,74,.2)';ctx.fillRect(10,H-10,W-20,4);ctx.fillStyle=p>=1?'#2d7a3e':'#1d2b4a';ctx.fillRect(10,H-10,(W-20)*p,4)}
+  // ink
+  var liquid=frame>110;
+  ctx.fillStyle='rgba(29,43,74,.75)';
+  for(var i=0;i<N;i++){
+    if(!al[i])continue;
+    var sp=Math.abs(vx[i])+Math.abs(vy[i]),s=liquid?2.6+Math.min(sp,2):2.2;
+    ctx.fillRect(px[i]-s/2,py[i]-s/2,s,s);
+  }
+  // cursor
+  var c=(ptr.on&&!kb.moved)?ptr:kb;
+  if(ptr.on||kb.moved){
+    ctx.strokeStyle=pushMode?'#a8322d':'#1d2b4a';ctx.lineWidth=(ptr.down||kb.pull)?3:1.2;
+    ctx.beginPath();ctx.arc(c.x,c.y,(ptr.down||kb.pull)?14:9,0,6.283);ctx.stroke();
+  }
+  if(phase==='hold'&&frame<110){ctx.fillStyle='rgba(122,114,96,.9)';ctx.font='italic 13px Georgia,serif';ctx.textAlign='center';ctx.fillText('it is already melting…',W/2,H-24)}
+}
+function loop(){step();draw();requestAnimationFrame(loop)}
+
+function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+cv.addEventListener('pointerdown',function(e){var p=pos(e);ptr.x=ptr.px=p.x;ptr.y=ptr.py=p.y;ptr.on=true;ptr.down=true;kb.moved=false;try{cv.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();cv.focus()});
+cv.addEventListener('pointermove',function(e){var p=pos(e);ptr.x=p.x;ptr.y=p.y;ptr.on=true;kb.moved=false});
+cv.addEventListener('pointerup',function(e){ptr.down=false;if(e.pointerType==='touch')ptr.on=false});
+cv.addEventListener('pointercancel',function(){ptr.down=false;ptr.on=false});
+cv.addEventListener('pointerleave',function(e){if(e.pointerType!=='touch'&&!ptr.down)ptr.on=false});
+cv.addEventListener('contextmenu',function(e){e.preventDefault()});
+function setMode(v){pushMode=v;modeEl.textContent=pushMode?'hold to push':'hold to pull'}
+modeEl.style.cursor='pointer';modeEl.setAttribute('role','button');modeEl.tabIndex=0;
+modeEl.addEventListener('click',function(){setMode(!pushMode)});
+modeEl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setMode(!pushMode)}});
+function key(e,v){
+  var k=e.key,used=true;
+  if(k==='ArrowLeft'||k==='a')kb.l=v;else if(k==='ArrowRight'||k==='d')kb.r=v;
+  else if(k==='ArrowUp'||k==='w')kb.u=v;else if(k==='ArrowDown'||k==='s')kb.d=v;
+  else if(k===' '&&document.activeElement===cv)kb.pull=!!v;
+  else if((k==='p'||k==='P')&&v)setMode(!pushMode);
+  else used=false;
+  if(used&&document.activeElement===cv)e.preventDefault();
+}
+window.addEventListener('keydown',function(e){key(e,1)});
+window.addEventListener('keyup',function(e){key(e,0)});
+
+resize();loadLetter();phase='idle';frame=0;intro();loop();
+})();
+</script>
+</body>
+</html>

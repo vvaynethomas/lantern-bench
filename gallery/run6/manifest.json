@@ -1,0 +1,94 @@
+{
+  "run": "run6",
+  "prompt": "An apology factory run by the weather",
+  "generated": "2026-12-27T20:28:23.418Z",
+  "elapsed_seconds": 212.2,
+  "built": 10,
+  "passing": 10,
+  "builders": [
+    "claude",
+    "codex"
+  ],
+  "apps": [
+    {
+      "id": "01-cubomania",
+      "title": "The Grout Gazette: Tile Tower",
+      "transformation": "cubomania",
+      "mechanic": "stacking-tower",
+      "pass": true,
+      "path": "01-cubomania/index.html"
+    },
+    {
+      "id": "02-stripomania",
+      "title": "Oopsie Orchard",
+      "transformation": "stripomania",
+      "mechanic": "economy-tycoon",
+      "pass": true,
+      "path": "02-stripomania/index.html"
+    },
+    {
+      "id": "03-exquisite-corpse",
+      "title": "Squall Sorries: the pass-around apology sleepover",
+      "transformation": "exquisite-corpse",
+      "mechanic": "sacrifice-ritual",
+      "pass": true,
+      "path": "03-exquisite-corpse/index.html"
+    },
+    {
+      "id": "04-cut-up",
+      "title": "Hiss & Make Up",
+      "transformation": "cut-up",
+      "mechanic": "hidden-rule",
+      "pass": true,
+      "path": "04-cut-up/index.html"
+    },
+    {
+      "id": "05-inversion",
+      "title": "Overcast Evacuation Plan",
+      "transformation": "inversion",
+      "mechanic": "swarm-herding",
+      "pass": true,
+      "path": "05-inversion/index.html"
+    },
+    {
+      "id": "06-language-to-software",
+      "title": "Low Tide Bellworks",
+      "transformation": "language-to-software",
+      "mechanic": "simultaneous-commit",
+      "pass": true,
+      "path": "06-language-to-software/index.html"
+    },
+    {
+      "id": "07-synaesthesia",
+      "title": "Pip's Weather Chimes",
+      "transformation": "synaesthesia",
+      "mechanic": "chain-reaction",
+      "pass": true,
+      "path": "07-synaesthesia/index.html"
+    },
+    {
+      "id": "08-bureaucratisation",
+      "title": "Guilt Works!",
+      "transformation": "bureaucratisation",
+      "mechanic": "word-forge",
+      "pass": true,
+      "path": "08-bureaucratisation/index.html"
+    },
+    {
+      "id": "09-liquefaction",
+      "title": "Squall Valve No. 9 – brass sluice surgery",
+      "transformation": "liquefaction",
+      "mechanic": "graph-surgery",
+      "pass": true,
+      "path": "09-liquefaction/index.html"
+    },
+    {
+      "id": "10-chimera",
+      "title": "False Tears",
+      "transformation": "chimera",
+      "mechanic": "dialogue-tree",
+      "pass": true,
+      "path": "10-chimera/index.html"
+    }
+  ]
+}

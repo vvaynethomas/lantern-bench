@@ -1,0 +1,214 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Wish Molt</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#243e3d;background:white;font:15px/1.4 Arial,sans-serif}
+main,footer{width:min(950px,93%);margin:auto}
+header,.line,.actions,.key{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{border-bottom:2px solid;padding:24px 0 14px}
+h1{font:italic bold clamp(32px,5vw,54px)/1 Georgia;margin:5px 0 0;letter-spacing:-.05em}
+small,.label,footer,.tag{font:11px/1.35 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
+.tag{border:1px solid;padding:7px;color:#a54840}
+article{display:grid;grid-template-columns:1.23fr 1fr;gap:5%;padding:20px 0}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid #62817b;background:#f8fbfa;margin:12px 0}
+button{font:inherit;color:inherit;background:white;border:1px solid #93aaa4;cursor:pointer;touch-action:manipulation;padding:9px}
+button:hover{background:#e5f1eb}
+button:focus-visible,summary:focus-visible{outline:3px solid #b44439;outline-offset:-3px;z-index:2}
+#grid button{aspect-ratio:1;padding:0;border:0;box-shadow:inset 0 0 0 .5px #bdd0ca;background:transparent;position:relative;min-width:0}
+#grid button:hover{background:#dfede7}
+#grid button:empty:after{content:'+';color:#b3c8c3;font:13px monospace}
+svg{display:block;width:100%}
+#grid svg{position:absolute;inset:0}
+#grid .origin{background:#fbe8df;box-shadow:inset 0 0 0 2px #b95347}
+.key{justify-content:flex-start;font-size:13px;gap:5px}
+.key svg{width:29px;margin-left:8px}
+#plate{height:207px}
+figure{margin:0 0 16px}
+figcaption{text-align:center;font:italic 14px Georgia}
+p{margin:9px 0}
+#goal{font:bold 21px Georgia}
+#status{color:#9e4438;min-height:42px;margin-top:10px}
+#rows{margin:10px 0}
+.row{display:grid;grid-template-columns:1fr 86px 44px;margin-top:4px;gap:4px}
+.row button:first-child{text-align:left}
+.active button:first-child{background:#dcece6;border-left:4px solid #256256}
+.actions button:last-child{background:#255a50;color:white;flex:1;font-weight:bold}
+.actions button:last-child:hover{background:#173f38}
+details{border-top:1px solid #adc1bc;padding:12px 0;font-size:14px}
+summary{cursor:pointer;font-weight:bold}
+footer{padding:14px 0 22px;border-top:1px solid;text-transform:none;letter-spacing:0}
+#seal{color:#a44035;font:bold 20px Georgia;transform:rotate(-5deg)}
+@media(max-width:720px){
+article{display:flex;flex-direction:column;padding:10px 0;gap:10px}
+main,footer{max-width:480px}
+header{padding:12px 0 9px}
+figure{position:absolute;top:3px;right:2%;width:114px}
+#plate{height:72px}
+figcaption,.tag{display:none}
+#grid{margin:6px 0}
+#status{min-height:0;margin:5px 0}
+.key svg{width:23px}
+p{margin:5px 0}
+#rows{margin:6px 0}
+body{font-size:14px}
+small,.label{font-size:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>Juvenile ecology / plate 17</small><h1>The Wish Molt</h1></div><span class="tag">Domestic fauna control</span></header>
+<article>
+<section>
+<div class="line"><strong id="goal"></strong><span class="label" id="count"></span></div>
+<p>Tap a square to license one flame and preview its spread. Exactly <b id="age"></b> flames open into permanent eyes.</p>
+<div id="grid" aria-label="Cultivation plot"></div>
+<div class="key" id="key"></div>
+<div id="status" aria-live="polite"></div>
+</section>
+<section>
+<figure><svg id="plate" viewBox="0 0 380 212" aria-label="Winged pink confection with a single watching eye and a burning wick"></svg><figcaption>Fig. 17 — Votiva minor, newly hatched</figcaption></figure>
+<div class="line"><b id="case"></b><span id="seal"></span></div>
+<p>Solo spreads to empty squares beside exactly one flame. Tap Solo for Duet (two).</p>
+<div id="rows"></div>
+<div class="actions"><button id="clear">Clear</button><button id="file">File plan</button></div>
+</section>
+</article>
+<details><summary>Field notes &amp; filing instructions</summary>
+<p>Each time a child blows out their age in candles, something on the other side gets a wish too. Our department counts its eyes. Relatives may continue singing.</p>
+<p>Each row is one verse. Place a wick, then all flames spread once simultaneously, counting only up, down, left and right. Old flames stay lit until a wish. Eyes neither sing nor accept wicks.</p>
+<p>Meet the eye quota by the last verse. Surplus flames are the guardian’s responsibility. Select a row to replace its wick, change its chorus or use ↕ to exchange it with the adjacent row indicated. A blocked wick needs relocation. Everything is a preview until filed.</p>
+<p>Use Tab and Enter or Space. Arrow keys move across the plot. A rejected plan remains editable.</p>
+</details>
+</main>
+<footer>Seed TX-COSMIC-HORRO · transformation: bureaucratisation · mechanic: cellular garden</footer>
+<script>
+const $=id=>document.getElementById(id)
+const ink='#294b47'
+const eye=`<path fill="#87aea0" stroke="${ink}" stroke-width="2" d="M9 51Q48 -4 91 51Q49 103 9 51Z"/>
+<path fill="#fffdf3" stroke="${ink}" stroke-width="2" d="M12 51Q50 15 88 51Q50 86 12 51Z"/>
+<circle cx="50" cy="51" r="17" fill="#c98c55" stroke="${ink}" stroke-width="2"/>
+<ellipse cx="50" cy="51" rx="8" ry="16" fill="#153936"/><circle cx="44" cy="44" r="4" fill="white"/>
+<path d="M28 30l-6 -10M41 24l-3 -13M55 24l3 -13M69 31l8 -11M36 75l-5 10M60 76l4 10" stroke="${ink}" stroke-width="2"/>`
+const flame=`<path d="M53 6C65 40 90 45 73 73Q51 97 29 76C8 51 48 38 53 6Z" fill="#e6876c" stroke="#893d37" stroke-width="2"/>
+<path d="M48 80Q29 67 54 42Q52 55 64 64Q65 78 48 80" fill="#ffe4a8"/><path d="M50 94Q53 78 47 66" fill="none" stroke="#543932" stroke-width="4"/>`
+const icon=s=>`<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`
+$('key').innerHTML=icon(flame)+'Flame'+icon(eye)+'Sealed eye <span class="label">　+ vacant</span>'
+let wing=''
+for(let i=0;i<13;i++){
+let x=42+i*6,y=17+i*i*.83
+wing+=`<path d="M177 132Q${x+12} ${y-22} ${x} ${y}Q${x-12} ${y+29} 177 145Z" fill="${i%2?'#bad1c0':'#d3ded0'}" stroke="#466860"/>
+<path d="M168 134L${x+6} ${y+8}" stroke="#69867b" fill="none" stroke-width=".7"/>
+<ellipse cx="${x+5}" cy="${y+9}" rx="3" ry="5" fill="#637f74"/>`
+}
+$('plate').innerHTML=`<ellipse cx="190" cy="195" rx="64" ry="4" fill="#e5eae6"/>${wing}<g transform="translate(380 0) scale(-1 1)">${wing}</g>
+<g stroke="#634f45" stroke-width="1.3"><path d="M137 134L153 187Q190 200 227 187L243 134" fill="#d6ad83"/>
+${Array.from({length:15},(_,i)=>`<path d="M${141+i*7} 138l${(7-i)*1.85} 49"/>`).join('')}
+<path d="M182 86V44H198V86" fill="#fff5df"/><path d="M182 61l16 -12M182 78l16 -12" stroke="#c87670" stroke-width="6"/>
+<path d="M137 151C112 144 120 120 141 115Q128 98 158 90Q155 75 187 67Q221 68 220 91Q250 93 240 116C270 128 255 156 233 151Q215 166 196 153Q168 168 159 152Q146 158 137 151Z" fill="#eab2aa"/>
+<path d="M141 115Q151 122 163 117M158 90Q175 96 185 88M220 91Q210 96 203 94M240 116Q227 123 218 116" fill="none"/>
+</g><g transform="translate(166 0) scale(.48)">${flame}</g><g transform="translate(146 72) scale(.88)">${eye}</g>
+<path d="M23 126H65L92 106M349 32H300L209 49" fill="none" stroke="#627b75"/><g font-family="monospace" fill="#35564e" font-size="12"><text x="20" y="121">01</text><text x="333" y="27">02</text></g>`
+const levels=[[5,2],[7,4],[9,4]]
+let level=0,plan,active,result,won=false
+const coord=n=>'ABCDEFG'[n%7]+(1+Math.floor(n/7))
+const cells=Array.from({length:49},(_,i)=>{
+let b=document.createElement('button')
+$('grid').append(b)
+b.addEventListener('click',()=>{
+if(won)return
+plan[active].pos=i
+let next=plan.findIndex(r=>r.pos<0)
+if(next>=0)active=next
+render()
+})
+b.addEventListener('keydown',e=>{
+let d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key]
+if(d){e.preventDefault();cells[i+d]?.focus()}
+})
+return b
+})
+function start(){
+won=false
+active=0
+plan=Array.from({length:levels[level][1]},()=>({pos:-1,mode:1}))
+render()
+}
+function simulate(age){
+let fire=new Set(),eyes=new Set(),log=[],bad=-1
+for(let {pos,mode} of plan){
+if(pos<0)break
+if(eyes.has(pos)||fire.has(pos)){bad=log.length;break}
+fire.add(pos)
+let grown=new Set(fire)
+cells.forEach((_,i)=>{
+if(eyes.has(i))return
+let n=Number(fire.has(i-7))+Number(fire.has(i+7))
+if(i%7&&fire.has(i-1))n++
+if(i%7<6&&fire.has(i+1))n++
+if(n===mode)grown.add(i)
+})
+fire=grown
+log.push(fire.size)
+if(fire.size===age){fire.forEach(i=>eyes.add(i));fire.clear()}
+}
+return {eyes,fire,log,bad}
+}
+function render(filing=false){
+let age=levels[level][0],target=age*2
+result=simulate(age)
+let {eyes,fire,log,bad}=result
+let ready=log.length===plan.length&&eyes.size>=target
+if(filing&&ready)won=true
+$('age').textContent=age
+$('goal').textContent='Open '+target+' eyes in '+plan.length+' verses'
+$('count').textContent=eyes.size+' eyes / '+fire.size+' lit'
+$('case').textContent='Permit 0'+(level+1)+' / 03 · Age '+age
+$('seal').textContent=won?'APPROVED':filing?'RETURNED':'Preview'
+$('file').textContent=won?(level===2?'Play again':'Next permit'):'File plan'
+$('clear').textContent=won?'Replay':'Clear'
+cells.forEach((b,i)=>{
+let f=fire.has(i),o=eyes.has(i)
+b.innerHTML=f?icon(flame):o?icon(eye):''
+b.classList.toggle('origin',plan[active].pos===i)
+b.setAttribute('aria-label',coord(i)+' '+(f?'flame':o?'eye':'vacant'))
+})
+let focus=document.activeElement
+let index=[...$('rows').querySelectorAll('button')].indexOf(focus)
+$('rows').replaceChildren()
+plan.forEach((r,i)=>{
+let row=document.createElement('div')
+row.className='row'+(active===i?' active':'')
+function add(label,title,fn){
+let b=document.createElement('button')
+b.textContent=label;b.title=title;b.setAttribute('aria-label',title+' '+label)
+b.disabled=won
+b.addEventListener('click',()=>{fn();render()})
+row.append(b)
+}
+let j=i===plan.length-1?i-1:i+1
+add((i+1)+'　'+(r.pos<0?'Place wick':coord(r.pos)+(bad===i?' · blocked':log[i]?' → '+log[i]+(log[i]===age?' ✓':''):'')),'Edit verse',()=>active=i)
+add(r.mode===1?'Solo':'Duet','Change chorus for verse '+(i+1),()=>r.mode=3-r.mode)
+add(j>i?'↕ ↓':'↕ ↑','Swap verse '+(i+1)+' with '+(j+1),()=>{[plan[i],plan[j]]=[plan[j],plan[i]];active=j})
+$('rows').append(row)
+})
+if(index>=0)$('rows').querySelectorAll('button')[index].focus({preventScroll:true})
+$('status').textContent=won?(level===2?'All three households cleared. The sky has blinked.':'Quota met. The child may now be photographed.'):
+bad>=0?'Verse '+(bad+1)+' overlaps an occupied square. Select that row and move its wick.':
+ready?'Quota met. File to certify the hatch.':
+log.length===plan.length?'Short by '+(target-eyes.size)+' eyes. Move a wick or change the order.':
+filing?'Every verse needs a wick.':
+!log.length?['Try a Solo wick near the middle.','Try a Duet wick on an edge, then Solo beside it.','Try a Duet on an edge, then Solo far inland.'][level]:
+log.at(-1)===age?'Wish recorded. The eyes block further growth.':'Preview · '+fire.size+' lit. Aim for exactly '+age+'.'
+}
+$('file').addEventListener('click',()=>{if(won){level=(level+1)%3;start()}else render(true)})
+$('clear').addEventListener('click',start)
+window.__tenx={progress:()=>won?1:Math.min(.99,(result.eyes.size+Math.min(result.fire.size,levels[level][0])*.5)/(2*levels[level][0])),ended:()=>won?'won':null}
+start()
+</script>
+</body>
+</html>

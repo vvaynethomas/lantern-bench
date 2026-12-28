@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pecking Order: Fold and Fly</title>
+<style>
+:root{--k:#101010;--w:#ffffff;--t:#0e7c7b;--r:#ef476f;--y:#ffd23f;--b:#3a86ff;--g:#8ac926;--p:#7b2cbf}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--t);color:var(--k);font-family:"Courier New",Courier,monospace;font-weight:bold;text-transform:uppercase;font-size:14px;padding:12px 12px 24px;image-rendering:pixelated}
+.wrap{max-width:560px;margin:0 auto}
+h1{margin:0 0 6px;font-size:24px;letter-spacing:2px;color:var(--y);text-shadow:3px 3px 0 var(--k)}
+.intro{background:var(--w);border:4px solid var(--k);box-shadow:4px 4px 0 var(--k);padding:8px;margin-bottom:10px}
+.box{background:var(--w);border:4px solid var(--k);box-shadow:4px 4px 0 var(--k);padding:8px;margin-bottom:10px}
+.birds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.bird{background:var(--w);border:4px solid var(--k);padding:6px;min-width:0}
+.bird.on{box-shadow:0 0 0 4px var(--y),4px 4px 0 4px var(--k)}
+.bird .nm{display:flex;justify-content:space-between}
+.bar{height:12px;background:var(--k);margin-top:4px}
+.bar i{display:block;height:100%}
+.p0 i,.sw0{background:var(--b)}.p1 i,.sw1{background:var(--r)}.p2 i,.sw2{background:var(--g)}
+.mix{display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;margin-bottom:6px}
+.pile{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
+.sq{width:12px;height:12px;border:2px solid var(--k)}
+.tc{background:var(--y)}.ts{background:var(--g)}.tb{background:var(--b)}.tx{background:var(--r)}
+.hid{background:var(--p)}
+.pot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.big{font-size:34px;color:var(--p)}
+.pips span{display:inline-block;width:20px;height:20px;border:3px solid var(--k);margin-right:4px;background:var(--w)}
+.pips span.f{background:var(--r)}
+.row{display:flex;gap:10px;margin-bottom:10px}
+button{font:inherit;text-transform:uppercase;flex:1;min-height:56px;border:4px solid var(--k);box-shadow:4px 4px 0 var(--k);cursor:pointer;font-size:16px;color:var(--k);background:var(--y)}
+button.bank{background:var(--g)}
+button:active:not(:disabled){transform:translate(4px,4px);box-shadow:none}
+button:disabled{background:#b9b9b9;color:#555;cursor:default}
+button:focus-visible{outline:4px solid var(--p);outline-offset:2px}
+.fold{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fold .sq{width:16px;height:22px}
+.sliver{height:6px;width:70px;border:2px solid var(--k);background:var(--p)}
+.sliver.safe{background:var(--g)}.sliver.cat{background:var(--r)}
+#msg{min-height:40px}
+canvas{display:block;max-width:100%;border:4px solid var(--k);background:var(--w);margin:6px auto}
+details{margin-bottom:10px;background:var(--w);border:4px solid var(--k);padding:6px}
+summary{cursor:pointer}
+details p{margin:6px 0;text-transform:none}
+footer{font-size:12px;text-transform:none;color:var(--w)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>PECKING ORDER</h1>
+<div class="intro">Peck tiles into your pot, then bank it. Two cats and the pot is gone!</div>
+<div class="birds" id="birds"></div>
+<div class="box">
+<div class="mix" id="mix"></div>
+<div class="pile" id="pile"></div>
+<div class="fold"><span>FOLD:</span><span id="folds" class="fold"></span><span class="sliver" id="sliver"></span><span id="sl">&nbsp;</span></div>
+</div>
+<div class="box pot">
+<div>POT <span class="big" id="pot">0</span></div>
+<div>CATS <span class="pips" id="pips"></span></div>
+</div>
+<div class="row">
+<button id="peck">PECK (P)</button>
+<button id="bank" class="bank">BANK (B)</button>
+</div>
+<div class="box" id="msg"></div>
+<div class="box hidden" id="end"><div id="endt"></div><canvas id="cv" width="256" height="200"></canvas><button id="again">PLAY AGAIN</button></div>
+<details><summary>RULES</summary>
+<p>First to 25 banked wins. Each peck draws one tile from the shared bag; the bag's contents and odds are shown above.</p>
+<p>Crumb 1, seed 2, button 4. The first cat is a warning. The second cat wipes your pot and ends your turn.</p>
+<p>Banking costs 1 from the pot, so tiny banks earn nothing. The cats you draw stay out of the bag until it refills.</p>
+<p>Banking folds the page over: the next bird gets a sliver of the next tile, green for safe, red for cat. Busting gives no sliver. The folded page is unrolled when the game ends.</p>
+<p>Your first cat-wipe is forgiven once.</p>
+</details>
+<footer>Seed TX-A-TAX-AUDIT- · transformation: exquisite corpse · mechanic: push your luck</footer>
+</div>
+<script>
+(function(){
+var GOAL=25;
+var NAMES=['YOU','PIP','DOT'];
+var VAL={c:1,s:2,b:4,x:0};
+var LAB={c:'CRUMB',s:'SEED',b:'BUTTON',x:'CAT'};
+var S={};
+var timer=null;
+function $(i){return document.getElementById(i)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function makeDeck(){var d=[],i;for(i=0;i<10;i++)d.push('c');for(i=0;i<7;i++)d.push('s');for(i=0;i<3;i++)d.push('b');for(i=0;i<6;i++)d.push('x');return shuffle(d)}
+function init(){
+ if(timer){clearTimeout(timer);timer=null}
+ S={deck:makeDeck(),scores:[0,0,0],turn:0,pot:0,cats:0,peekOn:false,folds:[],over:null,mercy:true,thr:7,msg:'YOUR TURN. PECK!'};
+ $('end').classList.add('hidden');
+ render();
+}
+function top(){return S.deck[S.deck.length-1]}
+function count(t){var n=0;for(var i=0;i<S.deck.length;i++)if(S.deck[i]===t)n++;return n}
+function render(){
+ var b=$('birds');b.textContent='';
+ for(var i=0;i<3;i++){
+  var d=document.createElement('div');d.className='bird p'+i+(S.turn===i&&!S.over?' on':'');
+  var n=document.createElement('div');n.className='nm';
+  var a=document.createElement('span');a.textContent=NAMES[i];
+  var c=document.createElement('span');c.textContent=S.scores[i]+'/'+GOAL;
+  n.appendChild(a);n.appendChild(c);
+  var bar=document.createElement('div');bar.className='bar';
+  var f=document.createElement('i');f.style.width=Math.min(100,S.scores[i]/GOAL*100)+'%';
+  bar.appendChild(f);d.appendChild(n);d.appendChild(bar);b.appendChild(d);
+ }
+ var mix=$('mix');mix.textContent='';
+ var tot=S.deck.length,types=['c','s','b','x'];
+ types.forEach(function(t){
+  var k=count(t);
+  var l=document.createElement('span');l.textContent=LAB[t]+(t==='x'?' (BUST)':' +'+VAL[t]);
+  var m=document.createElement('span');m.textContent='x'+k;
+  var p=document.createElement('span');p.textContent=(tot?Math.round(k/tot*100):0)+'%';
+  mix.appendChild(l);mix.appendChild(m);mix.appendChild(p);
+ });
+ var pile=$('pile');pile.textContent='';
+ types.forEach(function(t){for(var k=count(t);k>0;k--){var q=document.createElement('span');q.className='sq t'+t;pile.appendChild(q)}});
+ var fo=$('folds');fo.textContent='';
+ for(var j=0;j<Math.min(S.folds.length,12);j++){var q2=document.createElement('span');q2.className='sq hid';fo.appendChild(q2)}
+ var sv=$('sliver'),sl=$('sl');
+ var showPeek=S.peekOn&&S.turn===0&&!S.over;
+ sv.className='sliver'+(showPeek?(top()==='x'?' cat':' safe'):'');
+ sl.textContent=showPeek?(top()==='x'?'NEXT: CAT!':'NEXT: SAFE'):(S.peekOn?'A BIRD PEEKS':'NO PEEK');
+ $('pot').textContent=S.pot;
+ var pips=$('pips');pips.textContent='';
+ for(var u=0;u<2;u++){var s=document.createElement('span');if(u<S.cats)s.className='f';pips.appendChild(s)}
+ var mine=S.turn===0&&!S.over&&!timer;
+ $('peck').disabled=!mine;
+ $('bank').disabled=!mine||S.pot<1;
+ $('bank').textContent='BANK +'+Math.max(0,S.pot-1)+' (B)';
+ $('msg').textContent=S.msg;
+}
+function pass(banked){
+ S.peekOn=banked;S.pot=0;S.cats=0;S.turn=(S.turn+1)%3;
+ if(S.deck.length<6){S.deck=makeDeck();S.peekOn=false;S.msg='BAG REFILLED. '+S.msg}
+ if(S.turn!==0){S.thr=6+Math.floor(Math.random()*4)}
+ render();
+ if(S.turn!==0&&!S.over)schedule();
+}
+function schedule(){if(timer)return;timer=setTimeout(function(){timer=null;botStep()},750);render()}
+function doPeck(){
+ if(S.deck.length===0){S.deck=makeDeck();S.peekOn=false}
+ var t=S.deck.pop();S.peekOn=false;
+ var who=NAMES[S.turn];
+ if(t!=='x'){S.pot+=VAL[t];S.msg=who+' PECKS A '+LAB[t]+' +'+VAL[t]+'.';render();return}
+ S.cats++;
+ if(S.cats<2){S.msg=who+' DREW A CAT! ONE MORE AND THE POT IS GONE.';render();return}
+ if(S.turn===0&&S.mercy){S.mercy=false;S.cats=1;S.msg='CAT! FORGIVEN THIS ONCE. NEXT TIME IT COSTS YOU.';render();return}
+ S.msg=who+' DREW A SECOND CAT. POT OF '+S.pot+' LOST!';
+ pass(false);
+}
+function doBank(){
+ var g=Math.max(0,S.pot-1),who=S.turn;
+ S.scores[who]+=g;S.folds.push({w:who,a:S.pot});
+ S.msg=NAMES[who]+' BANKS '+g+' (FEE 1). THE PAGE IS FOLDED OVER.';
+ S.mercy=false;
+ if(S.scores[who]>=GOAL){finish(who);return}
+ pass(true);
+}
+function botStep(){
+ if(S.over)return;
+ var need=GOAL-S.scores[S.turn];
+ var thr=S.thr-(S.cats?2:0);
+ var bank=false;
+ if(S.pot>=2){
+  if(S.pot-1>=need)bank=true;
+  else if(S.peekOn&&top()==='x')bank=true;
+  else if(S.peekOn&&top()!=='x')bank=S.pot>=thr+4;
+  else bank=S.pot>=thr;
+ }
+ if(bank)doBank();else{doPeck();if(S.turn!==0&&!S.over)schedule()}
+}
+function finish(w){
+ S.over=w===0?'won':'lost';
+ S.msg=w===0?'YOU WIN THE ROOST!':NAMES[w]+' WINS THE ROOST.';
+ render();
+ $('end').classList.remove('hidden');
+ $('endt').textContent='THE FOLDED PAGE UNROLLS: A BIRD NOBODY PLANNED.';
+ drawCorpse();
+}
+function drawCorpse(){
+ var cv=$('cv'),x=cv.getContext('2d');
+ x.imageSmoothingEnabled=false;x.fillStyle='#ffffff';x.fillRect(0,0,256,200);
+ var cols=['#3a86ff','#ef476f','#8ac926'];
+ var fs=S.folds.slice(-9),h=Math.min(20,Math.floor(180/Math.max(1,fs.length)));
+ var y=10;
+ fs.forEach(function(f,i){
+  var w=Math.min(224,16+f.a*12);w=Math.floor(w/8)*8;
+  var l=128-w/2;
+  x.fillStyle=cols[f.w];x.fillRect(l,y,w,h);
+  x.fillStyle='#101010';x.fillRect(l,y+h-2,w,2);
+  if(i===0){x.fillRect(l+8,y+4,6,6);x.fillRect(l+w-14,y+4,6,6);x.fillStyle='#ffd23f';x.fillRect(128-6,y+h-8,12,8)}
+  if(i===fs.length-1){x.fillStyle='#101010';x.fillRect(l+4,y+h,6,10);x.fillRect(l+w-10,y+h,6,10)}
+  y+=h;
+ });
+}
+$('peck').addEventListener('click',function(){if(S.turn===0&&!S.over&&!timer){doPeck();if(S.turn!==0&&!S.over)schedule()}});
+$('bank').addEventListener('click',function(){if(S.turn===0&&!S.over&&!timer&&S.pot>=1){doBank();}});
+$('again').addEventListener('click',init);
+document.addEventListener('keydown',function(e){
+ var k=e.key.toLowerCase();
+ if(k==='p'||k==='arrowup')$('peck').click();
+ else if(k==='b'||k==='arrowdown')$('bank').click();
+});
+window.__tenx={progress:function(){return Math.max(0,Math.min(1,S.scores[0]/GOAL))},ended:function(){return S.over||null}};
+init();
+})();
+</script>
+</body>
+</html>

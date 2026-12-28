@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tines of Regret — a music box for unsent apologies</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#240d12;color:#efe3c8;font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;overflow-x:hidden}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 20%,#4a1a22 0,#2a0f14 55%,#170709 100%)}
+h1{font-style:italic;font-weight:400;font-size:clamp(1.4rem,5vw,2.2rem);margin:14px 12px 2px;text-align:center;color:#e3c27a;letter-spacing:.02em}
+.sub{margin:0 14px 6px;font-size:.9rem;opacity:.75;text-align:center;max-width:34rem}
+main{width:100%;max-width:640px;padding:0 10px;display:flex;flex-direction:column;align-items:center;flex:1}
+#wrap{position:relative;width:min(96vw,560px,calc(100vh - 330px));min-width:280px;aspect-ratio:1}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline:none}
+#words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0;min-height:42px}
+.chip{border:1px solid #8a6a32;border-radius:3px;padding:3px 9px;background:#3a161d;font-style:italic;font-size:1.05rem;transition:all .12s}
+.chip small{font-style:normal;color:#e3c27a;margin-left:5px}
+.chip.on{background:#e3c27a;color:#2a0f14;transform:translateY(-3px) rotate(-2deg);box-shadow:0 4px 10px #0008}
+.chip.ok{border-color:#9fc78a}
+#status{min-height:2.6em;text-align:center;font-size:.95rem;margin:2px 10px;max-width:34rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 10px}
+button{font:inherit;background:#c9a55b;color:#2a0f14;border:0;border-radius:3px;padding:9px 16px;cursor:pointer;box-shadow:0 3px 0 #6e5224}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #6e5224}
+button.alt{background:transparent;color:#e3c27a;border:1px solid #8a6a32;box-shadow:none}
+button:focus-visible{outline:2px solid #fff}
+#hud{font-size:.85rem;opacity:.8;margin-bottom:2px}
+#cover{position:fixed;inset:0;background:#170709ee;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;z-index:5}
+#cover p{max-width:30rem;line-height:1.45}
+#cover h2{font-style:italic;font-weight:400;color:#e3c27a;font-size:1.8rem;margin:0 0 6px}
+footer{padding:10px 12px 14px;font-size:.78rem;opacity:.7;text-align:center}
+</style>
+</head>
+<body>
+<div id="cover">
+<h2>Tines of Regret</h2>
+<p>A brass music box turns a punched disc past a steel comb. Each unsent apology has its words stamped on the rim: punch pins on the disc so every word sounds on its own beat, and the tone of the voice rises or falls as the arrows say. Wind it, and it sends.</p>
+<p style="opacity:.7;font-size:.9rem">Click or tap the disc to punch pins (outer rings sound higher). Keyboard: arrows move, Space punches, W winds. Sound begins on opening.</p>
+<button id="open">Open the lid</button>
+</div>
+<h1>Tines of Regret</h1>
+<p class="sub">Unsent apologies, played to no one.</p>
+<main>
+<div id="hud"></div>
+<div id="wrap"><canvas id="cv" tabindex="0" aria-label="Punched disc. Arrow keys move, space punches a pin."></canvas></div>
+<div id="words"></div>
+<div id="status" aria-live="polite"></div>
+<div class="btns">
+<button id="wind">Wind &amp; play (W)</button>
+<button id="clear" class="alt">Clear pins</button>
+<button id="next" style="display:none">Next apology →</button>
+</div>
+</main>
+<footer>Seed TX-A-POSTAL-SER · transformation: synaesthesia</footer>
+<script>
+(function(){
+var STEPS=16,ROWS=7,SD=0.3;
+var FREQ=[261.63,293.66,329.63,392,440,523.25,587.33];
+var HAND=[
+ {w:[["I",0,""],["should",3,"u"],["have",5,"d"],["called",8,"u"],["back",12,"d"]]},
+ {w:[["Forgive",1,""],["the",4,"u"],["silence",6,"u"],["after",10,"d"],["your",12,"s"],["birthday",14,"u"]]},
+ {w:[["I",2,""],["left",4,"d"],["without",7,"u"],["saying",9,"d"],["I'm",11,"u"],["sorry",14,"d"]]}
+];
+var PHR=[["I","laughed","when","you","were","hurting"],["It","was","never","your","fault","at","all"],["I","meant","to","come","home","sooner"],["Your","letter","stayed","unopened","too","long"],["I","wish","I","had","stayed","for","the","end"],["The","words","were","mine","to","carry","back"]];
+var cv=document.getElementById('cv'),cx=cv.getContext('2d');
+var S,R,CX,CY,DPR=1;
+var pins,glow,tooth,petals=[],level=0,sent=0,best=0,cur,solved=false,playing=false;
+var cs=0,cr=3,rot=0,pos=0,startT=0,lastStep=-1,ac=null,master=null,lit=-1;
+try{sent=+localStorage.getItem('tor_sent')||0;level=sent}catch(e){}
+function mk(){pins=[];glow=[];for(var s=0;s<STEPS;s++){pins.push(new Array(ROWS).fill(false));glow.push(new Array(ROWS).fill(0))}tooth=new Array(ROWS).fill(0)}
+function gen(l){
+ if(l<HAND.length)return HAND[l];
+ var p=PHR[(l*5+3)%PHR.length],n=Math.min(p.length,Math.min(7,4+Math.floor((l-HAND.length)/2)));
+ var words=p.slice(0,n),idx=[];for(var i=0;i<STEPS;i++)idx.push(i);
+ var seed=l*7919+13;function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
+ for(i=idx.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1)),t=idx[i];idx[i]=idx[j];idx[j]=t}
+ var st=idx.slice(0,n).sort(function(a,b){return a-b}),w=[];
+ for(i=0;i<n;i++){var r=rnd();w.push([words[i],st[i],i==0?"":(r<.2?"s":r<.6?"u":"d")])}
+ return {w:w};
+}
+function load(){cur=gen(level);mk();solved=false;lit=-1;
+ document.getElementById('next').style.display='none';
+ document.getElementById('wind').disabled=false;
+ var h='';cur.w.forEach(function(x,i){var a=x[2]=="u"?"↑":x[2]=="d"?"↓":x[2]=="s"?"=":"";h+='<span class="chip" id="c'+i+'">'+x[0]+'<small>'+a+'</small></span>'});
+ document.getElementById('words').innerHTML=h;
+ document.getElementById('hud').textContent='Apology no. '+(level+1)+' · sent so far: '+sent;
+ setStatus('Punch one pin on each stamped beat (numbered on the rim). Arrows: ↑ the word sounds higher than the one before, ↓ lower, = same note.');
+ rot=0;pos=0;
+}
+function setStatus(t){document.getElementById('status').textContent=t}
+function size(){var w=document.getElementById('wrap');DPR=window.devicePixelRatio||1;S=w.clientWidth;cv.width=S*DPR;cv.height=S*DPR;CX=CY=S/2;R=S*0.41}
+function rowR(k){return R*(0.27+0.66*k/(ROWS-1))}
+function ang(s){return s*2*Math.PI/STEPS}
+function audio(){if(!ac){var C=window.AudioContext||window.webkitAudioContext;ac=new C();master=ac.createGain();master.gain.value=.7;
+ var d=ac.createDelay(1);d.delayTime.value=.27;var fb=ac.createGain();fb.gain.value=.3;var lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;
+ master.connect(ac.destination);master.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(ac.destination)}
+ if(ac.state==='suspended')ac.resume()}
+function tine(r){if(!ac)return;var t=ac.currentTime,f=FREQ[r];
+ [[1,.28,1.9],[2.76,.07,.5],[5.4,.03,.18]].forEach(function(p){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*p[0];
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(p[1],t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+p[2]);o.connect(g);g.connect(master);o.start(t);o.stop(t+p[2]+.05)});}
+function click(){if(!ac)return;var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=90;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g);g.connect(master);o.start(t);o.stop(t+.05)}
+function toggle(s,r){if(playing||solved)return;pins[s][r]=!pins[s][r];if(pins[s][r]){tine(r);glow[s][r]=1;tooth[r]=1}else click();cs=s;cr=r;check(false)}
+function tops(){return cur.w.map(function(x){var c=pins[x[1]],m=-1;for(var r=0;r<ROWS;r++)if(c[r])m=r;return m})}
+function check(final){
+ var tg={},issues=[],ok=true;cur.w.forEach(function(x){tg[x[1]]=1});
+ var stray=0,miss=0;
+ for(var s=0;s<STEPS;s++){var n=pins[s].filter(Boolean).length;if(!tg[s]&&n)stray+=n}
+ var tp=tops();cur.w.forEach(function(x,i){if(tp[i]<0)miss++});
+ var bad=[];
+ for(var i=1;i<cur.w.length;i++){if(tp[i]<0||tp[i-1]<0)continue;var c=cur.w[i][2],d=tp[i]-tp[i-1];
+  if((c=="u"&&d<=0)||(c=="d"&&d>=0)||(c=="s"&&d!=0))bad.push(cur.w[i][0])}
+ cur.w.forEach(function(x,i){var e=document.getElementById('c'+i);if(e)e.classList.toggle('ok',tp[i]>=0)});
+ if(miss)issues.push(miss+' word'+(miss>1?'s':'')+' still silent');
+ if(stray)issues.push(stray+' stray pin'+(stray>1?'s':'')+' off the stamped beats');
+ if(bad.length)issues.push('wrong tone of voice on: '+bad.join(', '));
+ ok=!issues.length;
+ if(!final){if(ok)setStatus('Every word is placed. Wind it and let it go.');else setStatus(issues.join(' · ')+'.')}
+ return ok;
+}
+function wind(){audio();if(playing||solved)return;playing=true;lastStep=-1;startT=performance.now();document.getElementById('wind').disabled=true;setStatus('Turning…')}
+function trigger(s){var any=false;for(var r=0;r<ROWS;r++)if(pins[s][r]){tine(r);glow[s][r]=1;tooth[r]=1;any=true}
+ cur.w.forEach(function(x,i){if(x[1]==s){lit=i;var e=document.getElementById('c'+i);e.classList.add('on');setTimeout(function(){e.classList.remove('on')},SD*900)}})}
+function finish(){playing=false;document.getElementById('wind').disabled=false;
+ if(check(true)){solved=true;sent++;try{localStorage.setItem('tor_sent',sent)}catch(e){}
+  for(var i=0;i<70;i++)petals.push({x:CX+(Math.random()-.5)*R,y:CY+(Math.random()-.5)*R*.5,vx:(Math.random()-.5)*60,vy:-30-Math.random()*90,a:Math.random()*6,va:(Math.random()-.5)*5,l:1,w:6+Math.random()*9});
+  setStatus('Sent to no one, and so to everyone. The paper scraps drift away.');
+  document.getElementById('hud').textContent='Apology no. '+(level+1)+' · sent so far: '+sent;
+  document.getElementById('wind').disabled=true;document.getElementById('next').style.display='';document.getElementById('next').focus()}
+ else{check(false);var t=document.getElementById('status').textContent;setStatus('It plays, but it is not right yet — '+t)}
+}
+function draw(now){
+ var dt=Math.min(.05,(now-(draw.l||now))/1000);draw.l=now;
+ if(playing){pos=(now-startT)/1000/SD;if(pos>=STEPS){pos=STEPS;rot=-2*Math.PI;finish();rot=0;pos=0}
+  else{rot=-pos*2*Math.PI/STEPS;var s=Math.floor(pos);if(s!=lastStep){lastStep=s;trigger(s)}}}
+ cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,S,S);
+ // disc
+ var g=cx.createRadialGradient(CX-R*.3,CY-R*.3,R*.1,CX,CY,R*1.05);g.addColorStop(0,'#e8cd8c');g.addColorStop(.6,'#b98f43');g.addColorStop(1,'#7a5a22');
+ cx.beginPath();cx.arc(CX,CY,R*1.0,0,7);cx.fillStyle=g;cx.fill();cx.lineWidth=3;cx.strokeStyle='#4a3512';cx.stroke();
+ cx.save();cx.translate(CX,CY);cx.rotate(rot);
+ for(var k=0;k<ROWS;k++){cx.beginPath();cx.arc(0,0,rowR(k),0,7);cx.strokeStyle='rgba(60,35,5,.28)';cx.lineWidth=1;cx.stroke()}
+ for(var s=0;s<STEPS;s++){var a=ang(s)-Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);
+  cx.beginPath();cx.moveTo(ca*R*.2,sa*R*.2);cx.lineTo(ca*R*.97,sa*R*.97);cx.strokeStyle=s%4==0?'rgba(60,35,5,.3)':'rgba(60,35,5,.12)';cx.stroke();
+  for(k=0;k<ROWS;k++){var rr=rowR(k),px=ca*rr,py=sa*rr;
+   if(pins[s][k]){glow[s][k]=Math.max(0,glow[s][k]-dt*2.2);var gl=glow[s][k];
+    if(gl>0){cx.beginPath();cx.arc(px,py,8+gl*12,0,7);cx.fillStyle='rgba(255,240,180,'+(gl*.6)+')';cx.fill()}
+    cx.beginPath();cx.arc(px+1,py+1.5,5.3,0,7);cx.fillStyle='rgba(40,20,0,.5)';cx.fill();
+    cx.beginPath();cx.arc(px,py,5,0,7);cx.fillStyle='#6b1d28';cx.fill();
+    cx.beginPath();cx.arc(px-1.5,py-1.5,1.8,0,7);cx.fillStyle='#e6a0a0';cx.fill()}
+   else{cx.beginPath();cx.arc(px,py,1.6,0,7);cx.fillStyle='rgba(50,28,0,.45)';cx.fill()}}}
+ // markers
+ cur.w.forEach(function(x,i){var a=ang(x[1])-Math.PI/2,mx=Math.cos(a)*R*1.11,my=Math.sin(a)*R*1.11;
+  cx.beginPath();cx.arc(mx,my,R*.065,0,7);cx.fillStyle=lit==i&&playing?'#fff3c4':'#e3c27a';cx.fill();
+  cx.save();cx.translate(mx,my);cx.rotate(-rot);cx.fillStyle='#2a0f14';cx.font='bold '+Math.round(R*.075)+'px Georgia';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(i+1,0,1);cx.restore();
+  cx.beginPath();cx.moveTo(Math.cos(a)*R*1.0,Math.sin(a)*R*1.0);cx.lineTo(Math.cos(a)*R*1.05,Math.sin(a)*R*1.05);cx.strokeStyle='#e3c27a';cx.lineWidth=2;cx.stroke()});
+ cx.restore();
+ // hub
+ cx.beginPath();cx.arc(CX,CY,R*.14,0,7);cx.fillStyle='#3a161d';cx.fill();cx.strokeStyle='#e3c27a';cx.lineWidth=2;cx.stroke();
+ cx.save();cx.translate(CX,CY);cx.rotate(rot*2);cx.fillStyle='#e3c27a';cx.fillRect(-R*.1,-2,R*.2,4);cx.restore();
+ // comb
+ cx.strokeStyle='#d8dde0';cx.lineCap='round';
+ for(k=0;k<ROWS;k++){tooth[k]=Math.max(0,tooth[k]-dt*1.6);var o=Math.sin(now/22)*tooth[k]*3,rr=rowR(k);
+  cx.lineWidth=3;cx.beginPath();cx.moveTo(CX-5-o,CY-rr);cx.lineTo(CX-5-o,CY-rr+0);cx.moveTo(CX-4-o,CY-rr);cx.lineTo(CX+14-o,CY-rr);cx.strokeStyle=tooth[k]>0.05?'#fff':'#c4cbd0';cx.stroke()}
+ cx.beginPath();cx.moveTo(CX-6,CY-R*1.0);cx.lineTo(CX-6,CY-R*.2);cx.lineWidth=2;cx.strokeStyle='#8f989e';cx.stroke();
+ cx.beginPath();cx.moveTo(CX,CY-R*1.17);cx.lineTo(CX-7,CY-R*1.2);cx.lineTo(CX+7,CY-R*1.2);cx.fillStyle='#e3c27a';cx.fill();
+ // cursor
+ if(!playing&&!solved){var a2=ang(cs)-Math.PI/2+rot,cr2=rowR(cr);cx.beginPath();cx.arc(CX+Math.cos(a2)*cr2,CY+Math.sin(a2)*cr2,9,0,7);cx.strokeStyle=document.activeElement===cv?'#fff':'rgba(255,255,255,.35)';cx.lineWidth=2;cx.stroke()}
+ // petals
+ for(var i=petals.length-1;i>=0;i--){var p=petals[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=25*dt;p.a+=p.va*dt;p.l-=dt*.4;if(p.l<=0){petals.splice(i,1);continue}
+  cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.globalAlpha=p.l;cx.fillStyle='#efe3c8';cx.fillRect(-p.w/2,-p.w/3,p.w,p.w*.66);cx.restore()}
+ requestAnimationFrame(draw);
+}
+function hit(e){var b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*(S/b.width)-CX,y=(e.clientY-b.top)*(S/b.width)-CY;
+ var d=Math.sqrt(x*x+y*y);if(d<R*.2||d>R*1.03)return;
+ var best=0,bd=1e9;for(var k=0;k<ROWS;k++){var q=Math.abs(rowR(k)-d);if(q<bd){bd=q;best=k}}
+ var a=Math.atan2(y,x)+Math.PI/2-rot;a=((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+ var s=Math.round(a/(2*Math.PI/STEPS))%STEPS;toggle(s,best)}
+cv.addEventListener('pointerdown',function(e){audio();cv.focus();hit(e);e.preventDefault()});
+cv.addEventListener('keydown',function(e){var k=e.key,u=true;
+ if(k=='ArrowLeft')cs=(cs+STEPS-1)%STEPS;else if(k=='ArrowRight')cs=(cs+1)%STEPS;
+ else if(k=='ArrowUp')cr=Math.min(ROWS-1,cr+1);else if(k=='ArrowDown')cr=Math.max(0,cr-1);
+ else if(k==' '||k=='Enter'){audio();toggle(cs,cr)}else u=false;
+ if(u)e.preventDefault()});
+document.addEventListener('keydown',function(e){if(e.key=='w'||e.key=='W'){wind()}});
+document.getElementById('wind').onclick=wind;
+document.getElementById('clear').onclick=function(){if(playing||solved)return;mk();check(false);cur.w.forEach(function(x,i){document.getElementById('c'+i).classList.remove('ok')});click()};
+document.getElementById('next').onclick=function(){level++;load()};
+document.getElementById('open').onclick=function(){audio();document.getElementById('cover').style.display='none';tine(2);setTimeout(function(){tine(4)},150);setTimeout(function(){tine(5)},300);cv.focus()};
+window.addEventListener('resize',size);
+document.title='Tines of Regret — a music box for unsent apologies';
+size();load();requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

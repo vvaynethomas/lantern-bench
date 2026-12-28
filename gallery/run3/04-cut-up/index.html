@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Low Water Notices — the Tide Board of Marrowgate</title>
+<style>
+:root{--paper:#e9dfc2;--paper2:#d9cca6;--ink:#1d2b3a;--brine:#2f6f6a;--rust:#a4472c;--dim:#6d6650;--board:#243a45}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--board);background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 7px);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh;padding:16px 12px 8px;overflow-x:hidden}
+main{max-width:760px;margin:0 auto}
+header{color:var(--paper);text-align:center;margin-bottom:10px}
+h1{font:700 clamp(22px,6vw,34px)/1.1 "Courier New",monospace;letter-spacing:.08em;margin:0;text-transform:uppercase}
+header p{margin:4px 0 0;font-style:italic;opacity:.8;font-size:14px}
+.sheet{background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 rgba(0,0,0,.35);padding:12px;margin-bottom:14px;position:relative}
+.sheet::before{content:"";position:absolute;inset:4px;border:1px dashed var(--dim);pointer-events:none}
+.mem{font:700 13px "Courier New",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--rust)}
+.brief{font-size:clamp(17px,4.6vw,21px);margin:4px 0 8px;line-height:1.3}
+.need{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:12px "Courier New",monospace}
+.tag{display:inline-block;padding:1px 7px;border:1.5px solid var(--ink);border-radius:2px;font:700 11px "Courier New",monospace;text-transform:uppercase}
+.t-water{background:#b9d8d6}.t-kitchen{background:#f0c98b}.t-body{background:#e5a7a0}.t-street{background:#c7c7bd}.t-machine{background:#b6bfd9}.t-regret{background:#d1b2d6}.t-weather{background:#d6e3a8}
+.meter{height:16px;border:2px solid var(--ink);background:var(--paper2);margin:8px 0 2px;position:relative}
+.meter i{display:block;height:100%;width:0;background:var(--brine);transition:width .4s}
+.stat{display:flex;justify-content:space-between;font:12px "Courier New",monospace;color:var(--dim);flex-wrap:wrap;gap:4px}
+.line{display:flex;align-items:center;gap:6px;margin:7px 0;flex-wrap:wrap}
+.time{font:700 13px "Courier New",monospace;width:72px;flex:none;color:var(--brine)}
+.slots{display:flex;gap:6px;flex:1;min-width:0}
+.slot{flex:1;min-width:0;height:44px;border:2px dashed var(--dim);display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.25);font-size:16px;padding:0;color:var(--ink);font-family:inherit}
+.slot.over,.slot:focus-visible{border-color:var(--rust);background:rgba(164,71,44,.15);outline:none}
+.slot.full{border-style:solid;border-color:var(--ink);background:#fbf6e4;transform:rotate(var(--r,0deg))}
+.slot.hit{box-shadow:inset 0 -5px 0 var(--brine)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:110px;padding:6px 2px}
+.scrap{font:17px Georgia,serif;background:#fbf6e4;border:1.5px solid var(--ink);padding:8px 11px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transform:rotate(var(--r,0deg));clip-path:polygon(0 4%,6% 0,95% 3%,100% 0,98% 96%,92% 100%,5% 97%,0 100%);color:var(--ink);min-height:40px}
+.scrap:focus-visible{outline:3px solid var(--rust)}
+.scrap.sel{background:#ffe08a;transform:rotate(0) scale(1.08)}
+.scrap .d{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;border:1px solid var(--ink);vertical-align:middle}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:rotate(-3deg) scale(1.1);box-shadow:4px 6px 8px rgba(0,0,0,.4)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button.b{font:700 14px "Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:0;padding:11px 14px;cursor:pointer;min-height:44px}
+button.b.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button.b:disabled{opacity:.4;cursor:default}
+button.b:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.out{font-style:italic;font-size:18px;line-height:1.5;white-space:pre-line}
+.arch{margin:0;padding:0;list-style:none;font-size:14px}
+.arch li{border-top:1px solid var(--dim);padding:6px 0;white-space:pre-line}
+.hint{font-size:13px;color:var(--dim);margin:4px 0}
+footer{color:var(--paper);text-align:center;font:12px "Courier New",monospace;opacity:.8;padding:10px 0 14px}
+.water{position:fixed;left:0;right:0;bottom:0;height:0;background:rgba(47,111,106,.35);pointer-events:none;transition:height 1.2s;z-index:1}
+h2{font:700 14px "Courier New",monospace;letter-spacing:.1em;margin:0 0 4px;text-transform:uppercase}
+@media(max-width:480px){.time{width:100%}.slot{height:42px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="water" id="water"></div>
+<main>
+<header>
+<h1>Low Water Notices</h1>
+<p>Marrowgate floods with memories at every high tide. The Board needs notices posted before the water comes. Cut up the overheard scraps and pin them in place.</p>
+</header>
+
+<section class="sheet" id="brief">
+<div class="mem" id="tideName"></div>
+<div class="brief" id="briefText"></div>
+<div class="need" id="need"></div>
+<div class="meter"><i id="bar"></i></div>
+<div class="stat"><span id="statL"></span><span id="statR"></span></div>
+</section>
+
+<section class="sheet">
+<h2>The Notice Board</h2>
+<div id="board"></div>
+<div class="btns">
+<button class="b" id="post">Post notice</button>
+<button class="b alt" id="clear">Clear board</button>
+<button class="b alt" id="reshuffle">Reshuffle scraps (-5)</button>
+</div>
+<p class="hint">Drag a scrap onto a slot, or tap/Enter a scrap then a slot. Tap a pinned scrap to take it back. Coloured dots mark what each scrap smells of.</p>
+</section>
+
+<section class="sheet">
+<h2>Overheard on the Quay</h2>
+<div class="pool" id="pool"></div>
+</section>
+
+<section class="sheet" id="result" hidden>
+<h2 id="resHead"></h2>
+<div class="out" id="resText"></div>
+<div class="btns"><button class="b" id="next">Next tide</button></div>
+</section>
+
+<section class="sheet">
+<h2>Posted Notices (the Archive)</h2>
+<ul class="arch" id="arch"></ul>
+</section>
+<footer>Seed TX-A-TIDE-TABLE · transformation: cut-up</footer>
+</main>
+<script>
+(function(){
+document.title="Low Water Notices — Marrowgate Tide Board";
+var W={
+water:["brine","the harbour","slack water","a gull","drowned","rope","salt","the quay","ebb","lapping","kelp","a buoy"],
+kitchen:["onions","her apron","burnt toast","the kettle","soup","cinnamon","warm bread","a wooden spoon","Sunday","stove","tea towel","second helpings"],
+body:["a cold hand","knees","his laugh","freckles","breath","a scar","humming","her hair","tired eyes","a pulse","shoulders","teeth"],
+street:["number nine","the tram","a locked gate","chalk","no parking","the lamp","cobbles","bus shelter","a shuttered shop","crossing","stairwell","a bench"],
+machine:["the pump","static","a fuse","radio","turnstile","a dial","the lift","wiring","ticket stub","a clock","sirens","switchboard"],
+regret:["I should have","never said","too late","sorry","unanswered","left behind","if only","forgot","I stayed","a promise","not enough","please"],
+weather:["fog","drizzle","a low sky","wind","thunder","frost","a grey noon","gusts","damp","mist","the first rain","dusk"]};
+var glue=["and","the","will","was","until","before","under","again","not","between","once","whose","never","every","as if"];
+var TAGS=Object.keys(W);
+var memories=[
+{n:"Tide 1 · The Kitchen Surge",t:"The flood tonight carries a grandmother's kitchen. Pin a notice that makes the street smell of it.",need:{kitchen:3,water:1}},
+{n:"Tide 2 · The Apology Swell",t:"A thousand unsent apologies are rising through the drains. Warn the public gently.",need:{regret:3,street:1}},
+{n:"Tide 3 · The Switchboard Wash",t:"The old exchange is dreaming aloud. Notice must mention the machinery and one body.",need:{machine:3,body:2}},
+{n:"Tide 4 · The Fog Remembering",t:"A day nobody has finished living is coming in on the fog. Describe the weather and what it wears.",need:{weather:3,body:1,regret:1}},
+{n:"Tide 5 · The Spring Tide",t:"The big one. Everything floods: water, kitchen, street, regret. Post the final notice.",need:{water:2,kitchen:1,street:1,regret:1}}];
+var times=["04:12 HIGH","10:38 LOW","16:55 HIGH"];
+var SLOTS=9;
+var st={tide:0,score:0,pool:[],slots:[],sel:null,uid:0,done:false,posted:false};
+var $=function(i){return document.getElementById(i)};
+var arch=[];
+try{arch=JSON.parse(localStorage.getItem("lwn_arch")||"[]")}catch(e){arch=[]}
+var ac=null;
+function tone(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function mk(text,tag){return {id:++st.uid,text:text,tag:tag,r:(Math.random()*6-3).toFixed(1)}}
+function deal(){
+var m=memories[st.tide%memories.length],sc=[];
+Object.keys(m.need).forEach(function(k){shuffle(W[k].slice()).slice(0,m.need[k]+2).forEach(function(w){sc.push(mk(w,k))})});
+var others=TAGS.filter(function(k){return !m.need[k]});
+shuffle(others);
+others.slice(0,4).forEach(function(k){sc.push(mk(rnd(W[k]),k));sc.push(mk(rnd(W[k]),k))});
+shuffle(glue.slice()).slice(0,5).forEach(function(w){sc.push(mk(w,"glue"))});
+st.pool=shuffle(sc);
+st.slots=[];for(var i=0;i<SLOTS;i++)st.slots.push(null);
+st.sel=null;
+}
+function byId(id){var a=st.pool.concat(st.slots.filter(Boolean));for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+function counts(){var c={};st.slots.forEach(function(s){if(s&&s.tag!=="glue")c[s.tag]=(c[s.tag]||0)+1});return c}
+function progress(){
+var m=memories[st.tide%memories.length],c=counts(),got=0,need=0;
+Object.keys(m.need).forEach(function(k){need+=m.need[k];got+=Math.min(m.need[k],c[k]||0)});
+return {got:got,need:need,c:c,m:m};
+}
+function render(){
+var p=progress(),m=p.m;
+$("tideName").textContent=m.n;
+$("briefText").textContent=m.t;
+var h="<span>Needed:</span>";
+Object.keys(m.need).forEach(function(k){var have=Math.min(m.need[k],p.c[k]||0);h+='<span class="tag t-'+k+'">'+k+" "+have+"/"+m.need[k]+"</span>"});
+$("need").innerHTML=h;
+$("bar").style.width=(p.got/p.need*100)+"%";
+$("statL").textContent="Tide "+(st.tide+1)+" of 5 · Level "+st.score;
+$("statR").textContent="Matching scraps "+p.got+"/"+p.need;
+var b="";
+for(var l=0;l<3;l++){
+b+='<div class="line"><div class="time">'+times[l]+'</div><div class="slots">';
+for(var s=0;s<3;s++){
+var i=l*3+s,x=st.slots[i];
+var hit=x&&m.need[x.tag];
+b+='<button class="slot'+(x?" full":"")+(hit?" hit":"")+'" data-slot="'+i+'" style="--r:'+(x?x.r:0)+'deg" aria-label="Line '+(l+1)+' slot '+(s+1)+(x?": "+x.text:", empty")+'">'+(x?esc(x.text):"")+"</button>";
+}
+b+="</div></div>";
+}
+$("board").innerHTML=b;
+var ph="";
+st.pool.forEach(function(s){ph+='<button class="scrap'+(st.sel===s.id?" sel":"")+'" data-id="'+s.id+'" style="--r:'+s.r+'deg">'+esc(s.text)+(s.tag!=="glue"?'<span class="d t-'+s.tag+'"></span>':"")+"</button>"});
+$("pool").innerHTML=ph||'<span class="hint">All scraps pinned.</span>';
+$("post").disabled=st.slots.every(function(s){return !s})||st.posted;
+$("reshuffle").disabled=st.score<5||st.posted;
+$("water").style.height=(st.tide*14+p.got/p.need*10)+"%";
+var a="";
+arch.slice(-6).reverse().forEach(function(e){a+="<li><b>"+esc(e.n)+"</b> · level "+e.s+"\n"+esc(e.t)+"</li>"});
+$("arch").innerHTML=a||"<li>Nothing posted yet. The water is patient.</li>";
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function place(id,i){
+if(st.posted)return;
+var s=null,k=-1;
+for(var a=0;a<st.pool.length;a++)if(st.pool[a].id===id){s=st.pool[a];k=a}
+if(!s)return;
+var old=st.slots[i];
+st.pool.splice(k,1);
+if(old)st.pool.push(old);
+st.slots[i]=s;st.sel=null;tone(330+i*40,.15);render();
+}
+function unpin(i){if(st.posted)return;var s=st.slots[i];if(!s)return;st.slots[i]=null;st.pool.push(s);tone(220,.1);render()}
+function firstEmpty(){for(var i=0;i<SLOTS;i++)if(!st.slots[i])return i;return -1}
+var drag=null;
+$("pool").addEventListener("pointerdown",function(e){
+var el=e.target.closest(".scrap");if(!el||e.button>0)return;
+var r=el.getBoundingClientRect();
+drag={id:+el.dataset.id,x:e.clientX,y:e.clientY,moved:false,ghost:null,el:el,w:r.width,pid:e.pointerId};
+});
+window.addEventListener("pointermove",function(e){
+if(!drag)return;
+if(!drag.moved&&Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6){
+drag.moved=true;var g=drag.el.cloneNode(true);g.className="scrap ghost";g.style.width=drag.w+"px";document.body.appendChild(g);drag.ghost=g;drag.el.style.opacity=.3}
+if(drag.moved){
+drag.ghost.style.left=(e.clientX-drag.w/2)+"px";drag.ghost.style.top=(e.clientY-20)+"px";
+var t=document.elementFromPoint(e.clientX,e.clientY);
+document.querySelectorAll(".slot.over").forEach(function(n){n.classList.remove("over")});
+var sl=t&&t.closest&&t.closest(".slot");if(sl)sl.classList.add("over");
+e.preventDefault();
+}
+});
+function endDrag(e,cancel){
+if(!drag)return;
+var d=drag;drag=null;
+document.querySelectorAll(".slot.over").forEach(function(n){n.classList.remove("over")});
+if(d.ghost)d.ghost.remove();
+if(d.moved){
+supClick=true;setTimeout(function(){supClick=false},50);
+if(!cancel){var t=document.elementFromPoint(e.clientX,e.clientY);var sl=t&&t.closest&&t.closest(".slot");if(sl){place(d.id,+sl.dataset.slot);return}}
+render();
+supClick=true;setTimeout(function(){supClick=false},50);
+}
+}
+var supClick=false;
+$("pool").addEventListener("click",function(e){
+if(supClick)return;
+var el=e.target.closest(".scrap");if(!el)return;
+var id=+el.dataset.id;
+st.sel=(st.sel===id?null:id);tone(440,.08);render();
+var n=document.querySelector('.scrap[data-id="'+id+'"]');if(n)n.focus();
+});
+window.addEventListener("pointerup",function(e){endDrag(e,false)});
+window.addEventListener("pointercancel",function(e){endDrag(e,true)});
+$("board").addEventListener("click",function(e){
+var sl=e.target.closest(".slot");if(!sl)return;
+var i=+sl.dataset.slot;
+if(st.sel!==null)place(st.sel,i);else if(st.slots[i]){unpin(i)}else{$("statR").textContent="Pick a scrap first, then a slot"}
+});
+$("clear").onclick=function(){if(st.posted)return;for(var i=0;i<SLOTS;i++)if(st.slots[i]){st.pool.push(st.slots[i]);st.slots[i]=null}st.sel=null;render()};
+$("reshuffle").onclick=function(){
+if(st.score<5||st.posted)return;st.score-=5;
+var keep=st.slots.slice();deal();st.slots=keep;
+var ids={};keep.forEach(function(s){if(s)ids[s.id]=1});
+render();tone(180,.2);
+};
+$("post").onclick=function(){
+if(st.posted)return;
+var p=progress(),filled=st.slots.filter(Boolean).length;
+var lines=[];
+for(var l=0;l<3;l++){var w=[];for(var s=0;s<3;s++){var x=st.slots[l*3+s];if(x)w.push(x.text)}lines.push(times[l]+"  "+(w.join(" ")||"…"))}
+var pts=p.got*10+(p.got>=p.need?20:0)+Math.max(0,filled-p.need);
+st.score+=pts;st.posted=true;
+var txt=lines.join("\n");
+arch.push({n:p.m.n,s:pts,t:txt});arch=arch.slice(-30);
+try{localStorage.setItem("lwn_arch",JSON.stringify(arch))}catch(e){}
+var ok=p.got>=p.need;
+$("resHead").textContent=ok?"Posted. The flood arrives, and it is kind.":"Posted. The flood arrives, but thin and confused.";
+$("resText").textContent=txt+"\n\n+"+pts+" level"+(ok?" (full memory, +20)":"");
+$("result").hidden=false;
+$("next").textContent=st.tide>=4?"Close the Board":"Next tide";
+tone(ok?523:262,.4);if(ok)setTimeout(function(){tone(659,.4)},150);
+render();
+$("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+$("next").onclick=function(){
+$("result").hidden=true;
+if(st.done){st.done=false;st.tide=0;st.score=0;st.posted=false;deal();render();return}
+if(st.tide>=4){
+var best=st.score;
+$("resHead").textContent="The Board is closed";
+$("resText").textContent="Final water level: "+best+".\nMarrowgate keeps what it floods. Your five notices are in the Archive.";
+$("next").textContent="Begin again";
+$("result").hidden=false;st.posted=true;st.done=true;render();
+return;
+}
+st.tide++;st.posted=false;deal();render();
+window.scrollTo({top:0,behavior:"smooth"});
+};
+deal();render();
+})();
+</script>
+</body>
+</html>

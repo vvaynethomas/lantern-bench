@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessera Flyway</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#4db2ff;color:#1a1a2e;font-family:"Arial Rounded MT Bold","Trebuchet MS","Segoe UI",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+main{max-width:480px;margin:0 auto;padding:14px 14px 10px}
+h1{margin:0 0 6px;font-size:2.1rem;line-height:1.05;font-weight:900;color:#fff;text-shadow:3px 3px 0 #1a1a2e,-2px -2px 0 #1a1a2e,2px -2px 0 #1a1a2e,-2px 2px 0 #1a1a2e;letter-spacing:.5px;transform:rotate(-1.5deg)}
+.intro{margin:6px 0 10px;font-size:1.02rem;font-weight:700;background:#ffe14d;border:4px solid #1a1a2e;border-radius:18px;padding:8px 12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0}
+.tag{background:#fff;border:3px solid #1a1a2e;border-radius:14px;padding:3px 10px;font-weight:900;font-size:.9rem}
+.tag.red{background:#ff5a4d;color:#fff}
+.frame{border:5px solid #1a1a2e;border-radius:22px;background:#e8262a;padding:6px;margin:6px 0}
+canvas{display:block;margin:0 auto;touch-action:none;border-radius:14px;max-width:100%;cursor:pointer;outline:none}
+.bar{height:14px;border:3px solid #1a1a2e;border-radius:10px;background:#fff;margin:8px 0;overflow:hidden}
+.fill{height:100%;width:0;background:#2455ff}
+.msg{min-height:2.6em;font-weight:800;font-size:1rem;margin:4px 0}
+button{font:inherit;font-weight:900;border:4px solid #1a1a2e;border-radius:16px;padding:8px 14px;background:#fff;color:#1a1a2e;cursor:pointer;min-height:44px}
+button:hover{background:#ffe14d}
+button:focus-visible,canvas:focus-visible{outline:4px solid #fff}
+button.go{background:#2bd45a}
+details{background:#fff;border:4px solid #1a1a2e;border-radius:16px;padding:6px 12px;margin:10px 0;font-weight:700;font-size:.92rem}
+summary{cursor:pointer;font-weight:900}
+details p{margin:6px 0}
+footer{font-size:.78rem;font-weight:800;text-align:center;margin:12px 0 6px;color:#1a1a2e}
+</style>
+</head>
+<body>
+<main>
+<h1>Tessera Flyway</h1>
+<p class="intro">Hop onto the plate on its star beat, then your ghost repeats it. Next run, slip through the gate while the ghost stamps!</p>
+<div class="row"><span class="tag" id="lvl">Mosaic 1</span><span class="tag" id="runl">Run 1</span><span class="tag red" id="chips">Chips 0</span></div>
+<div class="frame"><canvas id="cv" tabindex="0" aria-label="Mosaic board. Arrow keys or tap to hop."></canvas></div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="row">
+<button id="redo">Redo run</button>
+<button id="again">Restart mosaic</button>
+<button id="next" class="go" hidden>Next mosaic</button>
+</div>
+<details>
+<summary>Full rules</summary>
+<p>The bird hops one tile per beat. Arrow keys, WASD, or tap a tile (tap far away to step toward it). Space waits.</p>
+<p>Each plate has little pips: the gold pip is its star beat. The darkened pip is what the very next beat will be. Landing on a plate on a star beat is a stamp. Staying put on it is nothing: you must hop on again.</p>
+<p>The gate opens only on a beat when every plate is stamped at once. Earlier runs come back as ghosts and repeat themselves exactly. The last run must step into the gate on that beat.</p>
+<p>Landing on a plate off its star beat, or bumping a shut gate, chips the tile and makes you stumble one beat. Fewer chips, more stars.</p>
+</details>
+<footer>Seed TX-A-TAX-AUDIT- · transformation: cubomania · mechanic: delayed cooperation</footer>
+</main>
+<script>
+(function(){
+var INK='#1a1a2e';
+var LV=[
+{name:'Pond Porch',N:16,ms:750,map:['G....','.#.#.','..A..','.#.#.','S....'],pl:{A:[2,0]}},
+{name:'Slow Reeds',N:16,ms:700,map:['....G','.#.#.','.#A#.','.#.#.','S....'],pl:{A:[3,0]}},
+{name:'Two Nests',N:16,ms:650,map:['..G..','A.#.B','.....','.#.#.','S....'],pl:{A:[2,0],B:[3,0]}},
+{name:'Late Tide',N:18,ms:620,map:['B...G','.#.#.','..#..','.#.#.','S...A'],pl:{A:[3,1],B:[4,0]}}
+];
+var PCOL=['#e8262a','#2455ff'];
+var GCOL=['#a35cff','#ff9a1f'];
+var $=function(i){return document.getElementById(i);};
+var cv=$('cv'),cx=cv.getContext('2d');
+var W=360,ts=72;
+var li=0,L,N,interval,walls,plates,start,gate,k;
+var ghosts,run,phase,t,pos,prev,face,stun,queued,chipsBase,chipsCur,rec,nextBeat,stars,flash,gateFlash,bump,totalChips;
+var ac=null;
+
+function snd(f,d,ty){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();}if(ac.state==='suspended'){ac.resume();}var o=ac.createOscillator(),g=ac.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=0.04;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function wake(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();}if(ac.state==='suspended'){ac.resume();}}catch(e){}}
+
+function setMsg(s){$('msg').textContent=s;}
+function mod(a,b){return ((a%b)+b)%b;}
+function same(a,b){return a.x===b.x&&a.y===b.y;}
+function plateAt(p){for(var i=0;i<plates.length;i++){if(plates[i].x===p.x&&plates[i].y===p.y){return plates[i];}}return null;}
+function lit(pl,tt){return tt>0&&mod(tt-pl.ph,pl.p)===0;}
+
+function loadLevel(i){
+  li=i;L=LV[i];N=L.N;interval=L.ms;walls={};plates=[];
+  var pi=0;
+  for(var y=0;y<5;y++){for(var x=0;x<5;x++){
+    var c=L.map[y].charAt(x);
+    if(c==='#'){walls[x+','+y]=1;}
+    else if(c==='S'){start={x:x,y:y};}
+    else if(c==='G'){gate={x:x,y:y};}
+    else if(c==='A'||c==='B'){var d=L.pl[c];plates.push({x:x,y:y,p:d[0],ph:d[1],col:PCOL[pi%2],id:c});pi++;}
+  }}
+  k=plates.length;
+  ghosts=[];run=0;chipsBase=0;chipsCur=0;flash={};gateFlash=0;bump=0;
+  $('next').hidden=true;
+  resetRun();
+  $('lvl').textContent='Mosaic '+(li+1)+' of '+LV.length+' · '+L.name;
+}
+function resetRun(){
+  phase='idle';t=0;pos={x:start.x,y:start.y};prev={x:start.x,y:start.y};face=1;stun=0;queued=null;rec=[{x:start.x,y:start.y}];chipsCur=0;
+  labels();
+  if(run<k){setMsg(run===0?'Hop to start. This run will be recorded as a ghost.':'Your ghost will replay. Record another to cover the next plate.');}
+  else{setMsg(k>0&&run>0?'Ghost'+(k>1?'s are':' is')+' ready. Reach the gate on a beat when every plate is stamped.':'');}
+}
+function labels(){
+  $('runl').textContent=run<k?('Run '+(run+1)+'/'+(k+1)+' · record'):('Run '+(k+1)+'/'+(k+1)+' · gate');
+  $('chips').textContent='Chips '+(chipsBase+chipsCur);
+}
+
+function resize(){
+  var w=Math.min($('cv').parentNode.clientWidth-12,460);if(w<200){w=200;}
+  var d=window.devicePixelRatio||1;
+  cv.style.width=w+'px';cv.style.height=w+'px';cv.width=Math.round(w*d);cv.height=Math.round(w*d);
+  W=w;ts=w/5;cx.setTransform(d,0,0,d,0,0);
+}
+
+function inb(x,y){return x>=0&&y>=0&&x<5&&y<5;}
+function stamped(tt,extra){
+  var set={};
+  for(var g=0;g<ghosts.length;g++){
+    var a=ghosts[g][Math.min(tt,N)],b=ghosts[g][Math.min(Math.max(tt-1,0),N)];
+    var pl=plateAt(a);
+    if(pl&&!same(a,b)&&lit(pl,tt)){set[pl.id]=1;}
+  }
+  if(extra){set[extra.id]=1;}
+  return set;
+}
+function allCovered(set){for(var i=0;i<plates.length;i++){if(!set[plates[i].id]){return false;}}return plates.length>0;}
+
+function step(){
+  t++;
+  var set=stamped(t,null);
+  var dir=queued;queued=null;
+  var np=pos;
+  var tag='';
+  if(stun>0){stun--;dir=null;tag='stumble';}
+  if(dir&&(dir[0]!==0||dir[1]!==0)){
+    var q={x:pos.x+dir[0],y:pos.y+dir[1]};
+    if(dir[0]!==0){face=dir[0];}
+    if(inb(q.x,q.y)&&!walls[q.x+','+q.y]){
+      if(same(q,gate)){
+        if(run===k){
+          if(allCovered(set)){np=q;tag='win';}
+          else{chipsCur++;stun=1;bump=1;snd(110,0.2,'sawtooth');setMsg('The gate was shut on that beat. Chip! Stumbling one beat.');}
+        }
+      }else{np=q;}
+    }
+  }
+  if(!same(np,pos)&&tag!=='win'){
+    var pl=plateAt(np);
+    if(pl){
+      if(lit(pl,t)){set[pl.id]=1;flash[pl.id]=performance.now();snd(660,0.12,'triangle');}
+      else{chipsCur++;stun=1;bump=1;snd(140,0.2,'sawtooth');setMsg('Off beat on that plate! Chip, and you stumble a beat.');}
+    }
+  }
+  prev=pos;pos=np;rec.push({x:np.x,y:np.y});
+  if(tag==='win'){
+    phase='won';gateFlash=performance.now();snd(880,0.25,'triangle');
+    var c=chipsBase+chipsCur;totalChips+=c;
+    var s=c===0?3:(c<=2?2:1);stars[li]=s;
+    setMsg('Through the gate! '+'★★★'.slice(0,s)+'☆☆☆'.slice(0,3-s)+' with '+c+' chip'+(c===1?'':'s')+'.');
+    $('next').hidden=false;$('next').textContent=li===LV.length-1?'Finish':'Next mosaic';
+    labels();return;
+  }
+  if(allCovered(set)){gateFlash=performance.now();snd(520,0.08,'triangle');}
+  labels();
+  if(t>=N){
+    if(run<k){
+      ghosts.push(rec);chipsBase+=chipsCur;run++;resetRun();
+      setMsg('Ghost saved! Hop again to begin. It replays while you move.');
+    }else{
+      chipsBase+=chipsCur;resetRun();
+      setMsg('Time ran out. The ghosts are waiting, so try again.');
+    }
+  }
+}
+
+function press(dx,dy){
+  wake();
+  if(phase==='won'||phase==='done'){return;}
+  queued=[dx,dy];
+  if(phase==='idle'){
+    phase='running';t=0;nextBeat=performance.now()+interval;
+  }
+}
+
+function finishGame(){
+  phase='done';
+  var s=0;for(var i=0;i<stars.length;i++){s+=stars[i]||0;}
+  setMsg('The flyway is paved! '+s+' of '+(LV.length*3)+' stars, '+totalChips+' chips in all.');
+  $('next').hidden=false;$('next').textContent='Play again';
+  $('runl').textContent='All done';
+}
+function advance(){
+  if(phase==='done'){stars=[];totalChips=0;loadLevel(0);return;}
+  if(phase==='won'){
+    if(li===LV.length-1){finishGame();}else{loadLevel(li+1);}
+  }
+}
+
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();cv.focus();wake();
+  if(phase==='won'||phase==='done'){return;}
+  var r=cv.getBoundingClientRect();
+  var tx=Math.floor((e.clientX-r.left)/r.width*5),ty=Math.floor((e.clientY-r.top)/r.height*5);
+  var dx=tx-pos.x,dy=ty-pos.y;
+  if(dx===0&&dy===0){press(0,0);return;}
+  if(Math.abs(dx)>=Math.abs(dy)){press(dx>0?1:-1,0);}else{press(0,dy>0?1:-1);}
+});
+document.addEventListener('keydown',function(e){
+  var m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1],A:[-1,0],D:[1,0],W:[0,-1],S:[0,1]};
+  if(e.key===' '||e.key==='Enter'){
+    if(e.target&&e.target.tagName==='BUTTON'){return;}
+    e.preventDefault();
+    if(phase==='won'||phase==='done'){advance();}else{press(0,0);}
+    return;
+  }
+  if(m[e.key]){e.preventDefault();press(m[e.key][0],m[e.key][1]);}
+});
+$('redo').addEventListener('click',function(){if(phase==='won'||phase==='done'){return;}resetRun();setMsg('Run reset. Hop when ready.');});
+$('again').addEventListener('click',function(){loadLevel(li);setMsg('Mosaic cleared. Start fresh.');});
+$('next').addEventListener('click',advance);
+
+function at(arr,tt){return arr[Math.min(Math.max(tt,0),N)];}
+function bird(px,py,col,alpha,fc,bob){
+  var r=ts*0.3;
+  cx.save();cx.globalAlpha=alpha;cx.translate(px,py+bob);
+  cx.lineWidth=ts*0.07;cx.strokeStyle=INK;cx.lineJoin='round';
+  cx.fillStyle='#ff8a00';cx.beginPath();cx.moveTo(fc*r*0.8,-r*0.3);cx.lineTo(fc*r*1.7,r*0.1);cx.lineTo(fc*r*0.8,r*0.5);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle=col;cx.beginPath();cx.arc(0,0,r,0,Math.PI*2);cx.fill();cx.stroke();
+  cx.fillStyle='#fff';cx.beginPath();cx.ellipse(-fc*r*0.35,r*0.2,r*0.5,r*0.32,0,0,Math.PI*2);cx.fill();cx.stroke();
+  cx.fillStyle=INK;cx.beginPath();cx.arc(fc*r*0.35,-r*0.3,r*0.16,0,Math.PI*2);cx.fill();
+  cx.restore();
+}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+
+function draw(now){
+  var f=1;
+  if(phase==='running'){f=1-Math.max(0,Math.min(1,(nextBeat-now)/interval));}
+  var e=Math.min(1,f*1.7);
+  $('fill').style.width=(phase==='running'?Math.round(f*100):0)+'%';
+  cx.clearRect(0,0,W,W);
+  cx.lineJoin='round';
+  var x,y;
+  for(y=0;y<5;y++){for(x=0;x<5;x++){
+    var wl=walls[x+','+y];
+    cx.fillStyle=wl?'#6d3bbf':((x+y)%2?'#ffffff':'#bff0b4');
+    cx.strokeStyle=INK;cx.lineWidth=ts*0.06;
+    rr(x*ts+3,y*ts+3,ts-6,ts-6,ts*0.16);cx.fill();cx.stroke();
+    if(wl){cx.fillStyle='#8f63de';cx.beginPath();cx.arc(x*ts+ts*0.38,y*ts+ts*0.36,ts*0.14,0,Math.PI*2);cx.fill();cx.stroke();}
+  }}
+  var td=phase==='running'||phase==='won'?t:0;
+  plates.forEach(function(pl){
+    var cxp=pl.x*ts+ts/2,cyp=pl.y*ts+ts*0.42;
+    var fl=flash[pl.id]&&now-flash[pl.id]<300;
+    cx.fillStyle=pl.col;cx.strokeStyle=INK;cx.lineWidth=ts*0.06;
+    cx.beginPath();cx.arc(cxp,cyp,ts*(fl?0.34:0.27),0,Math.PI*2);cx.fill();cx.stroke();
+    cx.fillStyle=fl?'#ffe14d':'#fff';cx.beginPath();cx.arc(cxp,cyp,ts*0.12,0,Math.PI*2);cx.fill();cx.stroke();
+    var nx=mod(td+1-pl.ph,pl.p);
+    for(var i=0;i<pl.p;i++){
+      var px=cxp+(i-(pl.p-1)/2)*ts*0.17,py=pl.y*ts+ts*0.86;
+      var isNext=i===nx;
+      cx.lineWidth=ts*(isNext?0.05:0.03);
+      cx.fillStyle=i===0?'#ffd400':(isNext?INK:'#fff');
+      cx.beginPath();cx.arc(px,py,ts*(i===0?0.07:0.05)*(isNext?1.35:1),0,Math.PI*2);cx.fill();cx.stroke();
+    }
+  });
+  var open=phase!=='idle'&&now-gateFlash<(interval*0.9);
+  if(phase==='won'){open=true;}
+  var gx=gate.x*ts,gy=gate.y*ts;
+  cx.fillStyle=open?'#2bd45a':'#ff8a00';cx.strokeStyle=INK;cx.lineWidth=ts*0.06;
+  rr(gx+ts*0.14,gy+ts*0.1,ts*0.72,ts*0.8,ts*0.3);cx.fill();cx.stroke();
+  cx.fillStyle=open?'#d8ffe2':INK;
+  rr(gx+ts*0.3,gy+ts*0.3,ts*0.4,ts*0.55,ts*0.18);cx.fill();
+  cx.fillStyle=INK;cx.font='900 '+Math.round(ts*0.16)+'px sans-serif';cx.textAlign='center';
+  cx.fillText(open?'OPEN':'SHUT',gx+ts/2,gy+ts*0.2);
+  var bob=phase==='running'?-Math.sin(f*Math.PI)*ts*0.05:0;
+  ghosts.forEach(function(g,i){
+    var tt=phase==='running'||phase==='won'?t:0;
+    var a=at(g,tt),b=at(g,tt-1);
+    var gxp=(b.x+(a.x-b.x)*e+0.5)*ts,gyp=(b.y+(a.y-b.y)*e+0.5)*ts;
+    var fc=a.x<b.x?-1:1;
+    bird(gxp,gyp,GCOL[i%2],0.6,fc,bob);
+  });
+  var ox=(prev.x+(pos.x-prev.x)*e+0.5)*ts,oy=(prev.y+(pos.y-prev.y)*e+0.5)*ts;
+  if(bump>0&&stun>0){ox+=Math.sin(now/30)*ts*0.03;}
+  bird(ox,oy,'#ffd400',1,face,bob);
+  if(stun>0){cx.fillStyle=INK;cx.font='900 '+Math.round(ts*0.2)+'px sans-serif';cx.fillText('oops',ox,oy-ts*0.42);}
+}
+
+function frame(now){
+  if(phase==='running'){
+    var guard=0;
+    while(phase==='running'&&now>=nextBeat&&guard<5){step();nextBeat+=interval;guard++;}
+    if(guard>=5){nextBeat=now+interval;}
+  }
+  draw(now);
+  requestAnimationFrame(frame);
+}
+
+window.__tenx={
+  progress:function(){
+    if(phase==='done'){return 1;}
+    var a=li+(phase==='won'?1:run/(k+1));
+    return Math.max(0,Math.min(1,a/LV.length));
+  },
+  ended:function(){return phase==='done'?'won':null;}
+};
+
+stars=[];totalChips=0;
+window.addEventListener('resize',resize);
+resize();
+loadLevel(0);
+document.title='Tessera Flyway';
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

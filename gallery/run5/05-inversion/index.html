@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimwick</title>
+<style>
+:root{--bg:#0a0e1f;--ink:#e9e2c8;--gold:#ffcf5a;--vio:#8b6cff;--dim:#6f7899;--red:#ff6a5a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px 12px 14px;background:radial-gradient(ellipse at 50% 40%,#16204a 0%,#0a0e1f 70%)}
+h1{margin:4px 0 0;font-size:2rem;font-style:italic;letter-spacing:.12em;font-weight:normal;color:var(--gold);text-shadow:0 0 14px #ffcf5a66}
+.sub{margin:2px 0 6px;text-align:center;font-size:.95rem;line-height:1.35;max-width:440px;color:var(--ink)}
+.bar{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:"Courier New",monospace;font-size:.9rem;color:var(--dim);min-height:24px}
+.bar b{color:var(--gold);font-weight:normal}
+#stage{width:100%;max-width:520px;aspect-ratio:1/1;touch-action:none;display:block;margin:4px 0;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#msg{min-height:2.7em;text-align:center;font-style:italic;max-width:460px;line-height:1.35;margin:2px 0 6px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+button{font:inherit;font-family:"Courier New",monospace;font-size:.9rem;background:#141b3b;color:var(--ink);border:1px solid #3a4580;border-radius:3px;padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover,button:focus-visible{border-color:var(--gold);outline:none}
+button.big{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:bold}
+details{max-width:460px;font-size:.88rem;line-height:1.4;color:#c9c4ad;margin:2px 0 8px}
+summary{cursor:pointer;color:var(--dim);font-family:"Courier New",monospace}
+footer{margin-top:auto;padding-top:8px;font-family:"Courier New",monospace;font-size:.72rem;color:var(--dim);text-align:center}
+.glowE{stroke:var(--gold);stroke-opacity:.22;fill:none;stroke-linecap:round}
+.coreE{stroke:var(--gold);fill:none;stroke-linecap:round}
+.deadE{stroke:#1c2548;fill:none;stroke-linecap:round}
+.nd{fill:#0f1636;stroke:#4a5594;stroke-width:2}
+.nd.ok{stroke:var(--gold);stroke-width:3}
+.nd.lit{fill:#fff6c8;stroke:#fff}
+.nl{fill:var(--dim);font:11px "Courier New",monospace;text-anchor:middle;pointer-events:none}
+.me{fill:#000;stroke:var(--vio);stroke-width:3}
+.beamW{fill:#fff3b0;fill-opacity:.17}
+.beamL{stroke:#fff3b0;stroke-opacity:.8;stroke-width:2}
+.nxt{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:3 4}
+</style>
+</head>
+<body>
+<h1>DIMWICK</h1>
+<p class="sub" id="sub">You are the dark. Drag along every glowing thread to snuff it, once each, without lifting. Keep out of the beam.</p>
+<div class="bar"><span>Round <b id="rd">1</b></span><span>Embers <b id="em">3</b></span><span>Threads <b id="th">0</b></span><span id="bt"></span></div>
+<svg id="stage" viewBox="0 0 400 400" role="img" aria-label="Thread map"><g id="layer"></g></svg>
+<div id="msg" aria-live="polite"></div>
+<div class="btns">
+<button id="bUndo">Undo (U)</button>
+<button id="bRes">Restart (R)</button>
+<button id="bNext" class="big" hidden>Go on</button>
+<button id="bSnd">Sound: off</button>
+</div>
+<details><summary>How it works</summary>
+<p>Start at the black ring. Every thread must be crossed exactly once in a single unbroken trail. Arrow threads only go the arrow's way. Dashed threads creak: crossing one costs two beats instead of one.</p>
+<p>The lamp at the centre sweeps the outer dots in order, one dot per beat (early rounds: one per two beats). Red dashes show where it goes next. If you share a dot with it, you are seen. From round 3 that costs an ember; with none left the run begins again. A clean round (no undo, no restart) restores an ember.</p>
+<p>Keys: arrows or 1-9 to move, U undo, R restart, Enter for next round.</p></details>
+<footer>Seed TX-A-LIGHTHOUSE · transformation: inversion · mechanic: one-stroke routing</footer>
+<script>
+(function(){
+document.title = "Dimwick";
+var NS = "http://www.w3.org/2000/svg";
+var C = {x:200,y:200};
+var layer = document.getElementById("layer");
+var svg = document.getElementById("stage");
+var msgEl = document.getElementById("msg");
+var bNext = document.getElementById("bNext");
+var G = {round:1, embers:3, clean:true};
+var best = 0;
+try { best = parseInt(localStorage.getItem("dimwick_best") || "0", 10) || 0; } catch (e) {}
+var audio = null, soundOn = false, dragging = false, timer = null;
+
+function el(tag, attrs, parent){
+  var n = document.createElementNS(NS, tag);
+  for (var k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function rnd(n){ return Math.floor(Math.random() * n); }
+
+function blip(f, d){
+  if (!soundOn) return;
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f; o.type = "triangle";
+    g.gain.value = 0.06;
+    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + d);
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + d);
+  } catch (e) {}
+}
+
+function params(r){
+  return {
+    n: Math.min(5 + Math.floor(r / 2), 9),
+    len: Math.min(6 + r, 16),
+    period: r <= 3 ? 2 : 1,
+    beam: r >= 2
+  };
+}
+
+function safe(walk, start, beamStart, period, n){
+  var pos = start, beam = beamStart, tick = 0;
+  for (var i = 0; i < walk.length; i++){
+    pos = walk[i].to;
+    if (beam === pos) return false;
+    var c = walk[i].e.type === "f" ? 2 : 1;
+    for (var t = 0; t < c; t++){
+      tick++;
+      if (tick % period === 0) beam = (beam + 1) % n;
+      if (beam === pos) return false;
+    }
+  }
+  return true;
+}
+
+function gen(r){
+  var P = params(r), n = P.n, attempt, g = null;
+  for (attempt = 0; attempt < 500; attempt++){
+    var nodes = [];
+    for (var i = 0; i < n; i++){
+      var a = 2 * Math.PI * i / n + (Math.random() - 0.5) * 0.5 * (2 * Math.PI / n) - Math.PI / 2;
+      var rad = 105 + Math.random() * 80;
+      nodes.push({x: C.x + Math.cos(rad ? a : 0) * rad, y: C.y + Math.sin(a) * rad, a: a});
+    }
+    var start = rnd(n), cur = start, used = {}, walk = [], edges = [];
+    while (walk.length < P.len){
+      var opts = [];
+      for (var v = 0; v < n; v++){
+        if (v !== cur && !used[Math.min(v, cur) + "-" + Math.max(v, cur)]) opts.push(v);
+      }
+      if (!opts.length) break;
+      var to = opts[rnd(opts.length)];
+      used[Math.min(to, cur) + "-" + Math.max(to, cur)] = 1;
+      var q = Math.random(), type = "p";
+      if (q < 0.33) type = "o";
+      else if (r >= 2 && q < 0.58) type = "f";
+      var e = {id: edges.length, a: cur, b: to, type: type};
+      edges.push(e);
+      walk.push({e: e, to: to});
+      cur = to;
+    }
+    if (walk.length < Math.min(P.len, 5)) continue;
+    var bs = null;
+    if (P.beam){
+      var cands = [];
+      for (var b = 0; b < n; b++){
+        if (b !== start && safe(walk, start, b, P.period, n)) cands.push(b);
+      }
+      if (!cands.length) continue;
+      bs = cands[rnd(cands.length)];
+    }
+    g = {nodes: nodes, edges: edges, start: start, beamStart: bs, period: P.period};
+    break;
+  }
+  if (!g){
+    return gen(1 + 0 * r);
+  }
+  return g;
+}
+
+function newRound(){
+  var g = gen(G.round);
+  G.nodes = g.nodes; G.edges = g.edges; G.start = g.start;
+  G.beamStart = g.beamStart; G.period = g.period;
+  G.clean = true;
+  resetRound(true);
+}
+
+function resetRound(first){
+  clearTimeout(timer);
+  G.pos = G.start; G.used = {}; G.usedN = 0; G.tick = 0;
+  G.beam = G.beamStart; G.hist = []; G.status = "play";
+  bNext.hidden = true;
+  if (first){
+    setMsg(G.round === 1 ? "Drag from the black ring along a thread." :
+      "Round " + G.round + (G.beamStart === null ? "." : ". The lamp sweeps the rim: stay off its dot."));
+  } else setMsg("Again. Same threads.");
+  render();
+}
+
+function setMsg(t){ msgEl.textContent = t; }
+
+function validMoves(){
+  var out = [];
+  for (var i = 0; i < G.edges.length; i++){
+    var e = G.edges[i];
+    if (G.used[e.id]) continue;
+    if (e.a === G.pos) out.push({e: e, to: e.b});
+    else if (e.b === G.pos && e.type !== "o") out.push({e: e, to: e.a});
+  }
+  return out;
+}
+
+function doMove(m){
+  if (G.status !== "play") return;
+  G.hist.push({pos: G.pos, tick: G.tick, beam: G.beam, eid: m.e.id});
+  G.used[m.e.id] = true; G.usedN++;
+  G.pos = m.to;
+  var caught = G.beam === G.pos;
+  var c = m.e.type === "f" ? 2 : 1;
+  if (G.beamStart !== null){
+    for (var t = 0; t < c && !caught; t++){
+      G.tick++;
+      if (G.tick % G.period === 0) G.beam = (G.beam + 1) % G.nodes.length;
+      if (G.beam === G.pos) caught = true;
+    }
+  }
+  blip(m.e.type === "f" ? 220 : 330 + G.usedN * 18, 0.12);
+  if (caught){ onCaught(); return; }
+  if (G.usedN === G.edges.length){ onWin(); return; }
+  if (!validMoves().length) setMsg("No way on from here. Undo (U) or restart (R).");
+  else setMsg("");
+  render();
+}
+
+function onCaught(){
+  G.status = "caught";
+  blip(110, 0.4);
+  if (G.round >= 3){
+    G.embers--;
+    if (G.embers <= 0){
+      G.status = "over";
+      setMsg("Seen. Your last ember dies. You reached round " + G.round + (best ? " (best " + best + ")." : "."));
+      bNext.textContent = "Begin again"; bNext.hidden = false;
+      render(); return;
+    }
+    setMsg("The beam found you. An ember goes out.");
+  } else setMsg("The beam found you. No harm yet.");
+  render();
+  timer = setTimeout(function(){ G.clean = false; resetRound(false); updateBar(); }, 900);
+}
+
+function onWin(){
+  G.status = "won";
+  if (G.round > best){
+    best = G.round;
+    try { localStorage.setItem("dimwick_best", String(best)); } catch (e) {}
+  }
+  var extra = "";
+  if (G.clean && G.round >= 3 && G.embers < 3){ G.embers++; extra = " An ember relights."; }
+  setMsg("Every thread is dark. Round " + G.round + " snuffed." + extra);
+  bNext.textContent = "Next round"; bNext.hidden = false;
+  blip(660, 0.3);
+  render();
+  try { bNext.focus(); } catch (e) {}
+}
+
+function undo(){
+  if (G.status !== "play" || !G.hist.length) return;
+  var h = G.hist.pop();
+  delete G.used[h.eid]; G.usedN--;
+  G.pos = h.pos; G.tick = h.tick; G.beam = h.beam;
+  G.clean = false;
+  setMsg("");
+  render();
+}
+
+function restart(){
+  if (G.status === "over") return;
+  G.clean = false;
+  resetRound(false);
+}
+
+function advance(){
+  if (G.status === "won"){ G.round++; newRound(); }
+  else if (G.status === "over"){ G.round = 1; G.embers = 3; newRound(); }
+}
+
+function updateBar(){
+  document.getElementById("rd").textContent = G.round;
+  document.getElementById("em").textContent = G.round < 3 ? "safe" : new Array(G.embers + 1).join("●") + new Array(4 - G.embers).join("○");
+  document.getElementById("th").textContent = (G.edges.length - G.usedN);
+  var bt = document.getElementById("bt");
+  if (G.beamStart === null) bt.textContent = "";
+  else {
+    var until = G.period - (G.tick % G.period);
+    bt.textContent = "Lamp moves in " + until + (until === 1 ? " beat" : " beats");
+  }
+}
+
+function render(){
+  while (layer.firstChild) layer.removeChild(layer.firstChild);
+  var n = G.nodes.length, i;
+  var lamp = el("circle", {cx: C.x, cy: C.y, r: 9, fill: "#2a2f55", stroke: "#fff3b0", "stroke-width": 2}, layer);
+  if (G.beam !== null && G.beamStart !== null){
+    var bn = G.nodes[G.beam], th = Math.atan2(bn.y - C.y, bn.x - C.x), w = 0.2, L = 215;
+    el("polygon", {"class": "beamW", points: C.x + "," + C.y + " " + (C.x + Math.cos(th - w) * L) + "," + (C.y + Math.sin(th - w) * L) + " " + (C.x + Math.cos(th + w) * L) + "," + (C.y + Math.sin(th + w) * L)}, layer);
+    el("line", {"class": "beamL", x1: C.x, y1: C.y, x2: bn.x, y2: bn.y}, layer);
+  }
+  for (i = 0; i < G.edges.length; i++){
+    var e = G.edges[i], a = G.nodes[e.a], b = G.nodes[e.b];
+    var dash = e.type === "f" ? "7 6" : "none";
+    if (G.used[e.id]){
+      el("line", {"class": "deadE", x1: a.x, y1: a.y, x2: b.x, y2: b.y, "stroke-width": 3, "stroke-dasharray": dash}, layer);
+    } else {
+      el("line", {"class": "glowE", x1: a.x, y1: a.y, x2: b.x, y2: b.y, "stroke-width": 9}, layer);
+      el("line", {"class": "coreE", x1: a.x, y1: a.y, x2: b.x, y2: b.y, "stroke-width": 2.5, "stroke-dasharray": dash}, layer);
+      if (e.type === "o"){
+        var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, ang = Math.atan2(b.y - a.y, b.x - a.x);
+        var pts = [[9, 0], [-7, -7], [-7, 7]].map(function(p){
+          return (mx + p[0] * Math.cos(ang) - p[1] * Math.sin(ang)) + "," + (my + p[0] * Math.sin(ang) + p[1] * Math.cos(ang));
+        }).join(" ");
+        el("polygon", {points: pts, fill: "#ffcf5a", stroke: "#0a0e1f", "stroke-width": 1}, layer);
+      }
+    }
+  }
+  var vm = G.status === "play" ? validMoves() : [], okSet = {};
+  vm.forEach(function(m){ okSet[m.to] = true; });
+  if (G.beamStart !== null){
+    var nx = G.nodes[(G.beam + 1) % n];
+    el("circle", {"class": "nxt", cx: nx.x, cy: nx.y, r: 21}, layer);
+  }
+  for (i = 0; i < n; i++){
+    var nd = G.nodes[i];
+    var cls = "nd" + (okSet[i] ? " ok" : "") + (G.beamStart !== null && G.beam === i ? " lit" : "");
+    el("circle", {"class": cls, cx: nd.x, cy: nd.y, r: 14}, layer);
+    var t = el("text", {"class": "nl", x: nd.x, y: nd.y + 4}, layer);
+    t.textContent = String(i + 1);
+    if (G.beam === i && G.beamStart !== null) t.setAttribute("fill", "#000");
+  }
+  var p = G.nodes[G.pos];
+  el("circle", {"class": "me", cx: p.x, cy: p.y, r: 11}, layer);
+  updateBar();
+  lamp.setAttribute("r", 9);
+}
+
+function toSvg(ev){
+  var pt = svg.createSVGPoint();
+  pt.x = ev.clientX; pt.y = ev.clientY;
+  var m = svg.getScreenCTM();
+  return m ? pt.matrixTransform(m.inverse()) : {x: 0, y: 0};
+}
+
+function tryAt(ev){
+  if (G.status !== "play") return;
+  var q = toSvg(ev), best2 = null, bd = 30;
+  validMoves().forEach(function(m){
+    var nd = G.nodes[m.to], d = Math.hypot(nd.x - q.x, nd.y - q.y);
+    if (d < bd){ bd = d; best2 = m; }
+  });
+  if (best2) doMove(best2);
+}
+
+svg.addEventListener("pointerdown", function(ev){
+  dragging = true;
+  try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+  if (soundOn && audio && audio.state === "suspended") audio.resume();
+  tryAt(ev);
+});
+svg.addEventListener("pointermove", function(ev){ if (dragging) tryAt(ev); });
+svg.addEventListener("pointerup", function(){ dragging = false; });
+svg.addEventListener("pointercancel", function(){ dragging = false; });
+
+document.addEventListener("keydown", function(ev){
+  var k = ev.key;
+  if (k === "u" || k === "U" || k === "Backspace" || k === "z"){ undo(); ev.preventDefault(); return; }
+  if (k === "r" || k === "R"){ restart(); return; }
+  if (k === "Enter" && !bNext.hidden){ if (document.activeElement !== bNext) advance(); return; }
+  if (G.status !== "play") return;
+  var dirs = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]};
+  if (dirs[k]){
+    ev.preventDefault();
+    var d = dirs[k], bm = null, bs = 0.15, from = G.nodes[G.pos];
+    validMoves().forEach(function(m){
+      var nd = G.nodes[m.to], dx = nd.x - from.x, dy = nd.y - from.y, l = Math.hypot(dx, dy) || 1;
+      var s = (dx * d[0] + dy * d[1]) / l;
+      if (s > bs){ bs = s; bm = m; }
+    });
+    if (bm) doMove(bm);
+    return;
+  }
+  if (/^[1-9]$/.test(k)){
+    var idx = parseInt(k, 10) - 1;
+    validMoves().some(function(m){ if (m.to === idx){ doMove(m); return true; } return false; });
+  }
+});
+
+document.getElementById("bUndo").addEventListener("click", undo);
+document.getElementById("bRes").addEventListener("click", restart);
+bNext.addEventListener("click", advance);
+document.getElementById("bSnd").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.textContent = "Sound: " + (soundOn ? "on" : "off");
+  if (soundOn) blip(440, 0.15);
+});
+
+newRound();
+})();
+</script>
+</body>
+</html>

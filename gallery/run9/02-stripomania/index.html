@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brinewake</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100b17;color:#fff5ff;font:16px system-ui,sans-serif;background-image:radial-gradient(ellipse at 30% 42%,#50205866,transparent 70%)}main{width:min(940px,94%);margin:4vh auto 0}header,.bar,.actions,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:clamp(32px,7vw,78px);letter-spacing:-.065em;line-height:1;margin:0;text-transform:uppercase;font-weight:950}small,.bar,button,.line{font:bold 13px system-ui;letter-spacing:.09em;text-transform:uppercase}small,.bar{color:#78ffe3}p{line-height:1.45;margin:14px 0}.bar{padding:9px 2px}#glass{border:5px solid #050308;box-shadow:0 0 35px #de4fd628}.lane{position:relative;isolation:isolate;overflow:hidden;background:#210e30;min-height:132px;display:flex;justify-content:center;flex-direction:column;padding:12px 3% 12px 49%;touch-action:pan-y;cursor:ew-resize;user-select:none}.lane+.lane{border-top:6px solid #050308}.art{position:absolute;width:60%;height:100%;top:0;left:-7%;z-index:-2;transition:transform .15s}.lane:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 34%,#190c24 48%,#32143e 110%);z-index:-1}.lane:focus-visible{outline:3px solid white;outline-offset:-4px}.line b{font-size:18px;letter-spacing:.02em}.state{color:#86ffe4}.rail{display:flex;justify-content:space-between;align-items:center;position:relative;height:48px;margin:0 12px}.rail:before{content:"";position:absolute;width:100%;height:5px;background:#08050c}.rail i{width:17px;height:17px;transform:rotate(45deg);background:#573660;border:3px solid #09050f;margin:0 -8.5px}.rail .on{background:linear-gradient(45deg,#019886 50%,#89ffed 50%);box-shadow:0 0 12px #32ffdc88}.rail .tip{outline:2px solid white;outline-offset:2px;background:#80ffeb}.read{font-size:14px;color:#ffc1ee;font-weight:600}.actions{margin-top:12px}button{padding:14px 18px;border:1px solid #956597;background:transparent;color:white;cursor:pointer}button.primary{background:#78ffe3;color:#10091a;border-color:#78ffe3}button:disabled{opacity:.42;cursor:default}button:enabled:hover{filter:brightness(1.2);border-color:white}#message{font-weight:600;margin:10px 0;min-height:24px}summary{cursor:pointer;color:#fbb8ec}details{line-height:1.55}footer{font-size:12px;color:#c7accd;margin:22px 0}
+@media(max-width:640px){main{margin-top:20px}small,.bar,.line,button{font-size:11px}.line b{font-size:14px}.lane{padding:10px 3% 10px 37%;min-height:117px}.lane:before{background:linear-gradient(100deg,transparent 18%,#190c24 39%,#32143e)}.art{width:43%;left:-6%}.read{font-size:12px}button{padding:12px 9px}body{font-size:14px}.rail i{width:14px;height:14px;margin:0 -7px}footer{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Brinewake</h1><small id="round"></small></header>
+<p>Slide the strips to split six lights and beat the song in each room. Win twice per room to bring it ashore in five dives.</p>
+<div class="bar"><span id="reserve"></span><span id="score"></span></div>
+<div id="glass"></div>
+<div class="actions"><button id="undo">Undo dive</button><button id="clear">Clear</button><button class="primary" id="commit">Reveal song</button></div>
+<div id="message" role="status"></div>
+<details><summary>How the song works</summary>
+<p>Drag anywhere on a strip, tap a diamond or use the arrow keys. The white diamond marks your bid. Lower one bid to free lights for another. All six must be placed.</p>
+<p>The whale sets its song before you bid. More lights than notes moves a room from Old shore to Afloat to Home. Ties stay put. Progress sticks, even with zero lights on a later dive.</p>
+<p>The whale remembers the creak of a room leaving its foundations. Next dive it sings three notes there, two in the room below (wrapping around), and none in the third. If several lift off, it remembers the lowest. If none lift off, it repeats the song. Even rooms already home can draw notes.</p>
+<p>Undo restores the previous bids and song. You can retry even after the fifth dive.</p>
+</details>
+<footer>Seed TX-MOVING-HOUSE · transformation: stripomania · mechanic: simultaneous commitment</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), names=['Loft','Kitchen','Cellar'], stages=['Old shore','Afloat','Home'];
+const colors=[['#6827bb','#e23daf','#ff739d','#9c41dd','#fa4e85'],['#ff688d','#e04380','#ad37bb','#ffaeaa','#ff4379'],['#00b7ac','#097b9e','#40efd0','#1859a5','#7342cd']];
+function artwork(n){
+ let seed=501+n,rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ let s='<svg class="art" viewBox="0 0 500 150" preserveAspectRatio="none" aria-hidden="true"><g stroke="#0b0611" stroke-width="4" stroke-linejoin="round">';
+ function pane(c,p){s+='<polygon fill="'+c+'" points="'+p+'"/>'}
+ let last;
+ for(let y=0;y<=4;y++){
+ let row=Array.from({length:10},(_,i)=>[i*61-20+rand()*19,y*44-22+rand()*19]);
+ if(last)for(let x=0;x<9;x++){
+ for(let tri of [[last[x],row[x],last[x+1]],[row[x],row[x+1],last[x+1]]])pane(colors[n][Math.floor(rand()*5)],tri.join(' '))}
+ last=row}
+ if(n===0){
+ pane('#fff1ed','101,64 118,27 156,17 188,40 192,79 164,108 124,102');
+ pane('#ffb6e4','101,64 156,17 124,102');pane('#ffdbed','124,102 188,40 164,108');
+ pane('#17346b','84,78 125,54 208,50 288,75 333,57 365,23 396,20 372,54 342,72 387,81 404,103 359,98 326,81 275,105 198,127 131,119 92,99');
+ pane('#13c8c8','84,78 125,54 208,50 171,83 100,93');
+ pane('#2273bb','171,83 208,50 288,75 234,95');
+ pane('#9bfff1','92,99 171,93 275,105 198,127 131,119');
+ pane('#3352a7','171,93 234,95 210,127 155,143');
+ pane('#080813','126,76 134,70 142,77 134,84');
+ pane('#81fff1','288,75 333,57 365,23 342,72');
+ }else if(n===1){
+ pane('#602585','0,130 107,45 187,109 307,18 480,136');
+ pane('#ffacd8','240,68 307,18 355,56 304,45 290,62 281,50');
+ pane('#ffcecf','130,80 180,33 230,81 230,132 130,132');
+ pane('#bc378a','230,81 298,77 298,129 230,132');
+ pane('#422061','118,84 179,21 255,21 310,80 228,84 179,38');
+ pane('#9c48d4','179,21 255,21 228,84');
+ pane('#46ffe4','164,132 164,92 194,92 194,132');
+ pane('#fff7ff','166,70 179,56 192,70 179,83');
+ for(let x of [239,269])pane('#79ffee',x+',91 '+(x+19)+',91 '+(x+19)+',113 '+x+',113');
+ pane('#0b545e','0,150 121,125 224,134 390,109 500,150');
+ }else{
+ for(let j=0;j<3;j++)for(let i=0;i<5;i++){
+ let x=i*117-j*29,y=j*47+10;
+ pane(['#1469a0','#35318b','#511c81'][j],[[x,y+48],[x+91,y],[x+140,y+61]].join(' '));
+ pane('#77ffed',[[x,y+48],[x+91,y],[x+58,y+37],[x+69,y+19]].join(' '))}
+ }
+ return s+'</g></svg>'
+}
+let rooms,bids,peak,history,result,reveal; const grace=Date.now()+20000;
+const sum=a=>a.reduce((x,y)=>x+y,0), notes=i=>[3,2,0][(i-peak+3)%3];
+const lanes=names.map((name,i)=>{
+ let el=document.createElement('div');
+ el.className='lane';el.tabIndex=0;el.setAttribute('role','slider');el.setAttribute('aria-label',name);el.setAttribute('aria-valuemin',0);
+ el.innerHTML=artwork(i)+'<div class="line"><b>'+name+'</b><span class="state"></span></div><div class="rail">'+'<i></i>'.repeat(7)+'</div><div class="read"></div>';
+ $('glass').append(el);
+ function slide(e){
+ let r=el.querySelector('.rail').getBoundingClientRect();
+ bid(i,Math.round(6*(e.clientX-r.left)/r.width))}
+ let drag;
+ el.addEventListener('pointerdown',e=>{
+ if(result||reveal||e.button!==0)return;
+ el.setPointerCapture(e.pointerId);
+ drag=[e.clientX,bids[i],e.clientX<el.querySelector('.rail').getBoundingClientRect().left-14];
+ if(!drag[2])slide(e)});
+ el.addEventListener('pointermove',e=>{
+ if(!drag||!el.hasPointerCapture(e.pointerId))return;
+ if(drag[2])bid(i,drag[1]+Math.round((e.clientX-drag[0])/28));else slide(e)});
+ el.addEventListener('lostpointercapture',()=>drag=null);
+ el.addEventListener('keydown',e=>{
+ let v={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,Home:-6,End:6}[e.key];
+ if(v){e.preventDefault();bid(i,bids[i]+v)}});
+ return el
+});
+function bid(i,v){
+ if(result||reveal)return;
+ bids[i]=Math.max(0,Math.min(v,6-sum(bids)+bids[i]));draw()
+}
+function start(){rooms=[0,0,0];bids=[0,0,0];peak=Math.floor(Math.random()*3);history=[];result=null;reveal=false;draw()}
+function draw(){
+ let left=6-sum(bids),prev=history.at(-1);
+ $('round').textContent='Dive '+(history.length+(reveal?0:1))+' / 5';
+ $('reserve').textContent=left+' lights free';
+ $('score').textContent=sum(rooms)+' / 6 crossings';
+ lanes.forEach((el,i)=>{
+ let b=bids[i];
+ el.setAttribute('aria-valuenow',b);el.setAttribute('aria-valuemax',b+left);
+ el.setAttribute('aria-disabled',String(reveal));
+ el.querySelector('.art').style.transform='translateX('+b*1.8+'%)';
+ el.querySelector('.state').textContent=stages[rooms[i]];
+ el.querySelectorAll('i').forEach((p,k)=>p.className=k===b?'tip':k<b?'on':'');
+ el.querySelector('.read').textContent=reveal?b+' vs '+notes(i)+' · '+(prev.rooms[i]===2?'Safe':b>notes(i)?'Moved!':b===notes(i)?'Tie':'Held'):b+' lights · '+(prev?'Last song '+[3,2,0][(i-prev.peak+3)%3]:'Song hidden')
+ });
+ $('commit').disabled=!reveal&&(left>0||(history.length===4&&Date.now()<grace));
+ $('commit').textContent=result?'Play again':reveal?'Next dive':'Reveal song';
+ $('undo').disabled=!prev;$('clear').disabled=reveal||left===6;
+ $('message').textContent=result==='won'?'All three rooms ashore! The windows light up together.':result?'The tide turned. Undo a dive to try a different split.':reveal?sum(rooms)-sum(prev.rooms)+' crossings this dive · '+(nextPeak()===peak?'Song repeats':names[nextPeak()]+' draws the next song'):prev?'Three notes in '+names[peak]+', two below, silence in the third.':'';
+}
+function nextPeak(){let p=peak;rooms.forEach((v,i)=>{if(v===1&&history.at(-1).rooms[i]===0)p=i});return p}
+$('commit').addEventListener('click',()=>{
+ if(result){start();return}
+ if(reveal){peak=nextPeak();bids=[0,0,0];reveal=false}
+ else{
+ if(sum(bids)!==6||(history.length===4&&Date.now()<grace))return;
+ history.push({rooms:[...rooms],bids:[...bids],peak});
+ rooms=rooms.map((v,i)=>Math.min(2,v+Number(bids[i]>notes(i))));
+ reveal=true;
+ result=sum(rooms)===6?'won':history.length===5?'lost':null
+ }
+ draw()
+});
+$('clear').addEventListener('click',()=>{bids=[0,0,0];draw()});
+$('undo').addEventListener('click',()=>{
+ let h=history.pop();if(!h)return;
+ rooms=h.rooms;bids=h.bids;peak=h.peak;result=null;reveal=false;draw()
+});
+window.__tenx={progress:()=>sum(rooms)/6,ended:()=>result};
+start()
+const timer=setInterval(()=>{
+ if(history.length===4&&!reveal){
+ draw();
+ if(Date.now()<grace)$('commit').textContent='Final dive in '+Math.ceil((grace-Date.now())/1000)+'s'
+ }
+ if(Date.now()>=grace){clearInterval(timer);draw()}
+},250)
+</script>
+</body>
+</html>

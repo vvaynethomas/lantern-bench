@@ -1,0 +1,94 @@
+{
+  "run": "run10",
+  "prompt": "A tax audit conducted by migrating birds",
+  "generated": "2026-12-27T20:51:41.374Z",
+  "elapsed_seconds": 253.9,
+  "built": 10,
+  "passing": 10,
+  "builders": [
+    "claude",
+    "codex"
+  ],
+  "apps": [
+    {
+      "id": "01-cubomania",
+      "title": "Tessera Flyway",
+      "transformation": "cubomania",
+      "mechanic": "delayed-cooperation",
+      "pass": true,
+      "path": "01-cubomania/index.html"
+    },
+    {
+      "id": "02-stripomania",
+      "title": "Double Passage",
+      "transformation": "stripomania",
+      "mechanic": "chain-reaction",
+      "pass": true,
+      "path": "02-stripomania/index.html"
+    },
+    {
+      "id": "03-exquisite-corpse",
+      "title": "Pecking Order: Fold and Fly",
+      "transformation": "exquisite-corpse",
+      "mechanic": "push-luck",
+      "pass": true,
+      "path": "03-exquisite-corpse/index.html"
+    },
+    {
+      "id": "04-cut-up",
+      "title": "Gullet Psalm",
+      "transformation": "cut-up",
+      "mechanic": "word-forge",
+      "pass": true,
+      "path": "04-cut-up/index.html"
+    },
+    {
+      "id": "05-inversion",
+      "title": "Blackout Concourse",
+      "transformation": "inversion",
+      "mechanic": "one-stroke",
+      "pass": true,
+      "path": "05-inversion/index.html"
+    },
+    {
+      "id": "06-language-to-software",
+      "title": "Gander Mill",
+      "transformation": "language-to-software",
+      "mechanic": "maze-rewrite",
+      "pass": true,
+      "path": "06-language-to-software/index.html"
+    },
+    {
+      "id": "07-synaesthesia",
+      "title": "Slingchime",
+      "transformation": "synaesthesia",
+      "mechanic": "orbit-slingshot",
+      "pass": true,
+      "path": "07-synaesthesia/index.html"
+    },
+    {
+      "id": "08-bureaucratisation",
+      "title": "Zero Permanent Occupants",
+      "transformation": "bureaucratisation",
+      "mechanic": "dialogue-tree",
+      "pass": true,
+      "path": "08-bureaucratisation/index.html"
+    },
+    {
+      "id": "09-liquefaction",
+      "title": "The Tidemark Press",
+      "transformation": "liquefaction",
+      "mechanic": "hidden-rule",
+      "pass": true,
+      "path": "09-liquefaction/index.html"
+    },
+    {
+      "id": "10-chimera",
+      "title": "Plume Tide",
+      "transformation": "chimera",
+      "mechanic": "simultaneous-commit",
+      "pass": true,
+      "path": "10-chimera/index.html"
+    }
+  ]
+}

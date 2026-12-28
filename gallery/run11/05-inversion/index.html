@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger of the Hungry Guest</title>
+<style>
+:root{--paper:#e6f1dc;--rule:#b9d3ab;--ink:#1d2a22;--red:#b3261e;--blue:#1f3f8a;--mute:#52665a;--card:#f2f9ea}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Segoe UI",system-ui,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;min-height:100vh;
+background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 23px,var(--rule) 23px,var(--rule) 24px);overflow-x:hidden}
+.page{max-width:680px;margin:0 auto;padding:12px 14px 20px 52px;border-left:2px solid var(--red);margin-left:max(10px,calc(50% - 340px));position:relative;min-width:0}
+@media(max-width:420px){.page{padding-left:40px;padding-right:10px;margin-left:8px}}
+h1{font-size:22px;line-height:28px;margin:4px 0 0;letter-spacing:.02em;text-transform:uppercase}
+.sub{margin:0 0 6px;color:var(--mute)}
+.num,.tab{font-family:ui-monospace,Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:10px;flex-wrap:wrap;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:0;margin:6px 0}
+.stat{flex:1 1 90px;min-width:0}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;text-transform:uppercase;color:var(--mute)}
+.track{display:flex;gap:3px;margin:6px 0}
+.cell{flex:1;height:14px;border:1px solid var(--ink);background:transparent}
+.cell.on{background:var(--blue)}
+.cell.last{background:var(--red)}
+.cap{font-size:12px;color:var(--mute);margin:0}
+.box{background:var(--card);border:1px solid var(--ink);padding:6px 10px;margin:8px 0;position:relative}
+.box h2{font-size:13px;margin:0;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.item{font-size:20px;font-weight:700;margin:0}
+.fits{display:flex;gap:6px;flex-wrap:wrap;margin:0}
+.fit{border:1px solid var(--ink);padding:0 6px;font-size:13px}
+.fit.p{color:var(--blue)}.fit.n{color:var(--red)}
+.riv{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--ink);min-width:0}
+.riv span:first-child{min-width:0}
+.riv small{color:var(--mute)}
+.bidrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+button{font:inherit;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:2px 12px;min-height:40px;cursor:pointer}
+button:hover{background:#fff}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+button.go{background:var(--ink);color:var(--paper);font-weight:700}
+input{font:inherit;width:72px;min-height:40px;text-align:center;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.stamp{position:absolute;right:6px;top:6px;border:3px solid var(--red);color:var(--red);padding:0 8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;transform:rotate(-8deg);opacity:.85;font-size:18px;background:transparent;pointer-events:none}
+.stamp.b{border-color:var(--blue);color:var(--blue)}
+.blot{position:absolute;right:56px;bottom:-6px;width:38px;height:30px;border-radius:55% 45% 60% 40%;background:radial-gradient(circle at 40% 40%,#1b1f4a,#0b0d24);opacity:.78;pointer-events:none}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--ink);padding:0 4px;text-align:left;line-height:24px;white-space:nowrap}
+.scroll{overflow-x:auto}
+th{text-transform:uppercase;font-size:11px;color:var(--mute)}
+details{margin:8px 0}
+summary{cursor:pointer;color:var(--blue)}
+footer{margin-top:14px;font-size:12px;color:var(--mute)}
+.msg{margin:0;min-height:24px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Ledger of the Hungry Guest</h1>
+<p class="sub">Something small is walking toward you, and it is hungry. Bid tickets to feed it what it truly wants.</p>
+
+<div class="stats num">
+<div class="stat"><b id="sRound">1/10</b><span>Round</span></div>
+<div class="stat"><b id="sTix">36</b><span>Tickets</span></div>
+<div class="stat"><b id="sGap">6</b><span>Gap to you</span></div>
+</div>
+<div class="track" id="track"></div>
+<p class="cap">Blue = distance kept. At 0 it reaches you.</p>
+
+<div class="box" id="tellBox">
+<h2 id="faceLbl">Its face</h2>
+<p class="msg" id="tell1"></p>
+<p class="msg" id="tell2"></p>
+</div>
+
+<div class="box" id="lot">
+<h2>On the table</h2>
+<p class="item" id="itemName"></p>
+<p class="fits" id="fits"></p>
+</div>
+
+<div class="box">
+<h2>Paddles</h2>
+<div id="rivals"></div>
+</div>
+
+<div class="box" id="bidBox">
+<div class="bidrow">
+<button id="m5" aria-label="minus five">-5</button>
+<button id="m1" aria-label="minus one">-1</button>
+<input id="bid" type="number" min="0" value="0" inputmode="numeric" aria-label="your bid">
+<button id="p1" aria-label="plus one">+1</button>
+<button id="p5" aria-label="plus five">+5</button>
+</div>
+<div class="bidrow"><button class="go" id="go">Place bid</button><button id="pass">Pass (0)</button></div>
+</div>
+
+<div class="box" id="resBox" hidden>
+<h2>Settled</h2>
+<p class="msg" id="r1"></p>
+<p class="msg" id="r2"></p>
+<p class="msg" id="r3"></p>
+<div class="stamp" id="stamp">Paid</div>
+<div class="blot" id="blot" hidden></div>
+<div class="bidrow"><button class="go" id="next">Next round</button></div>
+</div>
+
+<div class="box" id="endBox" hidden>
+<h2 id="endH">Books closed</h2>
+<p class="msg" id="endT"></p>
+<div class="stamp" id="endStamp">Balanced</div>
+<div class="bidrow"><button class="go" id="again">New ledger</button></div>
+</div>
+
+<details>
+<summary>Rules and rivals</summary>
+<p>Each round one gift is up. You and three rivals bid in secret; the highest bid wins (ties go to you) and the winner pays their bid and hands the gift over. Whoever wins, the gift lands on the guest, so a bad gift in a rival's hands still hurts you.</p>
+<p>The guest wants one of three things: Hungry, Lonely or Sleepy. It changes its mind every three rounds. Each gift shows how it fits each want (+ helps, - hurts). A fit moves the gap by that much; every round it also creeps one step closer. Survive ten rounds.</p>
+<p><b>Auntie Loam</b> bids high on what truly suits the guest. <b>Mr. Hollow</b> bids high on what would hurt it. <b>Cousin Pip</b> only wants sweets. Their eagerness is shown before you bid. The reaction after each gift tells you more.</p>
+<p>Keys: left/right change the bid, Enter places it, Enter again moves on.</p>
+</details>
+
+<div class="box">
+<h2>Ledger</h2>
+<div class="scroll"><table class="num"><thead><tr><th>#</th><th>Gift</th><th>Taken</th><th>Paid</th><th>Fit</th><th>Gap</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+
+<footer>Seed TX-COSMIC-HORRO · transformation: inversion · mechanic: bidding against characters</footer>
+</div>
+<script>
+(function(){
+document.title='Ledger of the Hungry Guest';
+var MOODS=['Hungry','Lonely','Sleepy'];
+var ITEMS=[
+{n:'Marzipan cake',f:[2,0,-2],sweet:true},
+{n:'Pass-the-parcel',f:[-2,2,0],sweet:false},
+{n:'Lullaby box',f:[0,-2,2],sweet:false},
+{n:'Bag of boiled sweets',f:[2,-1,-1],sweet:true},
+{n:'Hide and seek',f:[-1,2,-1],sweet:false},
+{n:'Wool blanket',f:[-1,-1,2],sweet:false}];
+var TELLS=[
+['its stomach rumbles like a far train','it licks the frosting off the air','it counts the plates twice'],
+['it waves at an empty chair','it hums, then looks right at you','it stands too near the door'],
+['its eyes close for too long','it leans on the wall and melts','it yawns wider than its jaw']];
+var REACT={2:'purrs, a sound like a tide going out.',1:'tilts its head, pleased.',0:'blinks slowly. Nothing changes.','-1':'flinches.','-2':'hisses; the lamps gutter.'};
+var ROUNDS=10,MAXGAP=8;
+var S={};
+function $(i){return document.getElementById(i)}
+function rnd(n){return Math.floor(Math.random()*n)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+function newGame(){
+S={round:1,tix:36,gap:6,mood:0,faceLeft:3,item:0,tells:[],bids:{},phase:'bid',rows:[],end:null,done:0};
+S.mood=0;
+startRound();
+}
+function noisy(v){return Math.max(1,v+rnd(3)-1)}
+function startRound(){
+if(S.faceLeft===0){var m;do{m=rnd(3)}while(m===S.mood);S.mood=m;S.faceLeft=3;S.newFace=true}else S.newFace=false;
+S.faceLeft--;
+S.item=S.round===1?0:rnd(ITEMS.length);
+var it=ITEMS[S.item],f=it.f[S.mood];
+var lo=[2,5,3,2,1],ho=[2,5,3,2,1];
+var loam=[1,2,3,5,7][f+2];
+var hollow=[7,5,3,2,1][f+2];
+var pip=it.sweet?6:2;
+if(S.round===1){S.bids={Loam:loam,Pip:pip,Hollow:hollow}}
+else S.bids={Loam:noisy(loam),Pip:noisy(pip),Hollow:noisy(hollow)};
+var own=[0,1,2].map(function(k){return TELLS[S.mood][k]});
+var t1=own[rnd(3)];
+var dm;do{dm=rnd(3)}while(dm===S.mood);
+var t2=TELLS[dm][rnd(3)];
+if(S.round===1){t2=own[(own.indexOf(t1)+1)%3]}
+S.tells=Math.random()<.5?[t1,t2]:[t2,t1];
+S.phase='bid';
+}
+function lean(b){return b>=6?'reaching':b>=4?'keen':b>=2?'idle':'recoiling'}
+function renderTrack(){
+var tr=$('track');tr.textContent='';
+for(var i=0;i<MAXGAP;i++){var c=document.createElement('div');c.className='cell'+(i<S.gap?' on':'')+(i===S.gap-1&&S.gap>0?' last':'');tr.appendChild(c)}
+}
+function render(){
+$('sRound').textContent=Math.min(S.round,ROUNDS)+'/'+ROUNDS;
+$('sTix').textContent=S.tix;
+$('sGap').textContent=S.gap;
+renderTrack();
+var it=ITEMS[S.item];
+$('faceLbl').textContent=S.newFace&&S.round>1?'A new face (it has changed its mind)':'Its face';
+$('tell1').textContent='• '+S.tells[0];
+$('tell2').textContent='• '+S.tells[1];
+$('itemName').textContent=it.n;
+var fz=$('fits');fz.textContent='';
+it.f.forEach(function(v,k){var s=document.createElement('span');s.className='fit num '+(v>0?'p':v<0?'n':'');s.textContent=MOODS[k]+' '+(v>0?'+'+v:v===0?'0':v);fz.appendChild(s)});
+var rv=$('rivals');rv.textContent='';
+[['Loam','Auntie Loam','reads the guest'],['Pip','Cousin Pip','sweet tooth'],['Hollow','Mr. Hollow','wants it hurt']].forEach(function(r){
+var d=document.createElement('div');d.className='riv';
+var a=document.createElement('span');a.textContent=r[1]+' ';var sm=document.createElement('small');sm.textContent=S.phase==='bid'?'':'';a.appendChild(sm);
+var b=document.createElement('span');b.className='num';
+b.textContent=S.phase==='bid'?lean(S.bids[r[0]]):('bid '+S.bids[r[0]]);
+d.appendChild(a);d.appendChild(b);rv.appendChild(d)});
+var bidding=S.phase==='bid'&&!S.end;
+$('bidBox').hidden=!bidding;
+$('lot').hidden=!!S.end;
+$('tellBox').hidden=!!S.end;
+$('resBox').hidden=S.phase!=='result'||!!S.end;
+$('endBox').hidden=!S.end;
+var inp=$('bid');inp.max=S.tix;
+if(bidding){inp.value=clamp(parseInt(inp.value,10)||0,0,S.tix)}
+var tb=$('rows');tb.textContent='';
+S.rows.forEach(function(r,i){var tr=document.createElement('tr');r.forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});tb.appendChild(tr)});
+}
+function setBid(v){var inp=$('bid');inp.value=clamp(Math.round(v)||0,0,S.tix)}
+function curBid(){return clamp(parseInt($('bid').value,10)||0,0,S.tix)}
+function place(){
+if(S.phase!=='bid'||S.end)return;
+var b=curBid();
+var names={Loam:'Auntie Loam',Pip:'Cousin Pip',Hollow:'Mr. Hollow'};
+var top='Loam',tv=-1;
+['Loam','Pip','Hollow'].forEach(function(k){if(S.bids[k]>tv){tv=S.bids[k];top=k}});
+var it=ITEMS[S.item],f=it.f[S.mood];
+var you=b>0&&b>=tv;
+var winner=you?'You':names[top];
+var paid=you?b:tv;
+if(you)S.tix-=b;
+var gap0=S.gap;
+S.gap=clamp(S.gap+f,0,MAXGAP);
+S.gap=Math.max(0,S.gap-1);
+S.done=S.round;
+var fs=f>0?'+'+f:''+f;
+S.rows.push([S.round,it.n,you?'you':top,paid,fs,S.gap]);
+$('r1').textContent=(you?'You paid '+b+' tickets for the ':winner+' took the ')+it.n+(you?'.':' for '+paid+'.');
+$('r2').textContent='The guest '+REACT[f]+' Gap '+gap0+' to '+S.gap+' (gift '+fs+', creep -1).';
+$('r3').textContent=f>0?'':f<0?'A wrong gift. The ledger has been corrected in ink.':'';
+var st=$('stamp');
+st.textContent=you?'Paid':'Lost bid';
+st.className='stamp'+(you?' b':'');
+$('blot').hidden=!(f<0);
+S.phase='result';
+if(S.gap<=0){S.end='lost'}
+else if(S.round>=ROUNDS){S.end='won'}
+if(S.end){
+var won=S.end==='won';
+$('endH').textContent=won?'Books balanced':'Overdue';
+$('endT').textContent=won?'Ten rounds, and it never reached you. Tickets left: '+S.tix+'. Try spending fewer for the same gap.':'It reached you in round '+S.round+'. Watch which paddles lean, and what the face shows. Deny harmful gifts too.';
+var es=$('endStamp');es.textContent=won?'Balanced':'Overdue';es.className='stamp'+(won?' b':'');
+}
+render();
+if(!S.end)$('next').focus();else $('again').focus();
+}
+function next(){
+if(S.phase!=='result'||S.end)return;
+S.round++;
+startRound();
+setBid(Math.min(4,S.tix));
+render();
+$('go').focus();
+}
+$('m1').addEventListener('click',function(){setBid(curBid()-1)});
+$('m5').addEventListener('click',function(){setBid(curBid()-5)});
+$('p1').addEventListener('click',function(){setBid(curBid()+1)});
+$('p5').addEventListener('click',function(){setBid(curBid()+5)});
+$('go').addEventListener('click',place);
+$('pass').addEventListener('click',function(){setBid(0);place()});
+$('next').addEventListener('click',next);
+$('again').addEventListener('click',function(){newGame();setBid(4);render();$('go').focus()});
+$('bid').addEventListener('input',function(){setBid(curBid())});
+document.addEventListener('keydown',function(e){
+var t=e.target;
+if(e.key==='Enter'&&t&&t.tagName==='BUTTON')return;
+if(e.key==='Enter'){e.preventDefault();if(S.end)return;if(S.phase==='bid')place();else next()}
+else if(e.key==='ArrowRight'&&S.phase==='bid'&&t.tagName!=='INPUT'){setBid(curBid()+1)}
+else if(e.key==='ArrowLeft'&&S.phase==='bid'&&t.tagName!=='INPUT'){setBid(curBid()-1)}
+});
+window.__tenx={
+progress:function(){if(S.end==='won')return 1;return clamp(S.done/ROUNDS,0,1)*0.98},
+ended:function(){return S.end||null}
+};
+newGame();setBid(4);render();
+})();
+</script>
+</body>
+</html>

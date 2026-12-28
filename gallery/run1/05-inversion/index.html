@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return to Sender: The Grudge Keeper's Dodge</title>
+<style>
+:root{--paper:#f4ecd8;--ink:#1b1a17;--red:#b3261e;--dim:#7a7260}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 14px}
+h1{font-size:1.25rem;margin:4px 0 2px;text-align:center;letter-spacing:.04em;text-transform:uppercase;border-bottom:3px double var(--ink);padding-bottom:4px;width:100%;max-width:420px}
+.sub{font-style:italic;color:var(--dim);font-size:.85rem;margin:2px 0 8px;text-align:center}
+.hud{display:flex;justify-content:space-between;width:100%;max-width:420px;font-size:.95rem;margin-bottom:6px;font-variant-numeric:tabular-nums}
+#wrap{position:relative;width:100%;max-width:420px}
+canvas{display:block;width:100%;height:auto;border:3px solid var(--ink);background:var(--paper);touch-action:none;cursor:crosshair}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(244,236,216,.9);font-size:1rem;line-height:1.4}
+#msg h2{margin:0 0 8px;font-size:1.5rem}
+#msg p{margin:4px 0}
+button{font:inherit;background:var(--ink);color:var(--paper);border:0;padding:12px 20px;margin-top:12px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;min-height:44px}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#refuse{width:100%;max-width:420px;margin-top:8px;background:var(--red)}
+footer{margin-top:14px;font-size:.78rem;color:var(--dim);text-align:center}
+</style>
+</head>
+<body>
+<h1>Dead Letter Office, Inverted</h1>
+<div class="sub">The apologies were never sent. Now they're coming for you.</div>
+<div class="hud"><span id="tm">Held out: 0.0s</span><span id="gr">Grudges: 0</span><span id="bs">Best: 0</span></div>
+<div id="wrap">
+<canvas id="c" width="360" height="460" tabindex="0" aria-label="Game field"></canvas>
+<div id="msg">
+<h2>Keep Your Grudge</h2>
+<p>You are an ink blot. Unsent apologies have been posted, and they're homing in on you. If one reaches you, you're forgiven. Disgusting.</p>
+<p>Move: mouse, touch-drag, or arrow keys / WASD.<br>Collect red <b>grudges</b> to earn Refusals.<br>Refuse (Space / button) stamps nearby letters RETURNED.</p>
+<button id="go">Begin</button>
+</div>
+</div>
+<button id="refuse" type="button">Refuse to Accept (Space) x<span id="ch">0</span></button>
+<footer>Seed TX-A-POSTAL-SER · transformation: inversion</footer>
+<script>
+(function(){
+document.title="Return to Sender: The Grudge Keeper's Dodge";
+var cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+var msg=document.getElementById('msg'),go=document.getElementById('go'),refBtn=document.getElementById('refuse');
+var elT=document.getElementById('tm'),elG=document.getElementById('gr'),elB=document.getElementById('bs'),elC=document.getElementById('ch');
+var WORDS=["sorry","I was wrong","forgive me","my fault","I miss you","please read this","I should have called","can we talk","I'm so sorry","I didn't mean it"];
+var best=0;try{best=+localStorage.getItem('dlo_best')||0}catch(e){}
+elB.textContent='Best: '+best;
+var state='title',p,letters,tokens,stamps,t,spawnT,tokT,grudges,charges,keys={},target=null,shake=0,actx=null;
+function beep(f,d,ty){if(!actx)return;try{var o=actx.createOscillator(),g=actx.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function reset(){p={x:W/2,y:H/2,r:10,vx:0,vy:0};letters=[];tokens=[];stamps=[];t=0;spawnT=0;tokT=2;grudges=0;charges=1;target=null;shake=0;spawn();spawn()}
+function spawn(){var s=Math.floor(Math.random()*4),x,y;
+if(s==0){x=-20;y=Math.random()*H}else if(s==1){x=W+20;y=Math.random()*H}else if(s==2){x=Math.random()*W;y=-20}else{x=Math.random()*W;y=H+20}
+letters.push({x:x,y:y,vx:0,vy:0,w:WORDS[Math.floor(Math.random()*WORDS.length)],away:0,rot:0})}
+function start(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}reset();state='play';msg.style.display='none';cv.focus();beep(440,.1)}
+function refuse(){if(state!=='play'||charges<=0)return;charges--;var n=0;
+letters.forEach(function(l){var dx=l.x-p.x,dy=l.y-p.y,d=Math.hypot(dx,dy)||1;if(d<150){l.vx=dx/d*320;l.vy=dy/d*320;l.away=2;n++;stamps.push({x:l.x,y:l.y,a:1,r:(Math.random()-.5)*.6})}});
+shake=n?6:0;beep(n?160:90,.2,'sawtooth')}
+function end(){state='over';var sc=Math.round(t*10+grudges*50);var nb=sc>best;if(nb){best=sc;try{localStorage.setItem('dlo_best',best)}catch(e){}}elB.textContent='Best: '+best;
+beep(660,.5,'sine');
+msg.style.display='flex';msg.innerHTML='<h2>You Have Been Forgiven</h2><p>A letter reached you. You read it. You felt something.</p><p>Held out <b>'+t.toFixed(1)+'s</b>, hoarded <b>'+grudges+'</b> grudges.<br>Score <b>'+sc+'</b>'+(nb?' — a new record of pettiness':'')+'</p><button id="go2">Hold a grudge again</button>';
+document.getElementById('go2').onclick=start}
+function update(dt){
+t+=dt;
+var ax=0,ay=0;if(keys.l)ax--;if(keys.r)ax++;if(keys.u)ay--;if(keys.d)ay++;
+var sp=170;
+if(ax||ay){var m=Math.hypot(ax,ay);p.x+=ax/m*sp*dt;p.y+=ay/m*sp*dt;target=null}
+else if(target){var dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy);if(d>3){var s=Math.min(sp*dt,d);p.x+=dx/d*s;p.y+=dy/d*s}}
+p.x=Math.max(p.r,Math.min(W-p.r,p.x));p.y=Math.max(p.r,Math.min(H-p.r,p.y));
+spawnT+=dt;var iv=Math.max(1.1,3.5-t*0.04);if(spawnT>iv){spawnT=0;spawn()}
+tokT-=dt;if(tokT<=0&&tokens.length<2){tokT=3+Math.random()*3;tokens.push({x:30+Math.random()*(W-60),y:30+Math.random()*(H-60),life:9})}
+var speed=60+Math.min(t*1.2,70);
+for(var i=0;i<letters.length;i++){var l=letters[i];
+if(l.away>0){l.away-=dt;l.vx*=.96;l.vy*=.96}else{var dx=p.x-l.x,dy=p.y-l.y,d=Math.hypot(dx,dy)||1;l.vx+=(dx/d*speed-l.vx)*1.6*dt;l.vy+=(dy/d*speed-l.vy)*1.6*dt}
+l.x+=l.vx*dt;l.y+=l.vy*dt;l.rot=Math.sin(t*3+i)*.2;
+if(l.away<=0&&Math.hypot(p.x-l.x,p.y-l.y)<p.r+9){end();return}}
+for(var j=tokens.length-1;j>=0;j--){var k=tokens[j];k.life-=dt;if(k.life<=0){tokens.splice(j,1);continue}
+if(Math.hypot(p.x-k.x,p.y-k.y)<p.r+9){tokens.splice(j,1);grudges++;if(charges<3)charges++;beep(880,.12,'triangle')}}
+for(var q=stamps.length-1;q>=0;q--){stamps[q].a-=dt*.5;if(stamps[q].a<=0)stamps.splice(q,1)}
+if(shake>0)shake-=dt*20;
+elT.textContent='Held out: '+t.toFixed(1)+'s';elG.textContent='Grudges: '+grudges;elC.textContent=charges}
+function draw(){
+ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#f4ecd8';ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='rgba(27,26,23,.08)';ctx.lineWidth=1;for(var y=20;y<H;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+if(!p)return;
+if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+stamps.forEach(function(s){ctx.save();ctx.globalAlpha=Math.max(0,s.a);ctx.translate(s.x,s.y);ctx.rotate(s.r);ctx.strokeStyle='#b3261e';ctx.fillStyle='#b3261e';ctx.lineWidth=2;ctx.strokeRect(-36,-10,72,20);ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.fillText('RETURNED',0,4);ctx.restore()});
+tokens.forEach(function(k){ctx.globalAlpha=k.life<2?(Math.sin(t*20)>0?1:.3):1;ctx.fillStyle='#b3261e';ctx.beginPath();ctx.arc(k.x,k.y,8,0,7);ctx.fill();ctx.fillStyle='#f4ecd8';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillText('!',k.x,k.y+3.5);ctx.globalAlpha=1});
+letters.forEach(function(l){ctx.save();ctx.translate(l.x,l.y);ctx.rotate(l.rot);ctx.globalAlpha=l.away>0?.45:1;
+ctx.fillStyle='#fffdf5';ctx.strokeStyle='#1b1a17';ctx.lineWidth=1.5;ctx.fillRect(-11,-7,22,14);ctx.strokeRect(-11,-7,22,14);
+ctx.beginPath();ctx.moveTo(-11,-7);ctx.lineTo(0,2);ctx.lineTo(11,-7);ctx.stroke();
+ctx.fillStyle='#b3261e';ctx.fillRect(4,2,5,4);
+ctx.rotate(-l.rot);ctx.fillStyle='#1b1a17';ctx.font='italic 11px Georgia';ctx.textAlign='center';ctx.fillText(l.w,0,-13);ctx.restore()});
+ctx.fillStyle='#1b1a17';ctx.beginPath();var wob=Math.sin(t*6)*1.2;ctx.ellipse(p.x,p.y,p.r+wob,p.r-wob*.5,0,0,7);ctx.fill();
+ctx.beginPath();ctx.arc(p.x-3,p.y-2,2,0,7);ctx.arc(p.x+3,p.y-2,2,0,7);ctx.fillStyle='#f4ecd8';ctx.fill();
+ctx.beginPath();ctx.moveTo(p.x-4,p.y+4);ctx.lineTo(p.x+4,p.y+4);ctx.strokeStyle='#f4ecd8';ctx.lineWidth=1.5;ctx.stroke()}
+var last=0;
+function loop(ts){var dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(state==='play')update(dt);draw();requestAnimationFrame(loop)}
+function setT(e){var r=cv.getBoundingClientRect();target={x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+cv.addEventListener('pointerdown',function(e){setT(e);cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.buttons)setT(e)});
+window.addEventListener('keydown',function(e){var k=e.key;
+if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=1;else if(k==='ArrowRight'||k==='d'||k==='D')keys.r=1;else if(k==='ArrowUp'||k==='w'||k==='W')keys.u=1;else if(k==='ArrowDown'||k==='s'||k==='S')keys.d=1;
+else if(k===' '){if(state==='play'){refuse();e.preventDefault()}}
+else if(k==='Enter'&&state!=='play'){start();return}
+else return;
+if(k.indexOf('Arrow')===0)e.preventDefault()});
+window.addEventListener('keyup',function(e){var k=e.key;
+if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=0;else if(k==='ArrowRight'||k==='d'||k==='D')keys.r=0;else if(k==='ArrowUp'||k==='w'||k==='W')keys.u=0;else if(k==='ArrowDown'||k==='s'||k==='S')keys.d=0});
+go.onclick=start;refBtn.onclick=function(){refuse()};
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

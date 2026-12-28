@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sob &amp; Sons</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#101015;--red:#ed3028;--blue:#1261df;--yellow:#ffdf19}
+body{margin:0;background:#ffdf19 radial-gradient(#ebae17 1.4px,transparent 1.6px) 0 0/7px 7px;color:var(--ink);font: bold 16px Arial,sans-serif}
+main{max-width:1000px;margin:auto;padding:18px}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font:italic 1000 clamp(34px,7vw,76px)/1 'Arial Black',Arial,sans-serif;letter-spacing:-.075em;margin:0 0 12px;transform:rotate(-3deg);text-shadow:3px 3px white}
+label,b,small,footer,.mono,summary{font:bold 14px 'Courier New',monospace}
+.badge{background:var(--ink);color:white;padding:8px 12px;transform:rotate(2deg);text-align:center}
+.grid{display:grid;grid-template-columns:40% 1fr;gap:13px}
+section,article,details{border:4px solid;background:white;box-shadow:5px 5px var(--ink);min-width:0}
+section{display:flex;flex-direction:column}
+.art{background:var(--blue);position:relative;overflow:hidden;flex:1;min-height:285px}
+svg{width:100%;height:100%;position:absolute;inset:0}
+.bubble{position:absolute;top:4%;left:4%;background:white;border:3px solid;border-radius:50%;padding:14px;width:60%;text-align:center;font:bold italic 17px Arial}
+.bubble:after{content:"";position:absolute;bottom:-13px;left:60%;width:16px;height:18px;background:white;transform:skew(35deg) rotate(16deg);border:solid;border-width:0 3px 3px 0}
+.claim{padding:16px;border-top:4px solid}
+h2{margin:6px 0;font:italic 1000 30px/1 Arial;letter-spacing:-1px;text-transform:uppercase}
+#meter{display:flex;gap:4px;margin:14px 0}
+#meter span{flex:1;text-align:center;padding:7px 0;border:2px solid var(--ink);background:#eee;position:relative}
+#meter .wet{background:var(--blue);color:white}
+#meter .goal{outline:4px solid var(--red);z-index:1}
+#meter .forecast:after{content:"?";position:absolute;top:-17px;left:0;right:0;color:black;text-shadow:1px 1px white}
+article{padding:20px;background:repeating-linear-gradient(white 0 29px,#e4eafa 29px 30px)}
+p{margin:12px 0}
+.bank{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:7px 0 17px}
+button{cursor:pointer;border:3px solid var(--ink);background:white;color:var(--ink);font:1000 italic 21px Arial;box-shadow:3px 3px var(--ink);padding:10px 2px;touch-action:manipulation}
+button small{display:block;margin-top:4px}
+button:active,button[aria-pressed=true]{box-shadow:none;transform:translate(3px,3px)}
+button:focus-visible,summary:focus-visible{outline:4px dashed #8a25c1;outline-offset:3px}
+#roots button{background:var(--blue);color:white}
+#tails button{background:var(--yellow)}
+.bank button[aria-pressed=true]{background:var(--ink)!important;color:white}
+.output{border:3px solid;background:white;text-align:center;padding:12px 0;transform:rotate(-1deg)}
+#word{font:italic 1000 clamp(29px,4vw,44px)/1.1 Arial;letter-spacing:-.05em}
+#status{min-height:40px;font-size:16px;margin:15px 0 4px}
+.actions button{flex:1;background:var(--red);color:white;text-shadow:2px 2px black}
+.actions #undo{flex:0 0 25%;background:white;color:black;text-shadow:none;font-size:16px}
+button:disabled{opacity:.55;cursor:default}
+details{margin:16px 0;padding:10px 14px;box-shadow:3px 3px}
+summary{cursor:pointer}
+footer{text-align:center;font-size:12px}
+@media(max-width:700px){
+main{padding:10px}.grid{grid-template-columns:1fr;gap:10px}
+.art{min-height:143px}.bubble{font-size:14px;width:41%;padding:10px 5px}
+svg{width:74%;left:28%;height:130%;top:-21%}
+.claim,article{padding:10px}
+h2{font-size:23px}h1{margin-bottom:8px}.badge{font-size:12px;padding:5px}
+button{font-size:17px;padding:6px 0}.bank{gap:6px;margin:4px 0 10px}
+#meter{margin:12px 0 7px}#meter span{padding:3px}
+p{margin:7px 0;font-size:15px}.output{padding:5px}#status{margin:9px 0 0;font-size:14px;min-height:34px}
+small,.mono{font-size:12px}details{margin:12px 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>SOB &amp; SONS</h1><div class="badge mono">MUNICIPAL<br>GLASSHOUSE</div></header>
+<div class="grid">
+<section>
+<div class="art">
+<svg viewBox="0 0 360 335" role="img" aria-label="A storm cloud in a red necktie crying on the glasshouse">
+<defs>
+<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#10359a"/></pattern>
+<pattern id="shade" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#7298db"/></pattern>
+</defs>
+<path fill="url(#dots)" d="M-100-100H500V500H-100Z"/>
+<g stroke="#101015" stroke-width="5" stroke-linejoin="round">
+<path fill="#ffdf19" d="M35 176L-12 106 68 141 44 67 145 129 183 40 200 92 307 7 284 113 384 62 326 169 388 188 299 210 333 288 221 237 178 309 129 232 18 284 62 211-30 223Z"/>
+<path fill="white" d="M91 206C20 208 19 127 84 124Q88 78 148 93C178 28 270 43 274 111C354 96 365 202 297 206Z"/>
+<path fill="url(#shade)" stroke="none" d="M46 165Q84 205 118 166Q154 206 216 178Q309 206 338 152Q344 198 297 203H90Q50 203 46 165"/>
+<path fill="#ed3028" d="M161 206H205L191 228 207 270 181 292 158 268 175 228Z"/>
+<path d="M175 228H191M121 132L164 114M209 114L250 132M165 181Q185 155 209 181" fill="none" stroke-width="9" stroke-linecap="round"/>
+<path d="M128 143Q146 156 162 137M210 137Q228 156 246 143" fill="none"/>
+<path fill="#53ceff" d="M140 151Q111 187 137 189Q159 188 140 151M235 151Q214 187 238 189Q261 186 235 151M120 215Q90 251 117 252Q138 252 120 215M255 214Q234 246 255 246Q275 246 255 214"/>
+<path fill="#8feaff" d="M-20 323L66 261H139L211 323 285 263H351L416 323V359H-20Z"/>
+<path d="M66 261L139 323H-20M285 263L351 323H211M103 261L175 323M319 263L385 323M31 288H169M252 292H383M66 261V340M285 263V340" fill="none"/>
+</g>
+</svg>
+<div class="bubble" id="speech">I hail. You make amends.</div>
+</div>
+<div class="claim">
+<div class="row mono"><span id="case"></span><span id="queue"></span></div>
+<h2 id="crop"></h2>
+<div class="row"><span id="water"></span><span id="target"></span></div>
+<div id="meter"></div>
+<div id="next" class="mono"></div>
+</div>
+</section>
+<article>
+<div class="row mono"><span>FORM 6-B / HAIL RELIEF</span><span id="count"></span></div>
+<p>Join two fragments to hit the red water mark.</p>
+<b>01 / REMORSE · TEARS ADD WATER</b>
+<div id="roots" class="bank"></div>
+<b>02 / REPAIR · SUN DRIES IT UP</b>
+<div id="tails" class="bank"></div>
+<div class="output" aria-live="polite"><div id="word">____ + ____</div><div id="math" class="mono"></div></div>
+<div id="status" role="status"></div>
+<div class="actions"><button id="undo">UNDO</button><button id="stamp">STAMP!</button></div>
+</article>
+</div>
+<details><summary>OPERATING CODE + KEYS</summary>
+<p>The director flattened eight beds. Each stamped word rains tears, then evaporates water. All beds share one tank. Only the final level counts. Outside 0–6, the press locks.</p>
+<p>Hit a mark exactly to release that claim. Other stamps change the tank and leave the claim open. After a release, the next bed inherits the water. Its insurer also rejects the same remorse root as insincere until a different word is stamped.</p>
+<p>Clear all eight in as few stamps as possible. Ten earns a pension. Undo refunds a stamp, even after closing.</p>
+<p>1–4 select remorse, Q W E R select repair, Enter stamps from a fragment, Z undoes. Tab and Space also work.</p>
+</details>
+<footer>Seed TX-AN-APOLOGY-F · transformation: bureaucratisation · mechanic: word forging</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const roots=['OWN','RUE','SOB','WAIL'],tails=['PAY','LIT','RAY','BLAZE'];
+const beds=[['Bent tulips',4],['Bruised peas',5],['Split cacti',1],['Dented rice',6],['Shredded sage',4],['Punctured leeks',1],['Cracked aloe',3],['Flattened lilies',6]];
+const lines=['I hail. You make amends.','Peas demand damages.','Keep the tears brief.','Flooding authorized!','Sage has retained counsel.','No leaks on this form.','Dry eyes, please.','One last outburst.','I regret the paperwork.'];
+let i=0,water=2,ban=-1,a=-1,b=-1,historyLog=[],note='';
+window.__tenx={progress:()=>i/beds.length,ended:()=>i===beds.length?'won':null};
+function select(root,n){
+ if(i===beds.length)return;
+ if(root)a=n;else b=n;
+ note='';render();
+}
+function bank(id,list,root){
+ list.forEach((s,n)=>{
+ const btn=document.createElement('button');
+ btn.innerHTML=s+'<small>'+(root?'+':'-')+n+'</small>';
+ btn.addEventListener('click',()=>select(root,n));
+ $(id).append(btn);
+ });
+}
+bank('roots',roots,true);bank('tails',tails,false);
+function valid(){return a>=0&&b>=0&&a!==ban&&water+a-b>=0&&water+a-b<=6}
+function render(){
+ const done=i===beds.length,goal=beds[i]?.[1],ready=a>=0&&b>=0,v=water+a-b;
+ $('speech').textContent=lines[i];
+ $('case').textContent=done?'QUEUE CLOSED':'CLAIM 0'+(i+1);
+ $('queue').textContent=i+'/8 RELEASED';
+ $('crop').textContent=done?'Relief granted!':beds[i][0];
+ $('water').textContent='Tank '+water;
+ $('target').textContent=done?'?': 'Required '+goal;
+ $('meter').replaceChildren();
+ for(let n=0;n<=6;n++){
+ const el=document.createElement('span');el.textContent=n;
+ el.className=(n<=water?'wet ':'')+(goal===n?'goal ':'')+(ready&&n===v?'forecast':'');
+ $('meter').append(el);
+ }
+ $('next').textContent=beds[i+1]?'NEXT / '+beds[i+1].join(' · '):done?'ALL BEDS COMPENSATED':'FINAL CLAIM';
+ $('count').textContent=historyLog.length+' STAMPS';
+ for(const [id,k] of [['roots',a],['tails',b]]){
+ Array.from($(id).children).forEach((btn,n)=>{
+ btn.disabled=done;btn.setAttribute('aria-pressed',n===k);
+ if(id==='roots')btn.lastChild.textContent=n===ban?'BARRED':'+'+n;
+ });
+ }
+ $('word').textContent=done?'PAID IN FULL':(roots[a]||'____')+(ready?'':' + ')+(tails[b]||'____');
+ $('math').textContent=done?historyLog.length+' STAMPS / PAR 10':water+' + '+(a<0?'?':a)+' - '+(b<0?'?':b)+' = '+(ready?v:'?');
+ $('status').textContent=done?(historyLog.length<=10?'Pension granted. Enjoy your paid drizzle.':'Shift complete. Try ten stamps for a pension.'):
+ note||(a===ban&&ban>=0?'Copied remorse. Choose another root.':!ready?(ban>=0?roots[ban]+' barred for one stamp.':'Clear eight claims in ten stamps for a pension.'):!valid()?'Tank limit 0–6. Adjust a fragment.':v===goal?'Exact! Release this claim.':'Tank only. Claim stays open.');
+ $('stamp').disabled=!done&&!valid();
+ $('stamp').textContent=done?'NEW SHIFT':valid()&&v!==goal?'STAMP · TANK ONLY':'STAMP!';
+ $('undo').disabled=!historyLog.length;
+}
+function stamp(){
+ if(i===beds.length){i=0;water=2;ban=-1;historyLog=[];note='';render();return}
+ if(!valid())return;
+ historyLog.push({i,water,ban,a,b});
+ water+=a-b;
+ const word=roots[a]+tails[b];
+ if(water===beds[i][1]){
+ i++;ban=a;note=word+' approved! '+roots[a]+' barred for one stamp.';
+ }else{ban=-1;note=word+' filed. Tank now '+water+'. Claim still open.'}
+ a=b=-1;render();
+}
+function undo(){
+ if(!historyLog.length)return;
+ ({i,water,ban,a,b}=historyLog.pop());note='';render();
+}
+$('stamp').addEventListener('click',stamp);
+$('undo').addEventListener('click',undo);
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ const k=e.key.toLowerCase();
+ if(k.length===1&&'1234qwer'.includes(k)){
+ const n='1234qwer'.indexOf(k);select(n<4,n%4);
+ $(n<4?'roots':'tails').children[n%4].focus();
+ }else if(k==='z')undo();
+ else if(k==='enter'&&e.target.closest('.bank')){e.preventDefault();if(i<beds.length)stamp()}
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Low Tide Bellworks</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:white;color:#15242d;font:16px Arial,Helvetica,sans-serif}
+main{width:min(790px,94%);margin:22px auto}
+header,.bar,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:4px solid;padding-bottom:15px}
+h1{font-size:clamp(24px,5vw,42px);letter-spacing:-.055em;margin:4px 0 0}
+small,.tag{font:bold 11px Arial;letter-spacing:1.4px;text-transform:uppercase}
+.mark{background:#15242d;color:white;padding:10px;font-weight:bold;text-align:center;min-width:74px}
+.mark strong{display:block;font-size:23px}
+p{line-height:1.4;margin:14px 0}
+.bar{background:#eff3f5;padding:12px;font-size:14px}
+#sky{font-weight:bold}
+svg{display:block;width:100%;max-height:305px;margin:auto}
+path,circle{stroke-linejoin:round;stroke-linecap:round}
+.track{fill:none;stroke-width:10}
+.dot{fill:white;stroke-width:4}
+text{font:bold 17px Arial;fill:#15242d;text-anchor:middle}
+.num{font-size:23px}
+.line{padding:10px 0;border-bottom:2px solid}
+#stock{font-weight:bold;white-space:nowrap}
+.row{border-bottom:1px solid #cad3d7;padding:9px 0}
+.word{flex:1;font-size:15px}
+.word b{display:block;font-size:18px;color:var(--c)}
+.badge{background:var(--c);color:white;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-weight:bold}
+button{border:2px solid #15242d;background:white;color:inherit;font:bold 21px Arial;cursor:pointer;min-height:44px;min-width:44px;touch-action:manipulation}
+button:enabled:hover{background:#def4f2;color:#142833}
+button:disabled{opacity:.32;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid #9562f8;outline-offset:2px}
+output{font-size:21px;font-weight:bold;width:22px;text-align:center}
+#cast{background:#15242d;color:white;font-size:17px;width:100%;margin-top:12px;padding:13px}
+#cast:enabled:hover{background:#006e68}
+#news{font-size:15px;font-weight:bold}
+summary{cursor:pointer;padding:12px 0;font-weight:bold}
+details{font-size:14px}
+footer{border-top:1px solid #cad3d7;padding-top:12px;color:#53636b;font-size:12px;line-height:1.5}
+@media(max-width:520px){main{margin:12px auto}.word{font-size:13px}.word b{font-size:16px}.row{gap:5px}.bar{font-size:13px}.badge{width:26px;height:26px}small,.tag{font-size:10px;letter-spacing:.8px}p{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>Subsea foundry &nbsp; / &nbsp; Depth −84 m</small><h1>Low Tide Bellworks</h1></div><div class="mark"><small>Chimes</small><strong id="score">0 / 9</strong></div></header>
+<p id="story">The storm flooded a village, and we cast its amends into bells. Split 7 beats to outshout its excuses on each line.</p>
+<div class="bar"><span id="sky"></span><span id="habit"></span></div>
+<svg viewBox="0 0 460 205" role="img" aria-label="Three voice lines. Your beats on the left, the storm's hidden beats on the right.">
+<g id="rails"></g>
+<g fill="white" stroke="#15242d" stroke-width="4">
+<rect x="22" y="70" width="24" height="65" rx="12"/>
+<rect x="414" y="70" width="24" height="65" rx="12"/>
+</g>
+<g fill="#15242d" id="ports"></g>
+<text x="35" y="56">You</text><text x="424" y="56">Storm</text>
+</svg>
+<div class="line"><span class="tag" id="round"></span><span id="stock"></span></div>
+<div id="words"></div>
+<div aria-live="polite" id="news"></div>
+<button id="cast"></button>
+<details><summary>How the bells work</summary>
+<p>Each + repeats a clause in your spell. Zero leaves it silent. The storm locks in seven beats before you write. It puts 3 or 4 on its favorite and at least 1 on each other line. Watch the last split for clues.</p>
+<p>Each strict majority rings once. Ties stay silent. Your first winning clause in A–B–C order changes the weather and draws the next defense to that line. Silence keeps the same weather.</p>
+<p>Win C to make a vow. Winning B on the very next cast earns two extra chimes for keeping it. An unused vow evaporates. Reach nine chimes in as few casts as possible. Earned chimes are safe.</p>
+</details>
+<footer>Seed TX-AN-APOLOGY-F · transformation: language to software · mechanic: simultaneous commitment</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const colors=['#0068c7','#00806b','#c73357'], names=['Mist','Rain','Gale'], letters='ABC';
+const villages=[
+['I broke','the sea wall','your harbor','a calmer tide'],
+['I drowned','the orchard','your roots','a gentle spring'],
+['I tore','the sails','your rigging','a steady wind'],
+['I cracked','the lighthouse','your beacon','a clear night']
+];
+let beats,storm,sky,points,turn,vow,revealed,place=0,best=Infinity;
+const svg=(tag,attrs,parent)=>{
+ const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const key in attrs)node.setAttribute(key,attrs[key]);
+ $(parent).append(node);return node;
+};
+colors.forEach((color,i)=>{
+ const y=34+i*68, edge=82+i*20.5;
+ svg('path',{stroke:color,class:'track',d:'M34 '+edge+' H70 L'+(70+Math.abs(edge-y))+' '+y+' H'+(390-Math.abs(edge-y))+' L390 '+edge+' H426'},'rails');
+ for(const x of [139,321,181,279,230]){
+  const r=x===230?21:x===139||x===321?7:18;
+  svg('circle',{cx:x,cy:y,r,stroke:color,class:'dot',id:'d'+i+'x'+x},'rails');
+  if(r>7)svg('text',{x,y:y+7,id:'t'+i+'x'+x,class:'num'},'rails').textContent=x===230?letters[i]:'?';
+ }
+ for(const x of [34,426])svg('circle',{cx:x,cy:edge,r:5,fill:color},'ports');
+ const row=document.createElement('div');row.className='row';row.style.setProperty('--c',color);
+ row.innerHTML='<span class="badge">'+letters[i]+'</span><div class="word" id="w'+i+'"></div><button aria-label="Remove beat '+letters[i]+'">−</button><output id="o'+i+'"></output><button aria-label="Add beat '+letters[i]+'">+</button>';
+ $('words').append(row);
+ row.querySelectorAll('button').forEach((button,j)=>button.addEventListener('click',()=>{
+  if(revealed)return;
+  if(j?left()>0:beats[i]>0)beats[i]+=j?1:-1;
+  draw();
+ }));
+});
+function left(){return 7-beats.reduce((a,b)=>a+b,0)}
+function begin(){
+ revealed=false;beats=[0,0,0];
+ const high=turn===1?4:3+Math.floor(Math.random()*2);
+ const low=turn===1?1:1+Math.floor(Math.random()*(6-high));
+ storm=[];storm[sky]=high;storm[(sky+1)%3]=low;storm[(sky+2)%3]=7-high-low;
+ $('sky').textContent=names[sky]+' · favors '+letters[sky];
+ $('habit').textContent=vow?'Vow active · B worth 3':'Win C → next B worth 3';
+ const v=villages[place];
+ [v[0]+'|'+v[1], 'I mend|'+v[2], 'I promise|'+v[3]].forEach((s,i)=>{
+ const [verb,obj]=s.split('|');$('w'+i).innerHTML='<b>'+verb+'</b>'+obj;
+ });
+ $('news').textContent='';draw();
+}
+function draw(){
+ $('score').textContent=points+' / 9';
+ $('round').textContent='Cast '+turn+' / '+(revealed?'Revealed':'Storm locked');
+ $('stock').textContent=revealed?'You vs Storm':left()+' beats left';
+ beats.forEach((n,i)=>{
+ $('o'+i).textContent=n;
+ $('t'+i+'x181').textContent=n;
+ $('t'+i+'x279').textContent=revealed?storm[i]:'?';
+ const win=revealed&&n>storm[i];
+ $('d'+i+'x230').style.fill=win?colors[i]:'white';
+ $('t'+i+'x230').style.fill=win?'white':'#15242d';
+ $('t'+i+'x230').textContent=win?'✓':revealed&&n===storm[i]?'=':letters[i];
+ const buttons=$('words').children[i].querySelectorAll('button');
+ buttons[0].disabled=revealed||!n;buttons[1].disabled=revealed||!left();
+ });
+ $('cast').disabled=!revealed&&left()>0;
+ $('cast').textContent=revealed?(points>=9?'Ring for another village →':'Write next spell →'):left()?'Place all 7 beats':'Speak & reveal →';
+}
+$('cast').addEventListener('click',()=>{
+ if(revealed){
+ if(points>=9){place=(place+1)%villages.length;reset()}
+ else{turn++;begin()}
+ return;
+ }
+ if(left())return;
+ revealed=true;
+ const won=beats.map((n,i)=>n>storm[i]);
+ const bonus=vow&&won[1]?2:0;
+ const gain=won.filter(Boolean).length+bonus;
+ points+=gain;
+ if(gain)sky=won.indexOf(true);
+ vow=won[2];
+ let msg=gain?'+'+gain+' chimes · '+won.map((w,i)=>w?letters[i]:'').filter(Boolean).join(' + ')+' rang. '+(bonus?'Vow kept! ':'')+'Next up, '+names[sky]+'.':'Silent cast. Try concentrating on two lines.';
+ if(points>=9){
+ best=Math.min(best,turn);
+ msg='+'+gain+' · The village hears the bells! '+turn+' casts · Best '+best+'.';
+ }
+ $('news').innerHTML='<p>'+msg+'</p>';draw();
+});
+function reset(){turn=1;points=0;sky=place%3;vow=false;begin()}
+reset();
+</script>
+</body>
+</html>

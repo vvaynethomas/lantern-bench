@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackout Concourse</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:#141414;color:#fff;font-family:Helvetica,Arial,"Helvetica Neue",sans-serif;font-weight:700;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto;padding:10px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px}
+.panel{background:#FFD100;color:#000;border:4px solid #000;padding:8px 12px;text-transform:uppercase;letter-spacing:.04em}
+.panel.dark{background:#000;color:#FFD100;border:4px solid #FFD100}
+.title{font-size:clamp(20px,6vw,34px);line-height:1;font-weight:900}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.stats .panel{flex:1 1 90px;font-size:13px;min-width:0}
+.stats b{font-size:20px;display:block}
+.status{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-bottom:6px;min-height:76px}
+.big{font-size:44px;line-height:1;font-weight:900}
+.msg{font-size:15px;line-height:1.25;min-width:0}
+.board{background:#000;border:4px solid #FFD100;margin-bottom:6px}
+.board svg{display:block;width:100%;height:auto;max-height:62vh}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+button{font:inherit;font-weight:900;text-transform:uppercase;background:#FFD100;color:#000;border:4px solid #000;padding:10px 4px;cursor:pointer;min-height:48px;letter-spacing:.03em;min-width:0}
+button[aria-pressed="true"]{background:#000;color:#FFD100;border-color:#FFD100}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,[tabindex]:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.go-btn{background:#fff}
+.act{width:100%;margin-bottom:6px;font-size:18px}
+details{background:#000;border:4px solid #FFD100;padding:8px 12px;margin-bottom:6px;font-size:14px;line-height:1.4;font-weight:600}
+summary{cursor:pointer;color:#FFD100;text-transform:uppercase;font-weight:900}
+footer{font-size:12px;color:#FFD100;padding:6px 2px;word-break:break-word}
+.e0{stroke:#FFD100}
+.e1{stroke:#2e2e2e}
+.e2{stroke:#ff3b30}
+.nd{fill:#000;stroke:#FFD100;stroke-width:5}
+.nd.done{stroke:#444}
+.nd.go{stroke:#fff;animation:pulse .8s infinite alternate}
+.lbl{fill:#FFD100;font-size:20px;font-weight:900;text-anchor:middle;pointer-events:none}
+.lbl.done{fill:#555}
+.hit{fill:transparent;cursor:pointer}
+.hitl{stroke:transparent;stroke-width:34;cursor:pointer}
+@keyframes pulse{from{stroke-width:4}to{stroke-width:9}}
+@media (prefers-reduced-motion:reduce){.nd.go{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar">
+<div class="panel title">Blackout Concourse</div>
+<div class="panel dark" id="round">Gate 1/5</div>
+</div>
+<div class="stats">
+<div class="panel dark">Feathers<b id="feath">3</b></div>
+<div class="panel dark">Score<b id="score">0</b></div>
+<div class="panel dark">Lanes left<b id="left">0</b></div>
+</div>
+<div class="panel status">
+<div class="big" id="arrow">&#10148;</div>
+<div class="msg" id="msg"></div>
+</div>
+<div class="board"><svg id="svg" viewBox="0 0 400 320" role="img" aria-label="Lane map"></svg></div>
+<div class="tools" id="tools">
+<button id="t1" aria-pressed="true">1 Roost</button>
+<button id="t2" aria-pressed="false">2 Lamp</button>
+<button id="t3" aria-pressed="false">3 Brace</button>
+<button id="fly" class="go-btn">F Fly</button>
+</div>
+<button class="act" id="act" hidden>Next</button>
+<button class="act" id="rst">R Restart gate</button>
+<details>
+<summary>Full rules</summary>
+<p>Goal: cross every lit lane exactly once, without lifting off. Lanes you cross go dark and the hawk cannot use dark lanes. Arrow lanes go one way only. Dashed lanes with a mark are cracked: if the hawk crosses one it snaps and the gate fails.</p>
+<p>From gate 2 a hawk wakes after two of your moves and takes one step toward you each turn. Before flying you may build up to 3 parts: a Roost on a gate (hawk sleeps two turns there, then it is used up), a Lamp on a gate (hawk heads for the lamp first, then it is used up), a Brace on a cracked lane (the hawk can cross it safely).</p>
+<p>Each gate won scores 60 plus 20 for every unused part. Failing gates 3 to 5 costs a feather; at zero the flight ends. Keys: arrows fly, 1 2 3 pick a part, F fly, R restart.</p>
+</details>
+<footer>Seed TX-A-TAX-AUDIT- · transformation: inversion · mechanic: one-stroke routing</footer>
+</div>
+<script>
+(function(){
+var COLS=4,ROWS=3,NN=12,NX=[],NY=[],GE=[],LET='ABCDEFGHIJKL';
+var r,c;
+for(r=0;r<ROWS;r++)for(c=0;c<COLS;c++){NX.push(50+c*100);NY.push(60+r*100);}
+for(r=0;r<ROWS;r++)for(c=0;c<COLS;c++){
+ if(c<COLS-1)GE.push([r*COLS+c,r*COLS+c+1]);
+ if(r<ROWS-1)GE.push([r*COLS+c,(r+1)*COLS+c]);
+}
+function ri(n){return Math.floor(Math.random()*n);}
+var NS='http://www.w3.org/2000/svg';
+function el(name,attrs,parent){
+ var e=document.createElementNS(NS,name);
+ for(var k in attrs)e.setAttribute(k,attrs[k]);
+ if(parent)parent.appendChild(e);
+ return e;
+}
+function $(id){return document.getElementById(id);}
+
+function genGraph(round){
+ var target=[6,8,9,11,12][round-1],trail,start,tries=0;
+ do{
+  var cur=ri(NN),used={};
+  start=cur;trail=[];
+  while(trail.length<target){
+   var opts=[];
+   for(var i=0;i<GE.length;i++){
+    if(used[i])continue;
+    var e=GE[i];
+    if(e[0]===cur)opts.push([i,e[1]]);else if(e[1]===cur)opts.push([i,e[0]]);
+   }
+   if(!opts.length)break;
+   var o=opts[ri(opts.length)];
+   used[o[0]]=1;trail.push({a:cur,b:o[1],one:false,frag:false});cur=o[1];
+  }
+  tries++;
+ }while(trail.length<target-1&&tries<300);
+ var pOne=round===1?0.2:0.3,pFrag=round===1?0:0.25;
+ var fr=0;
+ trail.forEach(function(t){
+  if(Math.random()<pOne)t.one=true;
+  else if(Math.random()<pFrag){t.frag=true;fr++;}
+ });
+ if(round>1&&fr===0){
+  var cand=trail.filter(function(t){return !t.one;});
+  if(cand.length)cand[ri(cand.length)].frag=true;
+ }
+ var g={edges:trail,start:start,nodes:{}};
+ trail.forEach(function(t){g.nodes[t.a]=1;g.nodes[t.b]=1;});
+ g.hawkStart=farthest(g);
+ return g;
+}
+function farthest(g){
+ var dist={},q=[g.start],last=g.start;
+ dist[g.start]=0;
+ while(q.length){
+  var n=q.shift();last=n;
+  g.edges.forEach(function(e){
+   var o=-1;
+   if(e.a===n)o=e.b;else if(e.b===n)o=e.a;
+   if(o>=0&&dist[o]===undefined){dist[o]=dist[n]+1;q.push(o);}
+  });
+ }
+ return last;
+}
+function emptyDesign(){
+ var d={roost:[],lamp:[],brace:[]};
+ for(var i=0;i<NN;i++){d.roost.push(0);d.lamp.push(0);}
+ for(i=0;i<20;i++)d.brace.push(0);
+ return d;
+}
+function countDesign(d){
+ var n=0,i;
+ for(i=0;i<NN;i++)n+=d.roost[i]+d.lamp[i];
+ for(i=0;i<20;i++)n+=d.brace[i];
+ return n;
+}
+function mkState(g,d,hawk){
+ return {g:g,pos:g.start,st:g.edges.map(function(){return 0;}),brace:d.brace.slice(),
+  roost:d.roost.slice(),lamp:d.lamp.slice(),
+  hawk:hawk?{n:g.hawkStart,doze:2,sleep:0}:null,burned:0,moves:0};
+}
+function clone(s){
+ return {g:s.g,pos:s.pos,st:s.st.slice(),brace:s.brace,roost:s.roost.slice(),lamp:s.lamp.slice(),
+  hawk:s.hawk?{n:s.hawk.n,doze:s.hawk.doze,sleep:s.hawk.sleep}:null,burned:s.burned,moves:s.moves};
+}
+function adj(s,n){
+ var out=[],E=s.g.edges;
+ for(var i=0;i<E.length;i++){
+  if(s.st[i]!==0)continue;
+  var e=E[i];
+  if(e.a===n)out.push({e:i,to:e.b});
+  else if(e.b===n&&!e.one)out.push({e:i,to:e.a});
+ }
+ return out;
+}
+function hawkTurn(s){
+ var h=s.hawk;
+ if(!h)return null;
+ if(h.doze>0){h.doze--;return null;}
+ if(h.sleep>0){h.sleep--;return null;}
+ var anyLamp=false,i;
+ for(i=0;i<NN;i++)if(s.lamp[i])anyLamp=true;
+ var seen={},q=[{n:h.n,first:null}];
+ seen[h.n]=1;
+ var found=null;
+ while(q.length){
+  var cur=q.shift();
+  if(cur.first&&(anyLamp?s.lamp[cur.n]===1:cur.n===s.pos)){found=cur;break;}
+  var m=adj(s,cur.n);
+  for(i=0;i<m.length;i++){
+   if(seen[m[i].to])continue;
+   seen[m[i].to]=1;
+   q.push({n:m[i].to,first:cur.first||m[i]});
+  }
+ }
+ if(!found)return null;
+ var mv=found.first;
+ if(s.g.edges[mv.e].frag&&!s.brace[mv.e]){s.st[mv.e]=2;return 'torn';}
+ h.n=mv.to;
+ if(h.n===s.pos)return 'caught';
+ if(s.lamp[h.n])s.lamp[h.n]=0;
+ if(s.roost[h.n]){s.roost[h.n]=0;h.sleep=2;}
+ return null;
+}
+function step(s,e,to){
+ s.st[e]=1;s.burned++;s.pos=to;s.moves++;
+ if(s.hawk&&s.hawk.n===to)return 'caught';
+ if(s.burned===s.g.edges.length)return 'win';
+ var res=hawkTurn(s);
+ if(res)return res;
+ if(!adj(s,s.pos).length)return 'stuck';
+ return null;
+}
+var budget=0;
+function dfs(s){
+ if(budget--<=0)return false;
+ var m=adj(s,s.pos);
+ for(var k=0;k<m.length;k++){
+  var ns=clone(s),res=step(ns,m[k].e,m[k].to);
+  if(res==='win')return true;
+  if(res===null&&dfs(ns))return true;
+ }
+ return false;
+}
+function buildBoard(round){
+ var fallback=null;
+ for(var att=0;att<14;att++){
+  var g=genGraph(round);
+  if(round===1)return g;
+  budget=5000;
+  if(dfs(mkState(g,emptyDesign(),true))){fallback=fallback||g;continue;}
+  var nodes=Object.keys(g.nodes).map(Number),frag=[];
+  g.edges.forEach(function(e,i){if(e.frag)frag.push(i);});
+  var ok=false;
+  for(var smp=0;smp<90&&!ok;smp++){
+   var d=emptyDesign(),k=1+ri(3);
+   for(var j=0;j<k;j++){
+    var t=ri(3);
+    if(t===0)d.roost[nodes[ri(nodes.length)]]=1;
+    else if(t===1)d.lamp[nodes[ri(nodes.length)]]=1;
+    else if(frag.length)d.brace[frag[ri(frag.length)]]=1;
+   }
+   budget=700;
+   if(dfs(mkState(g,d,true)))ok=true;
+  }
+  if(ok)return g;
+  fallback=fallback||null;
+ }
+ return fallback||genGraph(round);
+}
+
+var G,round=1,feathers=3,score=0,design,S,phase='run',tool='roost',ended=null,best=0,note='';
+try{best=parseInt(localStorage.getItem('blackoutBest')||'0',10)||0;}catch(x){}
+
+function startGate(rd){
+ round=rd;G=buildBoard(rd);design=emptyDesign();
+ if(rd===1){phase='run';S=mkState(G,design,false);note='Tap a lit gate next to you to fly. Cross every lit lane once.';}
+ else{phase='build';S=null;note='Build up to 3 parts, then fly.';}
+ render();
+}
+function newFlight(){
+ feathers=3;score=0;ended=null;startGate(1);
+}
+function beginRun(){
+ if(phase!=='build')return;
+ S=mkState(G,design,true);phase='run';
+ note='The hawk wakes after two moves. Keep ahead of it.';
+ render();
+}
+function fail(kind){
+ var cost=round>=3?1:0;
+ var text={caught:'Caught by the hawk.',torn:'The hawk snapped a cracked lane.',stuck:'No lit lane to leave by.',reset:'Gate restarted.'}[kind];
+ feathers-=cost;
+ if(feathers<=0){
+  feathers=0;ended='lost';phase='over';S=S;
+  note=text+' Flight over. Score '+score+'.';
+  render();return;
+ }
+ if(round===1){S=mkState(G,design,false);phase='run';note=text+' Try again, no penalty.';}
+ else{S=null;phase='build';note=text+(cost?' Lost a feather.':' No penalty yet.')+' Adjust your parts.';}
+ render();
+}
+function won(){
+ var pts=60+20*(3-countDesign(design));
+ score+=pts;
+ if(round===5){
+  ended='won';phase='over';
+  if(score>best){best=score;try{localStorage.setItem('blackoutBest',String(best));}catch(x){}}
+  note='All five gates cleared. +'+pts+'. Final score '+score+'. Best '+best+'.';
+ }else{
+  phase='between';note='Gate cleared. +'+pts+' points.';
+ }
+ render();
+}
+function move(to){
+ if(phase!=='run'||!S)return;
+ var m=adj(S,S.pos),mv=null;
+ for(var i=0;i<m.length;i++)if(m[i].to===to)mv=m[i];
+ if(!mv)return;
+ var res=step(S,mv.e,mv.to);
+ if(res==='win'){render();won();return;}
+ if(res){fail(res);return;}
+ var h=S.hawk;
+ if(!h)note='Lanes left behind you go dark.';
+ else if(h.doze>0)note='The hawk is still waking.';
+ else if(h.sleep>0)note='The hawk dozes on a roost.';
+ else note='The hawk is hunting you.';
+ render();
+}
+function place(kind,idx){
+ if(phase!=='build')return;
+ var arr=design[kind];
+ if(arr[idx]){arr[idx]=0;}
+ else{
+  if(countDesign(design)>=3){note='Only 3 parts. Tap a placed part to remove it.';render();return;}
+  arr[idx]=1;
+ }
+ note=countDesign(design)+' of 3 parts placed.';
+ render();
+}
+function onNode(n){
+ if(phase==='run')move(n);
+ else if(phase==='build'&&G.nodes[n]&&(tool==='roost'||tool==='lamp'))place(tool,n);
+}
+function onEdge(i){
+ if(phase==='build'&&tool==='brace'&&G.edges[i].frag)place('brace',i);
+}
+function render(){
+ $('round').textContent='Gate '+round+'/5';
+ $('feath').textContent=feathers;
+ $('score').textContent=score;
+ var left=G.edges.length-(S?S.burned:0);
+ if(phase==='between'||ended==='won')left=0;
+ $('left').textContent=left;
+ $('msg').textContent=note;
+ $('arrow').textContent=phase==='run'?'➤':(phase==='build'?'⚒':(ended==='lost'?'✖':'✔'));
+ var inBuild=phase==='build';
+ $('tools').hidden=!(inBuild);
+ var hasFrag=G.edges.some(function(e){return e.frag;});
+ $('t3').disabled=!hasFrag;
+ if(tool==='brace'&&!hasFrag)tool='roost';
+ ['roost','lamp','brace'].forEach(function(k,i){$('t'+(i+1)).setAttribute('aria-pressed',tool===k?'true':'false');});
+ var act=$('act');
+ if(phase==='between'){act.hidden=false;act.textContent='Next gate ➤';}
+ else if(phase==='over'){act.hidden=false;act.textContent='New flight ➤';}
+ else act.hidden=true;
+ var rst=$('rst');
+ rst.hidden=!(phase==='run');
+ rst.textContent='R Restart gate'+(round>=3&&S&&S.moves>0?' (-1 feather)':'');
+ draw();
+}
+function draw(){
+ var svg=$('svg');
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ var go={},m,i;
+ if(phase==='run'&&S){m=adj(S,S.pos);m.forEach(function(x){go[x.to]=1;});}
+ G.edges.forEach(function(e,idx){
+  var st=S?S.st[idx]:0;
+  var x1=NX[e.a],y1=NY[e.a],x2=NX[e.b],y2=NY[e.b];
+  var cls='e'+st;
+  var at={x1:x1,y1:y1,x2:x2,y2:y2,class:cls,'stroke-width':st===0?10:4,'stroke-linecap':'butt'};
+  if(e.frag&&st!==1)at['stroke-dasharray']='12 8';
+  el('line',at,svg);
+  var mx=(x1+x2)/2,my=(y1+y2)/2;
+  if(st===0){
+   if(e.one){
+    var dx=x2-x1,dy=y2-y1,L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;
+    var pts=[mx+ux*16,my+uy*16,mx-ux*10+px*14,my-uy*10+py*14,mx-ux*10-px*14,my-uy*10-py*14].join(',');
+    el('polygon',{points:pts,fill:'#fff',stroke:'#000','stroke-width':3},svg);
+   }
+   if(e.frag){
+    var braced=(S?S.brace[idx]:design.brace[idx])===1;
+    el('circle',{cx:mx,cy:my,r:11,fill:braced?'#fff':'#000',stroke:braced?'#000':'#ff3b30','stroke-width':3},svg);
+    var tx=el('text',{x:mx,y:my+5,'text-anchor':'middle','font-size':15,'font-weight':900,fill:braced?'#000':'#ff3b30','pointer-events':'none'},svg);
+    tx.textContent=braced?'+':'!';
+   }
+   if(phase==='build'&&e.frag){
+    var hl=el('line',{x1:x1,y1:y1,x2:x2,y2:y2,class:'hitl',tabindex:0,role:'button','aria-label':'Cracked lane'},svg);
+    hl.addEventListener('click',function(){onEdge(idx);});
+    hl.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();onEdge(idx);}});
+   }
+  }
+ });
+ for(i=0;i<NN;i++){
+  if(!G.nodes[i])continue;
+  (function(n){
+   var burnedAll=S?adj(S,n).length===0&&n!==S.pos:false;
+   var g=el('g',{},svg);
+   var cn=el('circle',{cx:NX[n],cy:NY[n],r:23,class:'nd'+(go[n]?' go':'')+(burnedAll?' done':'')},g);
+   var lb=el('text',{x:NX[n],y:NY[n]+7,class:'lbl'+(burnedAll?' done':'')},g);
+   lb.textContent=LET[n];
+   var dsn=S||design;
+   if(dsn.roost[n]){
+    el('rect',{x:NX[n]-34,y:NY[n]+16,width:20,height:20,fill:'#fff'},g);
+    var z=el('text',{x:NX[n]-24,y:NY[n]+32,'text-anchor':'middle','font-size':15,'font-weight':900,fill:'#000','pointer-events':'none'},g);z.textContent='Z';
+   }
+   if(dsn.lamp[n]){
+    el('circle',{cx:NX[n]+25,cy:NY[n]+26,r:11,fill:'#fff'},g);
+    var l2=el('text',{x:NX[n]+25,y:NY[n]+32,'text-anchor':'middle','font-size':16,'font-weight':900,fill:'#000','pointer-events':'none'},g);l2.textContent='*';
+   }
+   var hit=el('circle',{cx:NX[n],cy:NY[n],r:34,class:'hit',tabindex:0,role:'button','aria-label':'Gate '+LET[n]},g);
+   hit.addEventListener('click',function(){onNode(n);});
+   hit.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();onNode(n);}});
+  })(i);
+ }
+ var hn=null;
+ if(S&&S.hawk)hn=S.hawk.n;
+ else if(phase==='build')hn=G.hawkStart;
+ if(hn!==null){
+  var hx=NX[hn],hy=NY[hn];
+  el('polygon',{points:[hx-22,hy-8,hx,hy-18,hx+22,hy-8,hx,hy+16].join(','),fill:'#ff3b30',stroke:'#fff','stroke-width':3,'pointer-events':'none'},svg);
+  el('circle',{cx:hx,cy:hy-6,r:3,fill:'#fff','pointer-events':'none'},svg);
+ }
+ var pp=S?S.pos:G.start;
+ var px2=NX[pp],py2=NY[pp];
+ el('circle',{cx:px2,cy:py2,r:17,fill:'#FFD100',stroke:'#fff','stroke-width':4,'pointer-events':'none'},svg);
+ el('polygon',{points:[px2,py2-10,px2+8,py2+8,px2,py2+3,px2-8,py2+8].join(','),fill:'#000','pointer-events':'none'},svg);
+}
+$('t1').addEventListener('click',function(){tool='roost';render();});
+$('t2').addEventListener('click',function(){tool='lamp';render();});
+$('t3').addEventListener('click',function(){if(!$('t3').disabled){tool='brace';render();}});
+$('fly').addEventListener('click',beginRun);
+$('act').addEventListener('click',function(){
+ if(phase==='between')startGate(round+1);
+ else if(phase==='over')newFlight();
+});
+function restart(){
+ if(phase==='run'){
+  if(S&&S.moves>0)fail('reset');
+  else{note='Ready.';render();}
+ }
+}
+$('rst').addEventListener('click',restart);
+document.addEventListener('keydown',function(ev){
+ var k=ev.key;
+ if(phase==='run'&&S&&k.indexOf('Arrow')===0){
+  ev.preventDefault();
+  var d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];
+  var m=adj(S,S.pos);
+  for(var i=0;i<m.length;i++){
+   var dx=Math.sign(NX[m[i].to]-NX[S.pos]),dy=Math.sign(NY[m[i].to]-NY[S.pos]);
+   if(dx===d[0]&&dy===d[1]){move(m[i].to);break;}
+  }
+  return;
+ }
+ if(k==='r'||k==='R')restart();
+ else if(phase==='build'&&k==='1'){tool='roost';render();}
+ else if(phase==='build'&&k==='2'){tool='lamp';render();}
+ else if(phase==='build'&&k==='3'&&!$('t3').disabled){tool='brace';render();}
+ else if((k==='f'||k==='F')&&phase==='build')beginRun();
+});
+window.__tenx={
+ progress:function(){
+  if(ended==='won')return 1;
+  var base=(round-1)/5;
+  if(phase==='between')return round/5;
+  if(phase==='run'&&S)return Math.min(1,base+(S.burned/G.edges.length)/5);
+  return base;
+ },
+ ended:function(){return ended;}
+};
+document.title='Blackout Concourse';
+startGate(1);
+})();
+</script>
+</body>
+</html>

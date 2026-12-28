@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Dead Letter Sorting Room — Apologies Never Sent</title>
+<style>
+:root{--kraft:#c9a56b;--kraft2:#b78f55;--paper:#f4ecd6;--ink:#2a2430;--red:#b3261e;--teal:#1f6f68;--tab:#e2d3ab}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--kraft);background-image:repeating-linear-gradient(45deg,transparent 0 14px,rgba(0,0,0,.04) 14px 15px);color:var(--ink);font-family:"Courier New",Courier,monospace;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 10px}
+header{text-align:center;max-width:560px;width:100%}
+h1{font-family:Georgia,serif;font-size:1.5rem;margin:.1rem 0;letter-spacing:.04em;text-transform:uppercase}
+.sub{font-size:.8rem;margin:0 0 8px;opacity:.85}
+.bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:.8rem;margin:6px 0}
+.chip{background:var(--tab);border:2px dashed var(--ink);padding:3px 8px;border-radius:3px}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.btn{background:var(--paper);border:2px solid var(--ink);padding:6px 10px;border-radius:3px;box-shadow:2px 2px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default}
+main{width:100%;max-width:520px}
+#to{font-family:Georgia,serif;font-style:italic;text-align:center;margin:4px 0 8px;font-size:.95rem;min-height:1.3em}
+#board{display:grid;gap:4px;padding:8px;background:#6e5333;border-radius:4px;box-shadow:0 4px 0 rgba(0,0,0,.35);position:relative}
+.tile{position:relative;aspect-ratio:1/1;min-width:0;border:0;padding:5px;border-radius:2px;text-align:left;overflow:hidden;
+ background-color:var(--paper);
+ background-image:radial-gradient(circle at 50% 50%,transparent 0 28%,rgba(179,38,30,.22) 28% 31%,transparent 31% 40%,rgba(179,38,30,.18) 40% 42%,transparent 42%),repeating-linear-gradient(0deg,transparent 0 17px,rgba(31,111,104,.22) 17px 18px);
+ font-family:Georgia,serif;font-size:clamp(.72rem,3.3vw,1rem);line-height:1.2;display:flex;align-items:center;justify-content:flex-start;transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translateY(-2px)}
+.tile.cur{outline:3px solid var(--teal);outline-offset:-3px}
+.tile.sel{outline:3px solid var(--red);outline-offset:-3px;transform:rotate(-2deg) scale(1.04);z-index:2;box-shadow:0 6px 8px rgba(0,0,0,.4)}
+.tile.ok{background-color:#e6f0d8}
+.tile.ok::after{content:"✓";position:absolute;right:5px;bottom:2px;color:var(--teal);font-weight:bold;font-size:.9rem}
+.tile.flash{animation:fl .35s}
+@keyframes fl{0%{transform:scale(.9) rotate(3deg)}100%{transform:none}}
+.tile span{display:block;width:100%;overflow-wrap:anywhere}
+#msg{text-align:center;min-height:2.6em;margin:10px 0 4px;font-size:.88rem}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+#stamp{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(42,36,48,.55);z-index:10;padding:16px}
+#stamp.on{display:flex}
+.card{background:var(--paper);border:3px solid var(--ink);padding:18px;max-width:380px;width:100%;text-align:center;border-radius:3px;box-shadow:6px 6px 0 var(--ink)}
+.pm{display:inline-block;border:4px double var(--red);color:var(--red);font-weight:bold;padding:6px 12px;transform:rotate(-8deg);letter-spacing:.1em;margin:8px 0;animation:st .4s cubic-bezier(.2,2,.4,1)}
+@keyframes st{0%{transform:rotate(-8deg) scale(3);opacity:0}100%{transform:rotate(-8deg) scale(1);opacity:1}}
+.full{font-family:Georgia,serif;font-style:italic;text-align:left;margin:8px 0;line-height:1.45}
+footer{margin-top:auto;padding-top:14px;font-size:.72rem;text-align:center;opacity:.9}
+.help{font-size:.75rem;text-align:center;max-width:460px;margin:6px auto 0;opacity:.85}
+</style>
+</head>
+<body>
+<header>
+<h1>Dead Letter Sorting Room</h1>
+<p class="sub">Apologies that were never sent arrive here in pieces. Reassemble each one, then post it.</p>
+<div class="bar"><span class="chip" id="cLetter"></span><span class="chip" id="cMoves"></span><span class="chip" id="cPosted"></span>
+<button class="btn" id="bHint">Peek (+3)</button><button class="btn" id="bShuf">Re-tear</button><button class="btn" id="bSnd">Sound: off</button></div>
+</header>
+<main>
+<div id="to"></div>
+<div id="board" role="grid" aria-label="Torn letter tiles"></div>
+<div id="msg" aria-live="polite"></div>
+<div class="row"><button class="btn" id="bPost" disabled>Affix stamp &amp; post</button></div>
+<p class="help">Tap a tile, then another to swap them. Keyboard: arrows move, Enter/Space picks and swaps, H peeks.</p>
+</main>
+<div id="stamp" role="dialog" aria-modal="true"><div class="card">
+<div class="pm" id="pmText">POSTMARKED</div>
+<div class="full" id="full"></div>
+<div id="rating"></div>
+<button class="btn" id="bNext" style="margin-top:10px">Next envelope</button>
+</div></div>
+<footer>Seed TX-A-POSTAL-SER · transformation: cubomania</footer>
+<script>
+(function(){
+var LETTERS=[
+{to:"To Marta, 2009",cols:3,t:["Dear Marta,","I am sorry I","laughed at your","recital. You","played so well","and I was only","nervous and","cruel. I still","hear the last note."]},
+{to:"To my brother, in the rain",cols:3,t:["Tomas,","I kept your","bike. I told","everyone you","gave it away.","You did not.","Come and take","it back, I","will say sorry."]},
+{to:"To the neighbour at No. 14",cols:3,t:["Dear Mr Ibe,","your hedge was","never ugly. I","said it was","because I","was lonely","and wanted to","talk to anyone","about anything."]},
+{to:"To Dad, by the sea",cols:4,t:["Dad,","you asked me","to stay one more","day. I looked at","my phone and","said work. The","tide came in","anyway. I wish","I had been","standing in","it with you,","barefoot. Sorry."]},
+{to:"To a friend, unnamed",cols:4,t:["Hello you,","I stopped","answering","because I","felt I had","nothing good","left to say.","That was a lie","I told myself.","Please know","the door was","never locked."]}
+];
+var posted=0,best={};try{posted=+localStorage.getItem("dls_posted")||0;best=JSON.parse(localStorage.getItem("dls_best")||"{}")}catch(e){}
+var li=0,order=[],moves=0,peeks=0,sel=-1,cur=0,done=false,snd=false,ac=null;
+var $=function(i){return document.getElementById(i)};
+var board=$("board");
+function L(){return LETTERS[li%LETTERS.length]}
+function beep(f,d){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function shuffle(){
+var n=L().t.length;
+do{order=[];for(var i=0;i<n;i++)order.push(i);
+for(var j=n-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var x=order[j];order[j]=order[k];order[k]=x}
+}while(correct()>=n-2);
+sel=-1;cur=0;
+}
+function correct(){var c=0;for(var i=0;i<order.length;i++)if(order[i]===i)c++;return c}
+function load(){
+done=false;moves=0;peeks=0;shuffle();$("stamp").className="";
+board.style.gridTemplateColumns="repeat("+L().cols+",1fr)";
+$("to").textContent=L().to;
+render();msg("Tear marks everywhere. Start with the greeting.");
+}
+function msg(s){$("msg").textContent=s}
+function render(){
+var t=L().t,n=t.length,c=L().cols,r=n/c;
+board.innerHTML="";
+for(var p=0;p<n;p++){
+var id=order[p],b=document.createElement("button");
+b.className="tile"+(p===sel?" sel":"")+(p===cur?" cur":"")+(id===p?" ok":"");
+b.setAttribute("role","gridcell");b.dataset.p=p;
+b.style.backgroundSize="300% 300%, auto";
+b.style.backgroundPosition=((id%c)/(c-1)*100)+"% "+(Math.floor(id/c)/(r-1)*100)+"%, 0 0";
+b.innerHTML="<span></span>";b.firstChild.textContent=t[id];
+b.addEventListener("click",pick);
+board.appendChild(b);
+}
+var k=correct();
+$("cLetter").textContent="Letter "+(li%LETTERS.length+1)+"/"+LETTERS.length;
+$("cMoves").textContent="Swaps "+moves+" · in place "+k+"/"+n;
+$("cPosted").textContent="Posted: "+posted;
+$("bPost").disabled=k!==n;
+}
+function pick(e){act(+e.currentTarget.dataset.p)}
+function act(p){
+if(done)return;
+cur=p;
+if(sel<0){sel=p;beep(440,.08);render();focusCur();return}
+if(sel===p){sel=-1;render();focusCur();return}
+var a=sel,x=order[a];order[a]=order[p];order[p]=x;sel=-1;moves++;
+var was=correct();
+render();focusCur();
+var ts=board.children;ts[a].classList.add("flash");ts[p].classList.add("flash");
+beep(660,.1);
+var n=order.length;
+if(was===n){msg("Whole again. The paper remembers. Post it.");beep(880,.3)}
+else msg(order[p]===p||order[a]===a?"A piece clicks into place.":"Nothing fits there. Try another seam.");
+}
+function focusCur(){var el=board.children[cur];if(el)el.focus({preventScroll:true})}
+board.addEventListener("keydown",function(e){
+var c=L().cols,n=order.length,k=e.key,m=cur;
+if(k==="ArrowRight")m=Math.min(n-1,cur+1);
+else if(k==="ArrowLeft")m=Math.max(0,cur-1);
+else if(k==="ArrowDown")m=Math.min(n-1,cur+c);
+else if(k==="ArrowUp")m=Math.max(0,cur-c);
+else return;
+e.preventDefault();cur=m;render();focusCur();
+});
+document.addEventListener("keydown",function(e){
+if(e.key==="h"||e.key==="H")peek();
+if(e.key==="Escape"&&sel>=0){sel=-1;render();}
+});
+function peek(){
+if(done)return;
+for(var i=0;i<order.length;i++){if(order[i]!==i){
+var j=order.indexOf(i);var x=order[i];order[i]=order[j];order[j]=x;peeks++;moves+=3;sel=-1;cur=i;
+render();focusCur();msg("A clerk slid a scrap into place for you.");beep(300,.15);return}}
+}
+function post(){
+if(correct()!==order.length||done)return;
+done=true;posted++;
+var rank=moves<=order.length+2?"Perfect hands":moves<=order.length*2?"Tidy work":"Patient work";
+var key="L"+(li%LETTERS.length);
+if(!best[key]||moves<best[key])best[key]=moves;
+try{localStorage.setItem("dls_posted",posted);localStorage.setItem("dls_best",JSON.stringify(best))}catch(e){}
+$("full").textContent=L().t.join(" ");
+$("pmText").textContent="POSTED · NEVER RECEIVED";
+$("rating").textContent=rank+" — "+moves+" swaps (best "+best[key]+")";
+$("bNext").textContent=(li+1)%LETTERS.length===0?"Start the pile again":"Next envelope";
+$("stamp").className="on";beep(220,.25);
+$("cPosted").textContent="Posted: "+posted;
+setTimeout(function(){$("bNext").focus()},50);
+}
+$("bPost").onclick=post;
+$("bNext").onclick=function(){li++;load()};
+$("bHint").onclick=peek;
+$("bShuf").onclick=function(){if(!done){moves=0;shuffle();render();msg("Torn up again.")}};
+$("bSnd").onclick=function(){snd=!snd;$("bSnd").textContent="Sound: "+(snd?"on":"off");beep(500,.1)};
+load();
+})();
+</script>
+</body>
+</html>

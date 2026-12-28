@@ -1,0 +1,180 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero Permanent Occupants</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:repeating-linear-gradient(112deg,#ffffff03 0 1px,transparent 1px 5px),#252826;color:#242524;font:14px/1.35 "Courier New",monospace}
+main{width:min(430px,95%);margin:24px auto;background:repeating-linear-gradient(#00000003 0 1px,transparent 1px 3px),#fafbf9;padding:23px clamp(14px,5vw,26px);box-shadow:4px 10px 24px #0007;position:relative}
+main:before,main:after{content:"";position:absolute;left:0;right:0;height:6px;background:linear-gradient(135deg,transparent 50%,#fafbf9 51%) 0 0/10px 6px,linear-gradient(-135deg,transparent 50%,#fafbf9 51%) 0 0/10px 6px;top:-5px}
+main:after{top:auto;bottom:-5px;transform:rotate(180deg)}
+header,footer,.center{text-align:center}
+small,footer,.meta{font-size:12px}
+h1{font-size:clamp(19px,5.6vw,24px);letter-spacing:-1px;line-height:1;margin:9px 0}
+.flex{display:flex;justify-content:space-between;align-items:center;gap:7px}
+section{border-top:1px dashed;margin-top:12px;padding-top:12px}
+svg{width:79px;flex:none;fill:currentColor}
+#speech{flex:1}
+#quote{margin:4px 0}
+#scene{font-size:12px;background:#e8eae7;padding:6px;text-align:center;margin-top:8px}
+button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:1px solid;background:transparent;min-height:44px}
+button:focus-visible,summary:focus-visible{outline:3px double #222;outline-offset:2px}
+@media(hover:hover){button:hover{background:#dedfdd}}
+#rows{margin:7px 0}
+.row{display:flex;align-items:center;gap:5px;min-height:53px;border-bottom:1px dotted #888;padding:4px 0}
+.words{flex:1;font-size:13px}
+.words b{display:block;font-size:12px;letter-spacing:1px}
+.num{color:#686968;font-size:12px}
+.row button{width:42px;font-size:20px;font-weight:bold}
+.row button:disabled{visibility:hidden}
+.active,.primary,.primary:hover{background:#242524;color:white}
+.active{padding:5px}
+.active .num{color:white}
+.primary{width:100%;font-weight:bold;letter-spacing:1px}
+.primary:hover{background:#414341}
+details{margin-top:10px;font-size:13px}
+summary{text-decoration:underline;padding:4px 0}
+#stamp{border:3px double;transform:rotate(-3deg);padding:7px;font-size:18px;font-weight:bold;margin:12px 0;text-align:center}
+.bar{height:34px;width:72%;margin:17px auto 4px;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 4px,#222 4px 5px,transparent 5px 7px,#222 7px 12px,transparent 12px 14px,#222 14px 17px,transparent 17px 21px,#222 21px 22px,transparent 22px 24px)}
+footer{margin-top:13px;color:#505250;font-size:11px}
+@media(max-width:450px){main{margin:10px auto;padding-top:15px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>REEDBED REVENUE • PUMP HOUSE 6</small>
+<h1>ZERO PERMANENT OCCUPANTS</h1>
+<div class="flex meta"><span>FORM 8-G / ORAL</span><span>TICKET 042</span><span id="attempt">TAKE 01</span></div>
+</header>
+<section aria-live="polite">
+<div class="flex">
+<svg viewBox="0 0 88 82" aria-label="Goose inspector in a tie" role="img">
+<path d="M10 74V63H4V50h10v5h11v5h12v-6h6V20h4V10h6V6h18v5h5v10h-4v8H60v23h6v7h7v15z"/>
+<path fill="white" d="M48 22h8v-5h5v6h9v4H56v5h-8zm17-10h4v4h-4zM33 62l12-7 9 7 6-7 8 7-6 10H40z"/>
+<path d="M76 17h6v4h5v4H74zm-27 45h10l-3 5 4 8H48l4-8zM1 76h83v3H1z"/>
+<path fill="white" d="M13 63h8v3h-8zm8 4h9v3h-9z"/>
+</svg>
+<div id="speech"><b id="who">INSPECTOR BRANT / HONK 1</b><p id="quote"></p></div>
+</div>
+<div id="scene"></div>
+</section>
+<section>
+<div class="flex"><b id="heading">ORDER YOUR REPLIES</b><small id="tokens">4 TONE SLIPS</small></div>
+<div id="rows"></div>
+<div id="stamp" hidden></div>
+<button class="primary" id="go"></button>
+<details><summary>Read the fine print</summary>
+<p>Brant’s flock stops at your flooded pitch twice each year. He wants proof of temporary use on one pass and a vacant pitch on the other. Either pass can come first.</p>
+<p>Each reply spends its tone once. Warmth calls the flock down. Alarm sends it up. Brant carries that mood for just one more reply.</p>
+<p>Plead for visitor status while he’s feeling welcome. Swear vacancy while he’s rattled and counting heads from above. Each signed entry stands even if the flock moves again.</p>
+<p>Use the arrows to rehearse. A returned form costs nothing. Both filing orders have their own ruling.</p>
+</details>
+</section>
+<section>
+<div class="flex"><span>Transit waiver</span><b id="guest"></b></div>
+<div class="flex"><span>Vacancy affidavit</span><b id="empty"></b></div>
+<div class="flex"><b>TOTAL ROOST DUTY</b><b id="total"></b></div>
+<div class="bar"></div>
+<div class="center meta">0 042 008 000 6</div>
+</section>
+<footer>Seed TX-A-TAX-AUDIT- · transformation: bureaucratisation · mechanic: bluffing a conversation</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const slips=[
+['NERVE','“Nobody lives here.”'],
+['WARMTH','“Have some of my barley.”'],
+['ALARM','“Fox on the touchline!”'],
+['PITY','“Spare these weary visitors.”']
+];
+let order=[0,1,2,3],take=1,step,editing,ground,mood,guest,empty,won,first,miss;
+function speak(line,state){
+ el('quote').textContent=line;
+ el('scene').textContent=state;
+}
+function reset(){
+ step=0; editing=true; ground=true; mood='neutral'; guest=empty=won=false; first=miss='';
+ el('attempt').textContent='TAKE '+String(take).padStart(2,'0');
+ el('who').textContent='INSPECTOR BRANT / GOOSE';
+ speak('“My flock sleeps on your pitch. Prove we’re just passing through and swear the place is empty.”','12 ON TURF / NEUTRAL / GET BOTH ENTRIES');
+ render();
+}
+function render(){
+ el('rows').replaceChildren();
+ order.forEach((id,i)=>{
+ const row=document.createElement('div');
+ row.className='row'+(!editing&&i===step-1?' active':'');
+ row.innerHTML='<span class="num">'+(i<step?'✓':'0'+(i+1))+'</span><div class="words"><b>'+slips[id][0]+'</b>'+slips[id][1]+'</div>';
+ if(editing) for(const d of [-1,1]){
+ const b=document.createElement('button');
+ b.textContent=d<0?'↑':'↓';
+ b.disabled=i+d<0||i+d>3;
+ b.setAttribute('aria-label','Move '+slips[id][0]+(d<0?' earlier':' later'));
+ b.addEventListener('click',()=>{
+ [order[i],order[i+d]]=[order[i+d],order[i]];
+ render();
+ const buttons=el('rows').children[i+d].querySelectorAll('button');
+ buttons[d<0&&i+d>0||i+d===3?0:1].focus({preventScroll:true});
+ });
+ row.append(b);
+ }
+ el('rows').append(row);
+ });
+ el('heading').textContent=editing?'ORDER YOUR REPLIES':step===4?'TRANSCRIPT':'ON THE RECORD';
+ el('tokens').textContent=(4-step)+' TONE SLIPS';
+ el('go').textContent=editing?'COMMIT ORDER & SPEAK →':step<4?'SAY LINE 0'+(step+1)+' →':won?'TRY THE OTHER ORDER ↻':'REVISE ORDER ↻';
+ el('guest').textContent=guest?'SIGNED':step===4?'RETURNED':'PENDING';
+ el('empty').textContent=empty?'SIGNED':step===4?'RETURNED':'PENDING';
+ el('total').textContent=won?'0.00':step===4?'REVIEW':'12 × 3.00';
+ el('stamp').hidden=step!==4;
+ el('stamp').textContent=won?(first==='guest'?'EXEMPT / SOUTHBOUND':'EXEMPT / NORTHBOUND'):'RETURNED • '+miss;
+}
+el('go').addEventListener('click',()=>{
+ if(step===4){
+ take++;
+ if(won) order=[0,1,2,3];
+ reset(); return;
+ }
+ editing=false;
+ const id=order[step++];
+ let line;
+ if(id===1){
+ ground=true;mood='welcomed';
+ line='“We’ll land for one mouthful. I’m inclined to hear a hardship plea.”';
+ }else if(id===2){
+ ground=false;mood='rattled';
+ line='“Everyone up! Quick, swear to the number left below.”';
+ }else if(id===0){
+ empty=!ground&&mood==='rattled';
+ if(empty){
+ first||='empty';line='“From this height I count zero. Vacancy witnessed.”';
+ }else{
+ miss||='ALARM BEFORE NERVE';
+ line=ground?'“I’m standing on your pitch. Try startling us off before you swear.”':'“I’ve steadied my nerves. Swear immediately after the scare.”';
+ }
+ mood=empty?'convinced':'suspicious';
+ }else{
+ guest=ground&&mood==='welcomed';
+ if(guest){
+ first||='guest';line='“One meal is a stopover. I’ll waive residency for all twelve.”';
+ }else{
+ miss||='WARMTH BEFORE PITY';
+ line='“I hear pleas over barley. Offer a meal just before you ask.”';
+ }
+ mood=guest?'sympathetic':'suspicious';
+ }
+ won=step===4&&guest&&empty;
+ if(won) line=first==='guest'?'“Departed after lunch. Your pitch is cleared for football.”':'“Vacant on arrival. Lunch constitutes a layover. Keep the change.”';
+ el('who').textContent='BRANT / REPLY 0'+step;
+ speak(line,(ground?'12 ON TURF':'12 ALOFT')+' / '+mood.toUpperCase());
+ render();
+});
+window.__tenx={progress:()=>won?1:((+guest + +empty)*.4+step*.04),ended:()=>won?'won':null};
+reset();
+</script>
+</body>
+</html>

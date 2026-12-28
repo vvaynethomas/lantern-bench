@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Tannoy — announcements for the unsaid</title>
+<style>
+:root{--con:#cdc8ba;--ink:#1b1a17;--sign:#f2c230;--panel:#232a2c;--red:#c4452d;--blue:#2d5f8a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--con);color:var(--ink);font-family:"Courier New",monospace;min-height:100vh;
+background-image:repeating-linear-gradient(90deg,transparent 0 59px,rgba(0,0,0,.05) 59px 60px);
+padding:0 0 24px;overflow-x:hidden}
+header{background:var(--panel);color:var(--sign);padding:14px 16px;border-bottom:6px solid var(--sign)}
+header h1{margin:0;font:900 clamp(22px,6vw,38px)/1 "Arial Narrow",Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+header p{margin:6px 0 0;color:#e9e3cf;font-size:13px}
+main{max-width:900px;margin:0 auto;padding:12px 14px}
+.brief{background:#fff8dc;border:3px solid var(--ink);padding:10px 12px;position:relative;transform:rotate(-.4deg)}
+.brief b{font-family:Georgia,serif;font-size:18px}
+.meta{display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:2px solid var(--ink);padding:2px 8px;font-size:12px;text-transform:uppercase;background:#eee;opacity:.75}
+.chip.on{background:var(--sign);opacity:1;font-weight:bold;box-shadow:2px 2px 0 var(--ink)}
+h2{font:700 13px "Arial Narrow",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;margin:16px 0 6px}
+#strip{min-height:84px;border:3px dashed var(--ink);background:rgba(255,255,255,.35);padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+#strip:empty::before{content:"Drop scraps here, or press Enter on one. This is the speaker.";opacity:.55;font-size:13px;padding:6px}
+#pool{display:flex;flex-wrap:wrap;gap:8px;padding:6px 2px}
+.s{display:inline-block;padding:6px 10px;border:1px solid rgba(0,0,0,.35);cursor:grab;user-select:none;touch-action:none;font-size:16px;line-height:1.1;box-shadow:1px 2px 0 rgba(0,0,0,.3);background:#fff}
+.s:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.s.v0{background:#fffdf5;font-family:Georgia,serif;transform:rotate(-1.5deg)}
+.s.v1{background:var(--sign);font:800 17px "Arial Narrow",Arial,sans-serif;text-transform:uppercase;transform:rotate(1.2deg)}
+.s.v2{background:#e8e2d0;font-family:"Courier New",monospace;font-weight:bold;transform:rotate(.6deg)}
+.s.v3{background:var(--blue);color:#fff;font:700 15px Arial,sans-serif;transform:rotate(-.8deg)}
+.s.v4{background:var(--red);color:#fff;font:italic 700 16px Georgia,serif;transform:rotate(1.8deg)}
+.s.drag{opacity:.25}
+.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:4px 8px 10px rgba(0,0,0,.35)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{font:700 14px "Arial Narrow",Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:10px 16px;border:3px solid var(--ink);background:var(--sign);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button.alt{background:#fff}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{font-size:13px}
+#board{background:var(--panel);color:var(--sign);padding:14px;margin-top:14px;border:3px solid var(--ink);min-height:90px;font-size:18px;line-height:1.4;display:none}
+#board .v{color:#fff;font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-top:8px}
+#log li{margin:6px 0;padding:8px;background:#fffdf5;border-left:6px solid var(--sign)}
+footer{text-align:center;font-size:12px;padding:20px 10px 4px;opacity:.8}
+.hint{font-size:12px;opacity:.75;margin:4px 0}
+</style>
+</head>
+<body>
+<header><h1>Last Tannoy</h1><p>The terminal is closed. The speakers still work. Build the announcement that says what was never said.</p></header>
+<main>
+<div class="brief" id="brief" aria-live="polite"></div>
+<h2>The speaker (your announcement)</h2>
+<div id="strip" aria-label="Announcement strip"></div>
+<div class="row">
+<button id="go">Broadcast</button>
+<button id="clr" class="alt">Clear</button>
+<button id="shuf" class="alt">Shuffle scraps</button>
+<label><input type="checkbox" id="voice"> read aloud</label>
+</div>
+<div id="board" aria-live="polite"></div>
+<h2>Overheard, torn from signs &amp; announcements</h2>
+<p class="hint">Drag, or Enter to move a scrap. In the speaker: arrows reorder, Delete returns it.</p>
+<div id="pool" aria-label="Scrap pool"></div>
+<div id="end" style="display:none">
+<h2>Tonight's timetable</h2><ol id="log"></ol>
+<div class="row"><button id="again">Open the terminal again</button></div>
+</div>
+</main>
+<footer>Seed TX-A-POSTAL-SER · transformation: cut-up</footer>
+<script>
+document.title="Last Tannoy — announcements for the unsaid";
+var T={
+late:["last train","too late","closed","no longer","after hours","final sailing","departed","expired","yesterday","delayed indefinitely","gone","eventually"],
+weather:["fog","gale warning","rain on the glass","low pressure","ice","salt wind","thunder","grey all day","drizzle","sudden clearing","storm door","the tide"],
+hands:["hold","my hands","fingers","wrists","knuckles","handle with care","the palm","a grip","shaking","empty-handed","carry","touch"],
+kitchen:["kettle","burnt toast","two cups","wash up","the soup","salt","leftovers","spare key","dinner for one","tablecloth","stale bread","sugar"],
+debt:["owed","balance due","pay in full","borrowed","interest","receipt","refund","exact change","unpaid","fine","overdrawn","credit"],
+door:["door","do not enter","exit","knock","push","keep clear","mind the gap","locked","hall light","doorbell","threshold","open"]};
+var NAMES={late:"lateness",weather:"weather",hands:"hands",kitchen:"kitchen",debt:"debt",door:"doors"};
+var GLUE=["I","am","was","sorry","the","and","you","to","not","of","please","never","said","still","my","your","for","with","it","is","all","this","because","if","we","but","here","now","?",".","—","will","all passengers","attention","again"];
+var WHO=[["my brother","the borrowed car, and the lie about it"],["Marguerite, upstairs","the noise, all those winters"],["my first employer","walking out mid-shift"],["the friend from school","not coming to the hospital"],["my mother","the phone calls I let ring"],["the neighbour","the fence, and what I said over it"],["an old rival","the prize that should have been shared"],["the twin I stopped writing to","eleven years of quiet"],["the landlord's widow","the rent and the broken window"],["myself, at nineteen","nearly everything"]];
+var R=1,MAX=5,scraps=[],strip=[],cur=null,sent=[],score=0,uid=0,sentNow=false;
+var $=function(i){return document.getElementById(i)};
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function mk(text,tag){return{id:++uid,text:text,tag:tag,v:Math.floor(Math.random()*5)}}
+function deal(){
+var keys=shuf(Object.keys(T));var want=keys.slice(0,3),other=keys.slice(3);
+var w=WHO[Math.floor(Math.random()*WHO.length)];
+cur={who:w[0],what:w[1],want:want};
+scraps=[];strip=[];sentNow=false;
+want.forEach(function(k){shuf(T[k]).slice(0,4).forEach(function(t){scraps.push(mk(t,k))})});
+other.forEach(function(k){shuf(T[k]).slice(0,2).forEach(function(t){scraps.push(mk(t,k))})});
+shuf(GLUE).slice(0,16).forEach(function(t){scraps.push(mk(t,null))});
+scraps=shuf(scraps);
+$("board").style.display="none";$("go").disabled=false;
+render()}
+function byId(id){for(var i=0;i<scraps.length;i++)if(scraps[i].id==id)return scraps[i]}
+function lit(){var s={};strip.forEach(function(id){var c=byId(id);if(c&&c.tag)s[c.tag]=1});return s}
+function el(c,inStrip){var d=document.createElement("span");d.className="s v"+c.v;d.textContent=c.text;d.tabIndex=0;d.dataset.id=c.id;d.setAttribute("role","button");
+d.dataset.strip=inStrip?"1":"";
+d.addEventListener("pointerdown",down);
+d.addEventListener("keydown",key);return d}
+function render(){
+var b=$("brief");var l=lit();
+b.innerHTML='<div class="meta"><span>Sailing '+R+' of '+MAX+'</span><span>Score '+score+'</span></div><div>Apology for <b>'+cur.who+'</b> — '+cur.what+'.</div><div style="font-size:13px;margin-top:4px">Light all three signals in your announcement:</div><div class="chips">'+cur.want.map(function(k){return'<span class="chip'+(l[k]?' on':'')+'">'+NAMES[k]+'</span>'}).join("")+'</div>';
+var st=$("strip"),po=$("pool");st.innerHTML="";po.innerHTML="";
+strip.forEach(function(id){st.appendChild(el(byId(id),true))});
+scraps.forEach(function(c){if(strip.indexOf(c.id)<0)po.appendChild(el(c,false))})}
+function focusId(id){var n=document.querySelector('[data-id="'+id+'"]');if(n)n.focus()}
+function key(e){
+var id=+e.currentTarget.dataset.id,inS=strip.indexOf(id)>=0,i=strip.indexOf(id);
+if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(id);return}
+if(inS){
+if(e.key==="ArrowLeft"&&i>0){e.preventDefault();strip.splice(i,1);strip.splice(i-1,0,id);render();focusId(id)}
+else if(e.key==="ArrowRight"&&i<strip.length-1){e.preventDefault();strip.splice(i,1);strip.splice(i+1,0,id);render();focusId(id)}
+else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();toggle(id)}}}
+function toggle(id){if(sentNow)return;var i=strip.indexOf(id);if(i>=0)strip.splice(i,1);else strip.push(id);render();focusId(id);tick(strip.indexOf(id)>=0?520:380)}
+var drag=null;
+function down(e){
+if(sentNow||e.button>0)return;
+var n=e.currentTarget;var r=n.getBoundingClientRect();
+drag={n:n,id:+n.dataset.id,x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,on:false,g:null};
+window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up)}
+function move(e){
+if(!drag)return;
+if(!drag.on){if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<6)return;
+drag.on=true;var g=drag.n.cloneNode(true);g.className+=" ghost";g.removeAttribute("tabindex");document.body.appendChild(g);drag.g=g;drag.n.classList.add("drag")}
+drag.g.style.left=(e.clientX-drag.ox)+"px";drag.g.style.top=(e.clientY-drag.oy)+"px"}
+function up(e){
+window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);
+var d=drag;drag=null;if(!d)return;
+if(!d.on){toggle(d.id);return}
+d.g.remove();
+var sr=$("strip").getBoundingClientRect();
+var over=e.clientX>=sr.left&&e.clientX<=sr.right&&e.clientY>=sr.top-10&&e.clientY<=sr.bottom+10;
+var i=strip.indexOf(d.id);if(i>=0)strip.splice(i,1);
+if(over){
+var kids=[].slice.call($("strip").children).filter(function(k){return +k.dataset.id!==d.id});
+var at=kids.length;
+for(var k=0;k<kids.length;k++){var b=kids[k].getBoundingClientRect();
+if(e.clientY<b.top||(e.clientY<=b.bottom&&e.clientX<b.left+b.width/2)){at=k;break}}
+var ids=kids.map(function(k){return +k.dataset.id});
+strip=ids;strip.splice(at,0,d.id);tick(520)}
+else if(i>=0)tick(380);
+render();focusId(d.id)}
+var ac=null;
+function tick(f){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.09);o.stop(ac.currentTime+.1)}catch(x){}}
+function chime(n){[660,520,n>1?784:440].forEach(function(f,i){setTimeout(function(){tick(f)},i*220)})}
+function broadcast(){
+if(sentNow)return;
+if(strip.length<3){$("board").style.display="block";$("board").innerHTML="Signal too short. The speaker needs at least three scraps.";return}
+var l=lit(),n=cur.want.filter(function(k){return l[k]}).length;
+var text=strip.map(function(id){return byId(id).text}).join(" ").replace(/ ([?.])/g,"$1");
+var pts=n*2+(strip.length>=6?1:0)+(n==3&&strip.length<=9?1:0);
+score+=pts;sentNow=true;
+var vs=["Static. Nobody on the platform looked up.","A faint signal. Someone paused by the vending machine.","Clear enough to make the cleaner stop mopping.","Received. A light came on in a window far away."];
+sent.push({who:cur.who,text:text,n:n});
+var b=$("board");b.style.display="block";
+b.innerHTML='<div>“'+esc(text)+'”</div><div class="v">'+vs[n]+' +'+pts+' points</div><div class="row"><button id="nx">'+(R>=MAX?"Close the terminal":"Next sailing")+'</button></div>';
+$("nx").onclick=next;$("nx").focus();
+chime(n);
+if($("voice").checked&&window.speechSynthesis){try{var u=new SpeechSynthesisUtterance(text);u.rate=.85;u.pitch=.7;speechSynthesis.speak(u)}catch(x){}}
+render()}
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function next(){
+if(R>=MAX){finish();return}
+R++;deal()}
+function finish(){
+var best=0;try{best=+localStorage.getItem("lastTannoyBest")||0;if(score>best){best=score;localStorage.setItem("lastTannoyBest",score)}}catch(x){}
+$("end").style.display="block";
+$("log").innerHTML=sent.map(function(s){return"<li><b>To "+esc(s.who)+"</b> ("+s.n+"/3): “"+esc(s.text)+"”</li>"}).join("")+'<li><b>Total '+score+' · best '+best+'</b></li>';
+$("go").disabled=true;$("board").style.display="none";$("end").scrollIntoView({behavior:"smooth"});$("again").focus()}
+$("go").onclick=broadcast;
+$("clr").onclick=function(){if(sentNow)return;strip=[];render()};
+$("shuf").onclick=function(){if(sentNow)return;scraps=shuf(scraps);render()};
+$("again").onclick=function(){R=1;score=0;sent=[];$("end").style.display="none";deal();window.scrollTo(0,0)};
+deal();
+</script>
+</body>
+</html>

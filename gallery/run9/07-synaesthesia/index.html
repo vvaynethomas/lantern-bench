@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRATE CHOIR MK-II</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#9c917a;color:#2b2519;font-family:"Courier New",ui-monospace,Consolas,monospace;font-weight:700;text-transform:uppercase;padding:14px 10px 20px;min-height:100vh}
+.deck{max-width:720px;margin:0 auto;background:#d9d0b9;border-radius:22px;padding:14px;box-shadow:inset 3px 3px 0 #efe8d6,inset -4px -4px 0 #a79d84,0 6px 0 #6f6652,0 12px 18px rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:19px;letter-spacing:2px;margin:0;font-family:"Arial Black",Impact,sans-serif;font-weight:900}
+.stripe{height:6px;background:linear-gradient(90deg,#d8572a 0 25%,#e8903a 25% 50%,#e9b94a 50% 75%,#6d8f8a 75%);border-radius:3px;margin-bottom:10px}
+.leds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.led{background:#241a12;border-radius:8px;padding:6px 8px;box-shadow:inset 2px 2px 4px #000,0 1px 0 #efe8d6;min-width:0}
+.led small{display:block;font-size:10px;color:#b5703a;letter-spacing:1px}
+.led b{display:block;font-size:24px;color:#ff8a1f;text-shadow:0 0 8px #ff6a00;letter-spacing:3px;font-family:"Courier New",monospace}
+.screenwrap{position:relative;border-radius:14px;padding:8px;background:#b8ae95;box-shadow:inset 2px 2px 5px #7d745f,0 1px 0 #efe8d6}
+canvas{display:block;width:100%;height:auto;border-radius:8px;background:#1d1610;touch-action:none;cursor:crosshair}
+.ov{position:absolute;inset:8px;border-radius:8px;background:rgba(29,22,16,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;color:#ff9a3a}
+.ov p{margin:0;max-width:340px;font-size:14px;line-height:1.35}
+.ov[hidden]{display:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;text-transform:uppercase;letter-spacing:1px;font-size:14px;padding:11px 14px;border:0;border-radius:10px;background:#e6dec9;color:#2b2519;cursor:pointer;box-shadow:inset 2px 2px 0 #fbf6e8,inset -3px -3px 0 #a99f86,0 4px 0 #6f6652;min-height:44px}
+button:active,button.on{transform:translateY(3px);box-shadow:inset 2px 2px 4px #8a8068,0 1px 0 #6f6652}
+button.on{background:#e8903a;color:#2b1405}
+button.big{background:#d8572a;color:#fff6e6;font-size:18px;padding:12px 26px}
+.msg{margin-top:10px;background:#241a12;color:#ff8a1f;border-radius:8px;padding:8px 10px;font-size:13px;min-height:36px;box-shadow:inset 2px 2px 4px #000}
+details{margin-top:10px;font-size:12px;line-height:1.4}
+summary{cursor:pointer;letter-spacing:1px}
+details p{margin:6px 0 0;text-transform:none;font-weight:400}
+footer{max-width:720px;margin:12px auto 0;font-size:11px;text-align:center;letter-spacing:.5px;color:#2b2519}
+</style>
+</head>
+<body>
+<div class="deck">
+  <div class="top"><h1>CRATE CHOIR MK-II</h1><span>SIDE A</span></div>
+  <div class="stripe"></div>
+  <div class="leds">
+    <div class="led"><small>SETTLED</small><b id="l1">00/08</b></div>
+    <div class="led"><small>SOUR</small><b id="l2">000</b></div>
+    <div class="led"><small>TAPE</small><b id="l3">000</b></div>
+  </div>
+  <div class="screenwrap">
+    <canvas id="cv" width="600" height="380" tabindex="0" aria-label="Playfield"></canvas>
+    <div class="ov" id="ov">
+      <p id="ovt">DRAG TO CALL THE CRATES INTO THE LIT ROOM. SLOW HANDS KEEP THEM IN TUNE.</p>
+      <button class="big" id="go">START TAPE</button>
+    </div>
+  </div>
+  <div class="row">
+    <button id="bpull" class="on">PULL (P)</button>
+    <button id="bpush">PUSH (X)</button>
+    <button id="bmute">SOUND ON</button>
+  </div>
+  <div class="msg" id="msg">PRESS AND DRAG ON THE SCREEN. ARROW KEYS MOVE THE FINGER, SHIFT = FAST.</div>
+  <details>
+    <summary>HOW IT WORKS</summary>
+    <p>Each crate rings its own note when the bar sweeps over it; height is pitch. Crates follow a pulling finger out of curiosity and flinch from a pushing one. Fast hands frighten them, and frightened crates go sour: flat, red and unable to rest. Calm, close company slowly retunes them. Get 8 crates to rest in the lit room to finish the side.</p>
+  </details>
+</div>
+<footer>Seed TX-MOVING-HOUSE · transformation: synaesthesia · mechanic: steering a crowd</footer>
+<script>
+(function(){
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var W=600,H=380,N=10,NEED=8,ROOMX=440,PERIOD=3.2,GRACE=20;
+var $=function(i){return document.getElementById(i)};
+var ov=$('ov'),ovt=$('ovt'),go=$('go'),msg=$('msg');
+var bpull=$('bpull'),bpush=$('bpush'),bmute=$('bmute');
+var crates=[],rings=[],running=false,state=null,t=0,mode='pull',muted=false,best=0;
+var f={x:0,y:0,active:false,speed:0,px:0,py:0,kx:0,ky:0};
+var keys={},shift=false,lastHead=0,settledN=0,sourAvg=0;
+var ac=null,master=null,drone=null,droneG=null;
+try{best=parseFloat(localStorage.getItem('crate-choir-best'))||0}catch(e){}
+var SC=[0,2,4,7,9];
+
+function reset(){
+  crates=[];rings=[];t=0;state=null;lastHead=0;
+  for(var i=0;i<N;i++){crates.push({x:40+Math.random()*170,y:50+Math.random()*280,vx:0,vy:0,fear:0,scar:0,calm:0,set:false,flash:0,sg:Math.random()<.5?-1:1})}
+}
+function audioStart(){
+  if(!ac){
+    var C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return;
+    ac=new C();
+    master=ac.createGain();master.gain.value=muted?0:0.8;master.connect(ac.destination);
+    drone=ac.createOscillator();drone.type='sine';drone.frequency.value=82.4;
+    droneG=ac.createGain();droneG.gain.value=0;drone.connect(droneG);droneG.connect(master);drone.start();
+  }
+  if(ac.state==='suspended')ac.resume();
+}
+function pluck(c){
+  c.flash=1;rings.push({x:c.x,y:c.y,r:8,a:1,bad:c.scar>.4});
+  if(!ac)return;
+  var row=Math.max(0,Math.min(7,Math.floor((1-c.y/H)*8)));
+  var fr=220*Math.pow(2,SC[row%5]/12+Math.floor(row/5));
+  var cents=c.sg*c.scar*90;
+  var now=ac.currentTime;
+  var o=ac.createOscillator(),g=ac.createGain();
+  o.type=c.fear>.5?'square':'triangle';
+  o.frequency.value=fr;o.detune.value=cents;
+  var v=(c.set?0.12:0.07)*(c.fear>.5?.5:1);
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(v,now+.01);
+  g.gain.exponentialRampToValueAtTime(.0005,now+(c.set?1.4:.6));
+  o.connect(g);g.connect(master);o.start(now);o.stop(now+1.5);
+  if(c.set){
+    var o2=ac.createOscillator(),g2=ac.createGain();
+    o2.type='sine';o2.frequency.value=fr/2;
+    g2.gain.setValueAtTime(0,now);g2.gain.linearRampToValueAtTime(.09,now+.02);
+    g2.gain.exponentialRampToValueAtTime(.0005,now+1.8);
+    o2.connect(g2);g2.connect(master);o2.start(now);o2.stop(now+1.9);
+  }
+}
+function setMode(m){
+  mode=m;bpull.classList.toggle('on',m==='pull');bpush.classList.toggle('on',m==='push');
+}
+function pos(e){
+  var r=cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
+}
+cv.addEventListener('pointerdown',function(e){
+  var p=pos(e);f.x=p.x;f.y=p.y;f.px=p.x;f.py=p.y;f.active=true;f.speed=0;
+  try{cv.setPointerCapture(e.pointerId)}catch(x){}
+  e.preventDefault();
+});
+cv.addEventListener('pointermove',function(e){
+  if(!f.active||keys.any)return;var p=pos(e);f.x=p.x;f.y=p.y;e.preventDefault();
+});
+function up(){if(!keys.any)f.active=false}
+cv.addEventListener('pointerup',up);
+cv.addEventListener('pointercancel',up);
+cv.addEventListener('contextmenu',function(e){e.preventDefault()});
+window.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k.indexOf('Arrow')===0){
+    keys[k]=true;shift=e.shiftKey;
+    if(!keys.any){keys.any=true;if(!f.active){f.x=W/2;f.y=H/2}f.active=true;f.px=f.x;f.py=f.y}
+    e.preventDefault();
+  }else if(k==='p'||k==='P')setMode('pull');
+  else if(k==='x'||k==='X')setMode('push');
+});
+window.addEventListener('keyup',function(e){
+  delete keys[e.key];
+  if(!keys.ArrowLeft&&!keys.ArrowRight&&!keys.ArrowUp&&!keys.ArrowDown){keys.any=false;f.active=false}
+});
+bpull.addEventListener('click',function(){setMode('pull')});
+bpush.addEventListener('click',function(){setMode('push')});
+bmute.addEventListener('click',function(){
+  muted=!muted;bmute.textContent=muted?'SOUND OFF':'SOUND ON';
+  if(master)master.gain.value=muted?0:0.8;
+});
+go.addEventListener('click',function(){
+  audioStart();reset();running=true;ov.hidden=true;
+  msg.textContent='THE BAR SWEEPS EVERY CRATE INTO A NOTE. WALK THEM HOME SLOWLY.';
+});
+
+function step(dt){
+  t+=dt;
+  var kx=0,ky=0;
+  if(keys.any){
+    var sp=(shift?430:170)*dt;
+    if(keys.ArrowLeft)kx-=sp;if(keys.ArrowRight)kx+=sp;
+    if(keys.ArrowUp)ky-=sp;if(keys.ArrowDown)ky+=sp;
+    f.x=Math.max(0,Math.min(W,f.x+kx));f.y=Math.max(0,Math.min(H,f.y+ky));
+  }
+  var inst=f.active?Math.hypot(f.x-f.px,f.y-f.py)/dt:0;
+  f.speed+=(Math.min(inst,1500)-f.speed)*0.25;f.px=f.x;f.py=f.y;
+  var grace=t<GRACE,cnt=0,sour=0;
+  for(var i=0;i<N;i++){
+    var c=crates[i],ax=0,ay=0,sx=0,sy=0,n=0;
+    for(var j=0;j<N;j++){
+      if(i===j)continue;var o=crates[j],dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy)||1;
+      if(d<26){ax-=dx/d*(26-d)*14;ay-=dy/d*(26-d)*14}
+      if(d<120){sx+=o.x;sy+=o.y;n++}
+    }
+    if(n){ax+=(sx/n-c.x)*0.5*(1-c.fear);ay+=(sy/n-c.y)*0.5*(1-c.fear)}
+    ax+=(Math.random()-.5)*60;ay+=(Math.random()-.5)*60;
+    if(f.active){
+      var fx=c.x-f.x,fy=c.y-f.y,fd=Math.hypot(fx,fy)||1;
+      if(f.speed>450&&fd<150){c.fear=Math.min(1,c.fear+dt*Math.min(3,(f.speed-450)/200)*(1-fd/150))}
+      if(c.fear>.3&&fd<220){ax+=fx/fd*c.fear*700;ay+=fy/fd*c.fear*700}
+      else if(mode==='push'){
+        if(fd<130){var s=1-fd/130;ax+=fx/fd*s*900;ay+=fy/fd*s*900}
+      }else if(fd<230){
+        var pull=(fd-45)*3.2;ax-=fx/fd*pull;ay-=fy/fd*pull;
+      }
+    }
+    if(c.fear>.3){ax+=(Math.random()-.5)*c.fear*900;ay+=(Math.random()-.5)*c.fear*900}
+    c.fear=Math.max(0,c.fear-dt*0.6);
+    if(c.fear>.7&&!grace)c.scar=Math.min(1,c.scar+dt*0.14);
+    else if(c.fear<.1&&n>=2)c.scar=Math.max(0,c.scar-dt*0.035);
+    var inRoom=c.x>ROOMX&&c.y>30&&c.y<H-30;
+    if(inRoom&&c.scar>=.5){ax+=(Math.random()-.5)*700;ay+=(Math.random()-.5)*700}
+    c.vx+=ax*dt;c.vy+=ay*dt;
+    var damp=Math.pow(inRoom?0.86:0.95,dt*60);c.vx*=damp;c.vy*=damp;
+    var sp2=Math.hypot(c.vx,c.vy),mx=c.fear>.3?420:260;
+    if(sp2>mx){c.vx*=mx/sp2;c.vy*=mx/sp2}
+    c.x+=c.vx*dt;c.y+=c.vy*dt;
+    if(c.x<10){c.x=10;c.vx=Math.abs(c.vx)*.6}
+    if(c.x>W-10){c.x=W-10;c.vx=-Math.abs(c.vx)*.6}
+    if(c.y<10){c.y=10;c.vy=Math.abs(c.vy)*.6}
+    if(c.y>H-10){c.y=H-10;c.vy=-Math.abs(c.vy)*.6}
+    if(inRoom&&sp2<30&&c.scar<.5)c.calm+=dt;else c.calm=0;
+    c.set=c.calm>1.2;
+    if(c.set)cnt++;
+    sour+=c.scar;c.flash=Math.max(0,c.flash-dt*3);
+  }
+  settledN=cnt;sourAvg=sour/N;
+  var head=(t%PERIOD)/PERIOD*W;
+  for(var k=0;k<N;k++){
+    var cc=crates[k];
+    if(head>=lastHead){if(cc.x>lastHead&&cc.x<=head)pluck(cc)}
+    else if(cc.x>lastHead||cc.x<=head)pluck(cc);
+  }
+  lastHead=head;
+  for(var r=rings.length-1;r>=0;r--){var q=rings[r];q.r+=dt*50;q.a-=dt*1.6;if(q.a<=0)rings.splice(r,1)}
+  if(droneG)droneG.gain.setTargetAtTime(0.03*cnt*(1-sourAvg),ac.currentTime,.3);
+  if(cnt>=NEED&&!state){
+    state='won';
+    var tm=Math.round(t);
+    var nb=!best||tm<best;if(nb){best=tm;try{localStorage.setItem('crate-choir-best',String(tm))}catch(e){}}
+    ovt.textContent='HOME IN TUNE. '+tm+' SEC'+(nb?' - NEW BEST.':'. BEST '+best+'.');
+    go.textContent='AGAIN';ov.hidden=false;running=false;
+  }
+  if(!state){
+    if(t<GRACE)msg.textContent='FIRST '+Math.ceil(GRACE-t)+' SEC: NOTHING CAN SPOIL. TRY HARD SWIPES TO HEAR THE FLINCH.';
+    else if(sourAvg>.25)msg.textContent='SOUR TAPE. STOP DRIVING THEM. HOLD STILL AMONG THEM TO RETUNE.';
+    else if(settledN>0)msg.textContent=settledN+' AT REST. FETCH THE REST - GENTLY.';
+    else msg.textContent='PULL SLOW, THEY FOLLOW. PUSH FAST, THEY BOLT AND GO SOUR.';
+  }
+}
+function draw(){
+  ctx.fillStyle='#1d1610';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,138,31,.08)';ctx.lineWidth=1;
+  for(var y=0;y<8;y++){ctx.beginPath();ctx.moveTo(0,y*H/8);ctx.lineTo(W,y*H/8);ctx.stroke()}
+  ctx.fillStyle='rgba(255,138,31,.12)';ctx.fillRect(ROOMX,30,W-ROOMX-8,H-60);
+  ctx.setLineDash([8,6]);ctx.strokeStyle='#ff8a1f';ctx.lineWidth=2;ctx.strokeRect(ROOMX,30,W-ROOMX-8,H-60);ctx.setLineDash([]);
+  ctx.fillStyle='#ff8a1f';ctx.font='bold 14px "Courier New",monospace';ctx.fillText('HOME',ROOMX+8,48);
+  var head=(t%PERIOD)/PERIOD*W;
+  ctx.fillStyle='rgba(255,220,160,.8)';ctx.fillRect(head-2,0,4,H);
+  for(var r=0;r<rings.length;r++){var q=rings[r];ctx.strokeStyle=(q.bad?'rgba(255,70,50,':'rgba(255,170,70,')+q.a+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.3);ctx.stroke()}
+  for(var i=0;i<N;i++){
+    var c=crates[i],sz=16+c.flash*6,jx=c.scar>.5?(Math.random()-.5)*3:0;
+    var col=c.scar>.4?'#ff4a32':(c.fear>.3?'#fff0c8':(c.set?'#ffd26a':'#ff8a1f'));
+    ctx.shadowColor=col;ctx.shadowBlur=c.set?14:6;ctx.fillStyle=col;
+    var x=c.x-sz/2+jx,y=c.y-sz/2;
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x,y,sz,sz,4);else ctx.rect(x,y,sz,sz);
+    ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#1d1610';ctx.fillRect(c.x-4+jx,c.y-1,8,2);
+  }
+  if(f.active){
+    ctx.strokeStyle='#fff0c8';ctx.lineWidth=2;ctx.setLineDash(mode==='push'?[]:[4,4]);
+    ctx.beginPath();ctx.arc(f.x,f.y,mode==='push'?26:18,0,6.3);ctx.stroke();ctx.setLineDash([]);
+  }
+  $('l1').textContent=(settledN<10?'0':'')+settledN+'/0'+NEED;
+  var s=Math.round(sourAvg*100);$('l2').textContent=('00'+s).slice(-3);
+  $('l3').textContent=('00'+Math.min(999,Math.floor(t))).slice(-3);
+}
+var last=0;
+function loop(ts){
+  var dt=Math.min(.05,(ts-last)/1000||0.016);last=ts;
+  if(running)step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+reset();
+window.__tenx={
+  progress:function(){return Math.max(0,Math.min(1,settledN/NEED))},
+  ended:function(){return state}
+};
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

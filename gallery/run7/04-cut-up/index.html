@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>False Chorus</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:repeating-linear-gradient(115deg,#0001 0 1px,transparent 1px 5px),#385653;color:#292c29;font: bold 15px 'Courier New',monospace}
+main{width:min(870px,96%);margin:3vh auto 16px;padding:clamp(12px,3vw,30px);border-radius:19px;background:linear-gradient(120deg,#e6dfcb,#c7bfa9);box-shadow:inset 3px 4px 2px #fff9,inset -4px -5px 2px #877f70,0 8px #686659,0 20px 32px #13252299}
+header,.bar,.controls,.row,.deck{display:flex;align-items:center;gap:10px}
+header,.bar{justify-content:space-between}
+h1{font:1000 clamp(23px,5vw,46px)/1 Arial,sans-serif;letter-spacing:-.06em;margin:0;text-transform:uppercase}
+h1:before{content:"";display:inline-block;width:.64em;height:.76em;background:repeating-linear-gradient(90deg,#df5625 0 23%,transparent 23% 34%);transform:skew(-12deg);margin-right:.22em}
+small,summary,.bar,.label{font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.vents{flex:1;max-width:230px;height:29px;background:repeating-linear-gradient(90deg,#514f46 0 4px,#f5eed9 4px 6px,transparent 6px 10px);border-radius:4px}
+.deck{margin:16px 0 12px;background:#343733;border:4px solid #65645a;border-radius:12px;padding:10px;box-shadow:0 2px #fff9,inset 0 3px 6px #101411}
+.screen{flex:1;min-width:0;background:repeating-linear-gradient(#0002 0 1px,transparent 1px 4px),#123c33;color:#a7ffcd;box-shadow:inset 0 0 18px #041e18;border-radius:7px;padding:14px;text-shadow:0 0 6px #8effbc66}
+svg{width:100%;height:66px;display:block}
+#speech{font-size:clamp(16px,2.4vw,21px);line-height:1.2;min-height:3.6em}
+#meter{width:25%;text-align:center;color:#e5dcc4}
+#digits{background:#211c17;padding:9px 0;border-radius:5px;display:flex;justify-content:center;gap:8px;margin:7px auto 14px;box-shadow:inset 0 2px 5px #000}
+#digits svg{height:44px;width:28px;filter:drop-shadow(0 0 4px #ff5a23)}
+.reels{display:flex;justify-content:space-around;background:#1d201e;padding:10px;border-radius:40px}
+.reels i{width:40%;aspect-ratio:1;border-radius:100%;background:radial-gradient(circle,#232821 18%,transparent 19% 42%,#cbc6ad 43% 51%,#493b32 52% 65%,#151915 66%),repeating-conic-gradient(#cec9b8 0 25deg,#31322b 25deg 60deg);transition:transform .7s}
+#goal{margin:10px 0;line-height:1.35}
+button{color:inherit;cursor:pointer;font:inherit;min-height:42px;border:none;border-radius:5px;background:#eee9da;box-shadow:inset 1px 2px #fff9,0 3px #827d70,0 4px 2px #0004;padding:7px}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible,summary:focus-visible{outline:3px solid #167baf;outline-offset:2px}
+#splice{padding:9px;background:#55564e;box-shadow:inset 1px 3px 5px #282924;border-radius:7px;margin:8px 0}
+.row{gap:8px;margin-bottom:9px}
+.row button{flex:1;min-width:0}
+.scrap{touch-action:none;user-select:none;position:relative;border-radius:2px;border-left:5px solid var(--ink);font-size:clamp(13px,2vw,18px)}
+.scrap[data-k="0"]{--ink:#de5727}
+.scrap[data-k="1"]{--ink:#42847c}
+.scrap[data-k="2"]{--ink:#9576a0}
+.scrap small{display:block;font-size:10px;margin-top:3px;letter-spacing:0}
+.used{background:#ada897;color:#49493f;box-shadow:inset 1px 2px 4px #514e4166}
+.empty{color:#dddac9;background:transparent;border:1px dashed #ccc7b6;box-shadow:none;font-size:12px}
+#bank{padding:11px 0 3px;border-top:2px solid #908b7c}
+.controls button,.bar button{font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.bar button{min-height:31px;background:#40443f;color:white;box-shadow:0 3px #20221e}
+.controls button{padding:10px 14px}
+#send{flex:1;background:#f16a31;box-shadow:inset 1px 2px #ffad7a,0 4px #984421;font-size:16px}
+#hint{min-height:2.5em;margin:8px 0;font-size:14px}
+details{margin-top:18px;border-top:1px solid #888476;padding-top:10px;line-height:1.45}
+summary{cursor:pointer}
+footer{text-align:center;color:#f2efdf;font:12px/1.5 monospace;padding:4px 14px 20px}
+.ghost{position:fixed;pointer-events:none;opacity:.87;transform:translate(-50%,-50%) rotate(-4deg);z-index:2}
+[hidden]{display:none!important}
+@media(max-width:560px){
+main{margin-top:8px}
+header small{font-size:10px}
+.deck{padding:5px;gap:6px;margin:10px 0}
+.screen{padding:9px}
+#meter{width:21%}
+#meter small,.label{font-size:10px;letter-spacing:0}
+.reels{padding:5px}
+svg{height:45px}
+.row{gap:5px}
+.scrap{padding:6px 2px;border-left-width:3px}
+#splice{padding:6px}
+.controls{gap:6px}
+.controls button{padding:7px}
+#send{font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>False Chorus</h1><div class="vents"></div><small>PA–07 / Duplex</small></header>
+<div class="deck">
+<div class="screen">
+<div class="bar"><span id="source">Ceiling speaker</span><span>● LIVE</span></div>
+<svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#83ffbd" id="waves"></g><circle cx="200" cy="35" r="14" fill="#9affbf"/><ellipse id="eye" cx="200" cy="35" rx="5" ry="13" fill="#11372e"/></svg>
+<div id="speech" aria-live="polite"></div>
+</div>
+<div id="meter"><small>Verse / 03</small><div id="digits"></div><div class="reels"><i></i><i></i></div><small id="tone">Standby</small></div>
+</div>
+<div id="goal">Pass off the tape as June before the birthday song ends.</div>
+<div class="bar"><span>Reply · tap or drag</span><button id="shuffle">⤨ Shuffle</button></div>
+<div class="row" id="splice"></div>
+<div id="bank"></div>
+<div id="hint" role="status"></div>
+<div class="controls"><button id="undo">↶ Rewind</button><button id="clear">Eject</button><button id="send">● Transmit</button></div>
+<details><summary>Operator notes / rules</summary>
+<p>June is seven. Something in the loudspeaker has come to take her up through the ceiling. It knows her by her name, her singing and the sound of her breath.</p>
+<p>Give the tape her name and make it sing, in either order. For the third line, deny the child at the cake or make the vents sing to disguise her breath. Only the last name you give counts. Denying a named source removes its name.</p>
+<p>Each opener spends one of its two voice tokens. Repeat a tone immediately and the speaker hears the splice. A different tone on the next line restores trust. Rewind takes back a whole transmission, even after the song ends.</p>
+<p>Tap a scrap to insert or replace it, or drag it to the reply. Tap a fitted scrap to remove it. Use Tab and Enter or Space on a keyboard. Eject clears the current line.</p>
+<div id="log"></div>
+</details>
+</main>
+<footer>Seed TX-COSMIC-HORRO · transformation: cut-up · mechanic: bluffing a conversation</footer>
+<script>
+const $=id=>document.getElementById(id);
+const words=[['Honey,','Listen,','Please,'],["that’s June","that’s nobody","sing again"],['on the tape','by the cake','in the vents']];
+const tones=['warm','stern','afraid'], places=['tape','cake','vents'];
+let order=words.map(()=>[0,1,2]),line=[null,null,null],historyLines=[],drag=null;
+function state(){
+ let name=-1,song=false,cover=false,denied=false,last=-1,doubt=false,tokens=[2,2,2];
+ for(const [t,v,p] of historyLines){
+ tokens[t]--;doubt=t===last;last=t;
+ if(v===0){name=p;if(p===1)denied=false}
+ if(v===1){if(name===p)name=-1;if(p===1)denied=true}
+ if(v===2){if(p===0)song=true;if(p===2)cover=true;if(p===1)denied=false}
+ }
+ return {name,song,safe:cover||denied,last,doubt,tokens}
+}
+function button(k,i,slot){
+ const b=document.createElement('button');
+ b.dataset.k=k;b.dataset.i=i;b.className='scrap';
+ if(i===null){b.textContent=['TONE','PHRASE','SOURCE'][k];b.classList.add('empty')}
+ else{
+ b.textContent=words[k][i];
+ if(k===0){
+ const s=document.createElement('small'),n=state().tokens[i];
+ s.textContent=tones[i]+' '+'●'.repeat(n)+'○'.repeat(2-n);b.append(s);
+ }
+ if(!slot&&(line[k]===i||(!k&&!state().tokens[i])))b.classList.add('used');
+ }
+ b.addEventListener('click',e=>{
+ if(e.detail&&performance.now()<suppress)return;
+ if(slot&&i===null){$('bank').children[k].firstChild.focus();return}
+ choose(k,slot?null:i);(slot?$('splice').children[k]:$('bank').children[k].children[order[k].indexOf(i)]).focus({preventScroll:true})
+ });
+ if(!slot)b.addEventListener('pointerdown',e=>{
+ if(e.button!==0||drag)return;
+ b.setPointerCapture(e.pointerId);drag={b,k,i,x:e.clientX,y:e.clientY,id:e.pointerId}
+ });
+ return b
+}
+let suppress=0;
+document.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){
+ drag.g=drag.b.cloneNode(true);drag.g.classList.add('ghost');document.body.append(drag.g)
+ }
+ if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}
+});
+function drop(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ const {g,k,i}=drag;drag=null;
+ if(g){g.remove();suppress=performance.now()+250;
+ const r=$('splice').getBoundingClientRect();
+ if(e.type==='pointerup'&&e.clientY>=r.top-15&&e.clientY<=r.bottom+15&&e.clientX>=r.left&&e.clientX<=r.right)choose(k,i)}
+}
+document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+function choose(k,i){
+ if(k===0&&i!==null&&!state().tokens[i]){$('hint').textContent='That tone is spent.';return}
+ line[k]=i;render()
+}
+function render(){
+ const {name,song,safe,last,doubt,tokens}=state(),n=historyLines.length,end=n===3;
+ const win=name===0&&song&&safe&&!doubt;
+ $('source').textContent=end?(win?'Signal lost':'Still live'):'Ceiling speaker';
+ $('tone').textContent=n?tones[last]:'Standby';
+ $('digits').innerHTML=[0,Math.min(n+1,3)].map(d=>'<svg viewBox="0 0 30 50"><path stroke="#ff682c" stroke-width="5" fill="none" d="'+['M6 3H24 M27 6V23 M27 27V44 M6 47H24 M3 27V44 M3 6V23','M27 6V23 M27 27V44','M6 3H24 M27 6V23 M6 25H24 M3 27V44 M6 47H24','M6 3H24 M27 6V23 M6 25H24 M27 27V44 M6 47H24'][d]+'"/></svg>').join('');
+ $('digits').ariaLabel='Verse '+Math.min(n+1,3);
+ document.querySelectorAll('.reels i').forEach(el=>el.style.transform='rotate('+n*165+'deg)');
+ let voice='“Seven candles, seven moons — which voice do I take home?”';
+ let tip='One scrap per row';
+ if(n){
+ let [t,v,p]=historyLines[n-1];
+ let reaction=['“You sound like her mother. ','“Yes, captain. ','“Your teeth are rattling. '][t];
+ voice=reaction+(v===0?'June is '+words[2][p]+'.”':v===1?'Nobody '+words[2][p]+'. Understood.”':['The tape sings in her voice.”','She sings with a mouth full of icing.”','The ducts breathe in harmony.”'][p]);
+ if(doubt)voice='“Same inflection twice. Are you a recording too?”';
+ tip=[name!==0?'Name the tape':'',!song?'Make the tape sing':'',!safe?'Deny the child or mask her breath with the vents':''].filter(Boolean).join(' · ')||'Keep the bluff intact.';
+ }
+ if(end){
+ voice=win?'The cassette floats up through the plaster. Far above, a tiny voice sings on a loop. June asks for seconds.':doubt?'“I hear the edit.” The ceiling opens over your chair.':name!==0?'“No June on that tape.” A moon rolls into the icing.':!song?'“That June is silent.” The stars lean down to hear the real one.':'“But this one breathes.” All seven flames bend toward June.';
+ tip=win?'June stays. The sky takes Side A.':(doubt?'Change the last tone.':tip)+' Rewind to try again.';
+ }else if(line[0]!==null&&line[0]===last)tip='Same tone twice will raise suspicion.';
+ else if(!line.includes(null))tip=line.map((i,k)=>words[k][i]).join(' ')+'.';
+ $('speech').textContent=voice;$('hint').textContent=tip;
+ $('splice').replaceChildren();$('bank').replaceChildren();
+ order.forEach((row,k)=>{
+ $('splice').append(button(k,line[k],true));
+ const div=document.createElement('div');div.className='row';
+ row.forEach(i=>div.append(button(k,i,false)));$('bank').append(div)
+ });
+ for(const id of ['bank','splice','clear','shuffle'])$(id).hidden=end;
+ $('send').textContent=end?'New take':'● Transmit';
+ $('log').replaceChildren(...historyLines.map(a=>{const p=document.createElement('p');p.textContent=a.map((i,k)=>words[k][i]).join(' ')+'.';return p}))
+}
+$('send').addEventListener('click',()=>{
+ if(historyLines.length===3)historyLines=[];
+ else{
+ if(line.includes(null)){$('hint').textContent='Missing '+['a tone','a phrase','a source'][line.indexOf(null)]+'.';return}
+ historyLines.push(line)
+ if(historyLines.length===3&&performance.now()<20000){
+ const {name,song,safe,doubt}=state();
+ if(name!==0||!song||!safe||doubt){
+ historyLines.pop();
+ $('hint').textContent='Rehearsal · '+(doubt?'Change your tone.':name!==0?'Give the tape her name.':!song?'The tape must sing.':'Hide her breathing.')+' Edit or rewind.';
+ return
+ }
+ }
+ }
+ line=[null,null,null];render()
+});
+$('undo').addEventListener('click',()=>{line=historyLines.pop()||[null,null,null];render()});
+$('clear').addEventListener('click',()=>{line=[null,null,null];render()});
+$('shuffle').addEventListener('click',()=>{order.forEach(a=>a.push(...a.splice(0,1+Math.floor(Math.random()*2))));render()});
+const paths=Array.from({length:7},()=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');$('waves').append(p);return p});
+function draw(time){
+ paths.forEach((p,j)=>{
+ let d='M';
+ for(let x=0;x<=400;x+=3){
+ const u=x-200,lens=Math.exp(-u*u/3000);
+ d+=x+','+(35+(j-3)*8*lens+(1-lens)*Math.sin(x*.14+time*.003+j*.7)*(5+8*Math.cos(x*.041+time*.002)))+' '
+ }
+ p.setAttribute('d',d)
+ });
+ $('eye').setAttribute('cx',200+5*Math.sin(time*.001));
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(draw)
+}
+render();draw(0)
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wish Limit</title>
+<style>
+*{box-sizing:border-box}
+:root{--pink:#ff4799;--mint:#57ffee;--violet:#c28aff;--dim:#d3adbf}
+body{margin:0;background:#150c11;color:#ffeaf4;font:15px/1.4 Consolas,"Courier New",monospace;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 28%,#93113d36,transparent 66%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='72'%3E%3Cpath fill='%23201419' stroke='%230f090c' stroke-width='4' d='M-78 0H78V36H-78zM78 0H234V36H78zM0 36H156V72H0z'/%3E%3C/svg%3E");opacity:.78}
+main{width:min(880px,94%);margin:auto;padding:4vh 0 14px}
+header{display:flex;align-items:center;justify-content:center;gap:3%;margin-bottom:26px}
+h1{font:italic 900 clamp(38px,8vw,88px)/1 Arial,sans-serif;letter-spacing:-.05em;margin:0;color:#381025;-webkit-text-stroke:1.6px #ffd4e6;filter:drop-shadow(0 0 2px var(--pink)) drop-shadow(0 0 8px #ff006b);white-space:nowrap}
+h1 span{animation:flicker 6s infinite}
+@keyframes flicker{0%,51%,54%,57%,100%{opacity:1}52%,56%{opacity:.35}}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.logo{width:17%;max-width:146px;color:var(--mint);filter:drop-shadow(0 0 4px #00ffd0)}
+.star{width:10%;color:var(--pink);filter:drop-shadow(0 0 4px red)}
+.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:6%;align-items:center}
+.board{display:grid;grid-template-columns:repeat(7,1fr);padding:7px;border:2px solid #ffbad7;box-shadow:0 0 6px var(--pink),inset 0 0 6px var(--pink),0 0 30px #ff007333;background:#170e14;transform:translateZ(0)}
+button{font:inherit;color:inherit;cursor:pointer;background:#190f17;border:1px solid #986578;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:1px;z-index:2}
+.cell{position:relative;aspect-ratio:1;padding:0;border:1px solid #482334;display:grid;place-items:center;background:radial-gradient(#35172540,#140d13)}
+.cell:empty:before{content:"";background:#744056;width:3px;height:3px;border-radius:50%}
+.cell svg{position:absolute;width:78%;height:78%;color:#ff91be;filter:drop-shadow(0 0 3px #ff0077)}
+.cell.eye svg,.purple{color:var(--violet);filter:drop-shadow(0 0 3px #993eff)}
+.cell.chosen{border:2px solid var(--mint);background:#13403d}
+.cell.birth{color:var(--mint);font-size:24px;text-shadow:0 0 7px cyan}
+.cell.danger{background:#542566}
+.cell.danger:after{content:"!";position:absolute;right:5%;top:0;color:white}
+@media(hover:hover){button:enabled:hover{background:#53253a}.cell:enabled:hover{border-color:#ffacca}}
+.legend,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.legend{font-size:13px;margin-top:13px;color:var(--dim)}
+.mint,.label,summary{color:var(--mint)}
+.label{font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.ticket{background:#160e14e6;padding:17px 14px;border-block:1px dashed #aa7088}
+h2{font:700 28px Arial,sans-serif;margin:9px 0;color:#fff}
+p{margin:8px 0 14px}
+.stats{display:flex;gap:22px;border-block:1px solid #61354a;padding:10px 0;margin:14px 0;color:var(--dim)}
+strong{font-size:21px;color:#ff9bc5}
+.options{display:flex;gap:6px}
+.options button{width:48px;padding:6px}
+button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);box-shadow:inset 0 0 9px #00ffdc44,0 0 5px #00ffdc55}
+#message{min-height:3em;margin:14px 0 4px;color:#ffe6ef}
+.actions button{padding:12px 9px}
+#stamp{flex:1;font-weight:bold;letter-spacing:.08em;background:#ff529b;color:#230918;border:2px solid #ffb5d6;box-shadow:0 0 12px #ff177666}
+button:disabled{cursor:default}
+.actions button:disabled{opacity:.52}
+details{margin:16px 0 0;color:#e6c5d2;font-size:14px}
+summary{cursor:pointer}
+footer{text-align:center;font-size:12px;color:#c198ab;margin-top:26px}
+@media(max-width:720px){
+main{max-width:440px;padding-top:12px}header{margin-bottom:10px}
+.layout{display:flex;flex-direction:column;gap:10px}.garden,.ticket{width:100%}
+.ticket{display:contents}.intro{order:-1;width:100%}h2{font-size:21px;margin:3px 0}.intro p{margin:3px 0;font-size:14px}
+.stats{margin:4px 0 0;padding:2px 0;justify-content:space-between;gap:4px;font-size:13px}
+.controls{width:100%}.legend{margin-top:7px;font-size:12px}#message{min-height:2.8em;margin:8px 0 0;font-size:14px}
+details{margin-top:10px}footer{margin-top:14px}.board{padding:4px}.label{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){h1 span{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg class="logo" viewBox="0 0 120 90" aria-hidden="true">
+<path d="M14 81H106M22 76V43Q22 36 29 36H91Q98 36 98 43V76ZM22 45q7 12 14 0q8 12 16 0q8 12 16 0q8 12 16 0q7 12 14 0M36 31V21h6v10m15 0V15h6v16m15 0V21h6v10M39 16q-6-2 0-10q6 8 0 10M60 11q-6-2 0-10q6 8 0 10M81 16q-6-2 0-10q6 8 0 10M9 20l7 6M5 36h7M111 20l-7 6m11 10h-7"/>
+<g stroke="#ff69ab"><path d="M40 63Q60 44 80 63Q60 82 40 63Z"/><circle cx="60" cy="63" r="6"/></g>
+</svg>
+<h1>WISH <span>LIMIT</span></h1>
+<svg class="star" viewBox="0 0 80 80" aria-hidden="true"><path d="M28 7Q30 38 51 40Q30 42 28 73Q26 42 5 40Q26 38 28 7ZM62 6v22M54 17h16M60 50v14m-6-7h12"/></svg>
+</header>
+<div class="layout">
+<div class="garden">
+<div id="board" class="board" role="group" aria-label="Candle grid"></div>
+<div class="legend"><span>┃ Flame</span><span class="mint">+ New flame</span><span class="purple">! Opens an eye</span></div>
+</div>
+<section class="ticket">
+<div class="intro">
+<div class="row label"><span id="case"></span><span id="verse"></span></div>
+<h2 id="goal"></h2>
+<p id="brief"></p>
+<div class="stats" id="stats"></div>
+</div>
+<div class="controls">
+<div class="row"><span>Ignite beside exactly</span><div class="options"><button id="one" aria-label="One voice">1</button><button id="two" aria-label="Two voices">2</button></div></div>
+<div id="message" role="status"></div>
+<div class="actions"><button id="undo">Undo</button><button id="reset">Reset</button><button id="stamp">STAMP VERSE</button></div>
+<details><summary>Read the occupancy code</summary>
+<p>Place one candle per verse. Tap another empty square to move it. Choose 1 or 2 voices, then stamp to apply all changes together.</p>
+<p>Each flame sings. Empty squares light beside exactly that many singers, counting up, down, left and right. The new candle sings immediately.</p>
+<p>A flame hearing three or more voices becomes a permanent eye. Eyes sing in the child's voice from the next verse onward. Do not issue them cake.</p>
+<p>Match the child's age after the final verse and stay within the eye allowance. Undo any verse for free. Use arrows and Space on the grid.</p>
+</details>
+</div>
+</section>
+</div>
+<footer>Seed TX-COSMIC-HORRO · transformation: bureaucratisation · mechanic: cellular garden</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const cases=[
+ ['Mina',7,0,3,[15,19,38]],
+ ['Otis',10,1,4,[8,12,24,36,40]],
+ ['June',13,2,5,[10,22,26,38]]
+];
+const flame='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 14Q11 12 20 2Q29 12 20 14Z" stroke="#ffdeee"/><path d="M15 18H25V36H15ZM15 26L25 20M15 33L25 27M11 36H29"/></svg>';
+const eye='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 20Q20 0 38 20Q20 40 2 20ZM20 6V2M9 10L6 6M31 10L34 6"/><circle cx="20" cy="20" r="7"/><path d="M20 17V23" stroke-width="4"/></svg>';
+let level=0,grid,historyList,choice,rule,cursor=24;
+const cells=Array.from({length:49},(_,i)=>{
+ const b=document.createElement('button');
+ b.addEventListener('click',()=>{
+ if(done()||grid[i])return;
+ cursor=i;choice=choice===i?null:i;draw();
+ });
+ b.addEventListener('keydown',e=>{
+ const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+ if(!step)return;
+ e.preventDefault();cursor=(i+step+49)%49;
+ cells[i].tabIndex=-1;cells[cursor].tabIndex=0;cells[cursor].focus();
+ });
+ $('board').append(b);return b;
+});
+function start(){
+ grid=Array(49).fill(0);cases[level][4].forEach(i=>grid[i]=1);
+ historyList=[];choice=null;rule=2;draw();
+}
+function evolve(){
+ const a=grid.slice();a[choice]=1;
+ return a.map((v,i)=>{
+ const n=[i-7,i+7,i%7?i-1:-1,i%7===6?-1:i+1].filter(j=>a[j]).length;
+ return v===2?2:v===1?(n>=3?2:1):Number(n===rule);
+ });
+}
+const count=(a,v)=>a.filter(x=>x===v).length;
+function done(){return historyList.length===cases[level][3]}
+function passed(){return count(grid,1)===cases[level][1]&&count(grid,2)<=cases[level][2]}
+function draw(){
+ const [name,age,max,total]=cases[level],end=done(),preview=choice!==null,next=preview?evolve():grid;
+ $('case').textContent='Hall B / Permit 0'+(level+1)+' of 03';
+ $('verse').textContent='Verse '+Math.min(historyList.length+1,total)+' / '+total;
+ $('goal').textContent=name+' turns '+age+' tonight';
+ $('brief').textContent='Finish verse '+total+' with exactly '+age+' flames and '+(max?'at most '+max+' eye'+(max===1?'':'s'):'no eyes')+'.';
+ $('stats').innerHTML=['Flames','Eyes'].map((s,i)=>'<span>'+s+' <strong>'+count(grid,i+1)+(preview?' → '+count(next,i+1):'')+'</strong> / '+(i?max:age)+'</span>').join('');
+ cells.forEach((b,i)=>{
+ const v=grid[i]||Number(choice===i),birth=!v&&next[i]===1,danger=v===1&&next[i]===2;
+ b.className='cell'+(v===2?' eye':'')+(choice===i?' chosen':'')+(birth?' birth':'')+(danger?' danger':'');
+ b.innerHTML=v===1?flame:v===2?eye:birth?'+':'';
+ b.tabIndex=i===cursor?0:-1;
+ b.setAttribute('aria-label','Row '+(1+Math.floor(i/7))+', column '+(1+i%7)+', '+(choice===i?'placed candle':v===1?'flame':v===2?'eye':birth?'will ignite':'empty')+(danger?', will become eye':''));
+ });
+ ['one','two'].forEach((id,i)=>{$(id).setAttribute('aria-pressed',rule===i+1);$(id).disabled=end});
+ $('message').textContent=end?(passed()?(level===2?'Hall cleared. All three children went home with the correct shadows.':'Approved. One wish released to '+name+'.'):'Correction required. Undo a verse to amend the count.'):preview?(count(next,2)>count(grid,2)?'Three voices surround a flame. An eye will open.':'Preview · '+(count(next,1)-count(grid,1)-1)+' extra flames from '+rule+' adjacent voice'+(rule===1?'':'s')+'.'):historyList.length?'Verse filed. Place the next candle.':'Tap an empty square to place one candle.';
+ $('undo').disabled=!historyList.length&&!preview;
+ $('stamp').disabled=!end&&!preview;
+ $('stamp').textContent=end?(passed()?(level===2?'PLAY AGAIN':'NEXT PERMIT'):'AMEND'):'STAMP VERSE';
+}
+function undo(){
+ if(choice!==null)choice=null;
+ else if(historyList.length){const last=historyList.pop();grid=last.grid;rule=last.rule;choice=last.choice}
+ draw();
+}
+$('one').addEventListener('click',()=>{rule=1;draw()});
+$('two').addEventListener('click',()=>{rule=2;draw()});
+$('undo').addEventListener('click',undo);
+$('reset').addEventListener('click',start);
+$('stamp').addEventListener('click',()=>{
+ if(done()){if(!passed())return undo();level=(level+1)%cases.length;return start()}
+ if(choice===null)return;
+ historyList.push({grid,choice,rule});grid=evolve();choice=null;draw();
+});
+start();
+</script>
+</body>
+</html>

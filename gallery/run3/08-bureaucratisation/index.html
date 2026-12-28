@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form 7-B: Application to Enter a Recollection in the Tide Table</title>
+<style>
+:root{--paper:#e9e4cf;--desk:#6d7a6a;--ink:#23281f;--red:#a3262a;--ochre:#b8862b;--water:#3f6d86;--line:#bdb597}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font:16px/1.45 Georgia,"Times New Roman",serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 10px 0;overflow-x:hidden}
+h1{font:700 1.05rem/1.2 "Courier New",monospace;text-transform:uppercase;letter-spacing:.06em;margin:0;text-align:center;color:#f4efd8}
+.sub{font:.78rem "Courier New",monospace;color:#d6dcc8;text-align:center;margin:2px 0 10px}
+main{width:100%;max-width:720px;flex:1}
+.sheet{background:var(--paper);border:1px solid var(--line);box-shadow:3px 4px 0 #0003;padding:14px;margin-bottom:12px;position:relative}
+.mono{font-family:"Courier New",monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{min-width:0}
+h2{font:700 .85rem "Courier New",monospace;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;border-bottom:2px double var(--ink);padding-bottom:4px}
+ol.rules{margin:0;padding-left:1.4em;font-size:.92rem}
+ol.rules li{margin-bottom:3px}
+.field{display:grid;grid-template-columns:8.5em 1fr;gap:4px;border-bottom:1px dotted var(--ink);padding:3px 0;font-size:.95rem}
+.field b{font:700 .75rem "Courier New",monospace;text-transform:uppercase;align-self:center}
+.field span{overflow-wrap:anywhere}
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:520px){.stamps{grid-template-columns:1fr 1fr}.field{grid-template-columns:7em 1fr}}
+button{font:700 .9rem "Courier New",monospace;text-transform:uppercase;letter-spacing:.05em;padding:12px 6px;background:#f6f1dc;border:3px solid var(--red);color:var(--red);cursor:pointer;border-radius:3px;transform:rotate(-1.5deg);min-height:48px}
+button:nth-child(2){transform:rotate(1deg);border-color:var(--water);color:var(--water)}
+button:nth-child(3){transform:rotate(-.5deg);border-color:#222;color:#222}
+button:nth-child(4){transform:rotate(1.5deg);border-color:var(--ochre);color:#7a5812}
+button:hover,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:#fff}
+button:active{transform:translateY(2px)}
+button small{display:block;font-weight:400;opacity:.7}
+.big{background:var(--ink);color:#f4efd8;border-color:var(--ink);transform:none;padding:12px 18px}
+.gauge{height:16px;border:2px solid var(--ink);background:#f6f1dc;position:relative;margin-top:4px}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--water);transition:width .5s}
+.fb{min-height:3.2em;font-size:.95rem;margin-top:10px}
+.ok{color:#2c5a2c}.bad{color:var(--red)}
+.stamp{position:absolute;right:10px;top:46px;border:4px solid var(--red);color:var(--red);font:700 1.5rem "Courier New",monospace;padding:2px 10px;transform:rotate(-14deg);opacity:0;pointer-events:none;background:#e9e4cf99}
+.stamp.on{animation:st .9s forwards}
+@keyframes st{0%{opacity:0;transform:rotate(-14deg) scale(2.2)}20%{opacity:.95;transform:rotate(-14deg) scale(1)}80%{opacity:.9}100%{opacity:0}}
+table{border-collapse:collapse;width:100%;font:.82rem "Courier New",monospace}
+td,th{border:1px solid var(--line);padding:3px 5px;text-align:left}
+.tw{max-height:170px;overflow:auto}
+footer{font:.75rem "Courier New",monospace;color:#e1e6d3;padding:14px 0;text-align:center}
+.hide{display:none}
+p{margin:.4em 0}
+</style></head><body>
+<h1>Department of Inundation &amp; Recollection Tides</h1>
+<div class="sub">Counter 4 · Please take a number · Memories are not refundable</div>
+<main>
+<div id="intro" class="sheet">
+<h2>Notice to New Clerk</h2>
+<p>This city floods with memories. Citizens queue to petition that a flooded recollection be entered in the official Tide Table. You will receive petitions, consult the Regulations, and apply exactly one stamp to each.</p>
+<p>Three erroneous stamps in a shift and the water reaches the second floor. Regulations are amended each shift. Read them. Everyone else has stopped.</p>
+<p class="mono">Keys: 1 LOG · 2 DRAIN · 3 REJECT · 4 RETURN</p>
+<button class="big" id="go">Begin Shift 1</button>
+</div>
+<div id="work" class="hide">
+<div class="sheet">
+<div class="row" style="justify-content:space-between"><b class="mono" id="shiftn"></b><span class="mono" id="qn"></span></div>
+<div class="mono" style="font-size:.75rem">Flood level (errors)</div>
+<div class="gauge"><i id="gauge" style="width:0"></i></div>
+</div>
+<div class="sheet"><h2 id="rt"></h2><ol class="rules" id="rules"></ol></div>
+<div class="sheet" id="form">
+<h2 id="fh">Form 7-B</h2>
+<div class="stamp" id="stampmark"></div>
+<div id="fields"></div>
+<div class="fb" id="fb" aria-live="polite"></div>
+</div>
+<div class="stamps" id="stamps">
+<button data-a="LOG">1 · Log<small>enter in table</small></button>
+<button data-a="DRAIN">2 · Drain<small>refer to pumps</small></button>
+<button data-a="REJECT">3 · Reject<small>not ours</small></button>
+<button data-a="RETURN">4 · Return<small>incomplete</small></button>
+</div>
+<div class="sheet" style="margin-top:14px"><h2>Official Tide Table (entries this posting)</h2>
+<div class="tw"><table><thead><tr><th>Time</th><th>Street</th><th>Memory</th><th>cm</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+</div>
+<div id="end" class="sheet hide"><h2 id="eh"></h2><div id="et"></div><p><button class="big" id="again"></button></p></div>
+</main>
+<footer>Seed TX-A-TIDE-TABLE · transformation: bureaucratisation</footer>
+<script>
+document.title="Form 7-B: Application to Enter a Recollection in the Tide Table";
+var $=function(i){return document.getElementById(i)};
+var KEY="tide7b_best";
+var classes=["Fond","Embarrassing","Borrowed","Neutral"];
+var subjects=["a first bicycle, still wobbling","an argument about a casserole","a school play in which the petitioner was a tree","a grandmother's kitchen, lightly salted","a wedding toast that ran four minutes over","a dog that was not, in fact, theirs","a train missed by nine seconds","a summer that smelled of tar","a promise made on a ferry","a haircut regretted since 1998","a lullaby with the wrong words","the last day of a corner shop"];
+var streets=["Ledger Lane","Cormorant Row","Drainage Walk","Quill Street","Low Archive Quay","Pumphouse Mews","Third Sluice","Receipt Hill"];
+var names=["Mr. Ainsley Voss","Ms. P. Okonkwo-Reed","Mx. Dorrit Halloway","Mrs. Ilse Marchetti","Mr. T. Bramwell","Ms. Odalys Finch","Dr. K. Penhallow","Mr. Gus Tolliver"];
+var rules=[
+ ["Borrowed memories (belonging to someone else) are REJECTED.","Any other memory deeper than 40 cm is DRAINED.","All remaining memories are LOGGED."],
+ ["Unsealed petitions are RETURNED before anything else.","Borrowed memories are REJECTED.","Memories deeper than 40 cm are DRAINED.","All others are LOGGED."],
+ ["Unsealed petitions are RETURNED.","Borrowed memories are REJECTED.","Embarrassing memories deeper than 20 cm are DRAINED (decency amendment).","Other memories deeper than 40 cm are DRAINED.","All others are LOGGED."],
+ ["Petitions marked ONGOING are RETURNED (not yet over).","Unsealed petitions are RETURNED.","Borrowed memories are REJECTED.","Fond memories are LOGGED at any depth (fondness exemption).","Embarrassing memories deeper than 20 cm are DRAINED.","Other memories deeper than 40 cm are DRAINED.","All others are LOGGED."]
+];
+var CASES=8,MAXERR=3;
+var lvl=0,n=0,err=0,right=0,total=0,cur=null,busy=false,mode="intro",hour=0,totalErr=0;
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function decide(c,l){
+ if(l>=3&&c.ongoing)return["RETURN","it was marked ONGOING"];
+ if(l>=1&&!c.seal)return["RETURN","the form carried no seal"];
+ if(c.cls=="Borrowed")return["REJECT","the memory belongs to someone else"];
+ if(l>=3&&c.cls=="Fond")return["LOG","fondness exemption applies"];
+ if(l>=2&&c.cls=="Embarrassing"&&c.depth>20)return["DRAIN","embarrassing and over 20 cm"];
+ if(c.depth>40)return["DRAIN","deeper than 40 cm"];
+ return["LOG","nothing in the Regulations objects"];
+}
+function gen(){
+ var c={name:pick(names),street:pick(streets),subj:pick(subjects),cls:pick(classes),depth:5+Math.floor(Math.random()*8)*9+Math.floor(Math.random()*5),seal:true,ongoing:false};
+ if(lvl>=1&&Math.random()<.3)c.seal=false;
+ if(lvl>=3&&Math.random()<.25)c.ongoing=true;
+ if(Math.random()<.18)c.depth=[20,21,40,41][Math.floor(Math.random()*4)];
+ return c;
+}
+function fmtHour(){var h=hour%24;hour+=Math.floor(Math.random()*4)+2;return (h<10?"0":"")+h+":"+(Math.random()<.5?"00":"30")}
+function show(id,v){$(id).classList[v?"remove":"add"]("hide")}
+function startShift(){
+ n=0;err=0;$("tb").innerHTML="";hour=0;
+ mode="work";show("intro",0);show("end",0);show("work",1);
+ $("shiftn").textContent="SHIFT "+(lvl+1)+" OF "+rules.length;
+ $("rt").textContent="Regulations, Amendment "+(lvl+1);
+ $("rules").innerHTML=rules[lvl].map(function(r){return"<li>"+r+"</li>"}).join("");
+ gauge();nextCase();
+}
+function gauge(){$("gauge").style.width=(err/MAXERR*100)+"%"}
+function nextCase(){
+ if(n>=CASES){return endShift(true)}
+ cur=gen();n++;busy=false;
+ $("qn").textContent="Petition "+n+"/"+CASES+" · Queue: "+(CASES-n)+" waiting";
+ $("fh").textContent="Form 7-B · No. "+(1000+Math.floor(Math.random()*8999));
+ var f=[["Petitioner",cur.name],["Street",cur.street],["Flooded memory",cur.subj],["Class",cur.cls],["Depth",cur.depth+" cm"],["Seal",cur.seal?"Present (smudged, but present)":"ABSENT"]];
+ if(lvl>=3)f.push(["Status",cur.ongoing?"ONGOING":"Concluded"]);
+ $("fields").innerHTML=f.map(function(r){return'<div class="field"><b>'+r[0]+'</b><span'+(r[1]=="ABSENT"||r[1]=="ONGOING"?' class="bad"':'')+'>'+r[1]+'</span></div>'}).join("");
+ $("fb").innerHTML="";
+}
+function act(a){
+ if(mode!="work"||busy||!cur)return;
+ busy=true;total++;
+ var d=decide(cur,lvl),ok=d[0]==a;
+ var s=$("stampmark");s.textContent=a;s.classList.remove("on");void s.offsetWidth;s.classList.add("on");
+ if(ok){right++;$("fb").innerHTML='<span class="ok">Correct. Stamped '+a+'. The Bureau notes your compliance.</span>';
+  if(a=="LOG"){var r=document.createElement("tr");r.innerHTML="<td>"+fmtHour()+"</td><td>"+cur.street+"</td><td>"+cur.subj+"</td><td>"+cur.depth+"</td>";$("tb").appendChild(r)}
+ }else{err++;totalErr++;gauge();$("fb").innerHTML='<span class="bad">Erroneous. Correct stamp was '+d[0]+' because '+d[1]+'. A reprimand has been filed; the water rises.</span>'}
+ setTimeout(function(){if(err>=MAXERR)endShift(false);else nextCase()},ok?750:1900);
+}
+function endShift(pass){
+ mode="end";show("work",0);show("end",1);
+ var best=0;try{best=+localStorage.getItem(KEY)||0}catch(e){}
+ if(pass){
+  if(lvl+1>=rules.length){
+   var acc=Math.round(right/total*100);
+   var rank=acc>=95?"Chief Hydro-Archivist":acc>=85?"Senior Clerk of Seepage":acc>=70?"Clerk, Second Damp Class":"Probationary Mopper";
+   if(acc>best){try{localStorage.setItem(KEY,acc)}catch(e){}best=acc}
+   $("eh").textContent="Posting Concluded";
+   $("et").innerHTML="<p>You have processed "+total+" petitions with "+right+" correct stamps ("+acc+"%).</p><p class='mono'><b>Rank awarded: "+rank+"</b></p><p>Best accuracy on file: "+best+"%. The city thanks you and floods anyway.</p>";
+   $("again").textContent="Reapply for Shift 1";$("again").onclick=function(){lvl=0;right=0;total=0;totalErr=0;startShift()};
+  }else{
+   $("eh").textContent="Shift "+(lvl+1)+" Complete";
+   $("et").innerHTML="<p>Errors this shift: "+err+" of "+MAXERR+" permitted. The Regulations have been amended; please re-read them with the expression of someone who enjoys it.</p>";
+   $("again").textContent="Begin Shift "+(lvl+2);$("again").onclick=function(){lvl++;startShift()};
+  }
+ }else{
+  $("eh").textContent="Basement Flooded";
+  $("et").innerHTML="<p>"+MAXERR+" erroneous stamps. The ground floor is now a memory, and not one eligible for logging. Management invites you to repeat Shift "+(lvl+1)+" at no additional pay.</p>";
+  $("again").textContent="Repeat Shift "+(lvl+1);$("again").onclick=function(){startShift()};
+ }
+ $("again").focus();
+}
+$("go").onclick=function(){startShift()};
+Array.prototype.forEach.call(document.querySelectorAll("#stamps button"),function(b){b.onclick=function(){act(b.getAttribute("data-a"))}});
+document.addEventListener("keydown",function(e){
+ var m={"1":"LOG","2":"DRAIN","3":"REJECT","4":"RETURN"};
+ if(mode=="work"&&m[e.key]){act(m[e.key])}
+});
+</script>
+</body></html>

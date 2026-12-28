@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drizzle &amp; Sorry: The Folded Apology Party</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1b1b1b;background-color:#ffe500;background-image:radial-gradient(#ff4fa3 3px,transparent 3.5px),radial-gradient(#22c7ff 3px,transparent 3.5px);background-size:46px 46px;background-position:0 0,23px 23px;min-height:100vh;padding:14px 12px 24px;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto}
+.st{border:5px solid #fff;border-radius:20px;box-shadow:3px 5px 0 rgba(0,0,0,.28),0 0 0 1.5px rgba(0,0,0,.12);padding:10px 14px;margin:0 0 14px;min-width:0}
+.title{background:#ff4fa3;color:#fff;transform:rotate(-1.2deg);text-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.title h1{margin:0;font-size:clamp(22px,6vw,34px);letter-spacing:.5px;line-height:1.1}
+.title p{margin:4px 0 0;font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1 1 140px;margin:0 0 4px}
+.s1{background:#22c7ff;transform:rotate(1deg)}
+.s2{background:#a6f23a;transform:rotate(-1deg)}
+.s3{background:#ff8a1f;transform:rotate(.8deg)}
+.s4{background:#b88cff}
+.s5{background:#fff}
+.lab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.big{font-size:20px;font-weight:900}
+.meter{display:flex;gap:3px;margin-top:6px}
+.meter i{flex:1;height:16px;border-radius:6px;background:rgba(255,255,255,.65);border:2px solid #fff}
+.meter i.on{background:#e8112d}
+.meter i.pre{background:#ffb3bd;animation:bl .7s infinite alternate}
+@keyframes bl{from{opacity:.4}to{opacity:1}}
+.chip{display:inline-block;border:3px solid #fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:900;box-shadow:1px 2px 0 rgba(0,0,0,.25);margin-left:4px}
+.t-sun{background:#ffd000}.t-rain{background:#3aa0ff}.t-wind{background:#5ee0a0}.t-frost{background:#c7f1ff}
+.sliver{font-size:19px;font-weight:800;font-style:italic;word-break:break-word}
+.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.card{border:5px solid #fff;border-radius:18px;box-shadow:3px 5px 0 rgba(0,0,0,.28);padding:10px;text-align:left;font-weight:700;font-size:16px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:transform .1s}
+.card:hover,.card:focus-visible{transform:translateY(-3px) rotate(-1deg);outline:3px solid #1b1b1b}
+.card .sc{font-size:13px;font-weight:900}
+.btn{background:#1b1b1b;color:#fff;border:4px solid #fff;border-radius:999px;padding:10px 20px;font-weight:900;font-size:16px;box-shadow:2px 4px 0 rgba(0,0,0,.3)}
+.btn:hover,.btn:focus-visible{background:#e8112d;outline:none}
+.items{display:flex;flex-wrap:wrap;gap:10px}
+.item{background:#fff;border:4px solid #1b1b1b;border-radius:14px;padding:6px 10px;font-weight:800;font-size:14px;text-align:left}
+.item small{display:block;font-weight:600}
+.item.armed{background:#e8112d;color:#fff;border-color:#fff;box-shadow:0 0 0 3px #e8112d,2px 4px 0 rgba(0,0,0,.3);animation:wob .3s infinite alternate}
+@keyframes wob{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.apology{font-size:19px;line-height:1.5;font-weight:700}
+.apology span{padding:0 3px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cover{text-align:center;padding:26px 14px}
+.cover h2{margin:0 0 10px;font-size:26px}
+details{font-size:14px}
+summary{cursor:pointer;font-weight:800}
+.foot{font-size:12px;font-weight:800;text-align:center;background:#fff;border-radius:999px;padding:6px 10px;border:3px solid #1b1b1b;overflow-wrap:anywhere}
+.msg{font-weight:700;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="st title"><h1>Drizzle &amp; Sorry</h1><p>Fold a grovelling letter between three housemates. You only ever see the tail of the last scrap. Smash a treasure to boost a scrap, but the storm gauge climbs.</p></div>
+  <div class="row" id="hud"></div>
+  <div id="main"></div>
+  <div class="st s5"><details><summary>Full rules</summary>
+    <p>Three apologies, four scraps each, passed round the house. The current housemate sees only the last few words of the previous scrap. Pick one of four scraps: its warmth, +1 if it shares the weather of the previous scrap (echo), +1 if it matches today's mood.</p>
+    <p>Before picking you may arm one treasure of yours: it adds warmth now, but when you pick it is destroyed forever and the storm gauge rises by its cost. Apologies need enough total warmth. A failed apology adds +2 storm; a round with no smashing at all calms the storm by 1; every new round brews +1. Storm 12 floods the house. Win by getting 2 of 3 apologies accepted.</p>
+    <p>Keys: 1-4 pick a scrap, Q/W/E toggle your treasures, Enter continues.</p></details></div>
+  <div class="foot">Seed TX-AN-APOLOGY-F · transformation: exquisite corpse · mechanic: sacrifice for power</div>
+</div>
+<script>
+(function(){
+document.title='Drizzle & Sorry: The Folded Apology Party';
+var MAXDOOM=12, THR=[9,13,17], ROUNDS=3, SLOTS=4;
+var MOODS=['rain','sun','wind','frost'];
+var DECK=[
+ [["Dear Gran, I am truly sorry that",2,'sun'],["Oi, left sock, hear me:",1,'wind'],["Most noble kettle,",1,'frost'],["To whoever's in the bath,",2,'rain'],["Dearest household,",3,'sun'],["Psst, fluffy overlord,",0,'wind'],["Hello from under the table:",1,'rain'],["Greetings, frosty fridge,",2,'frost']],
+ [["I let the goldfish drive the vacuum",1,'rain'],["I ate the whole birthday trifle at 3am",0,'frost'],["I taught the parrot your passwords",1,'wind'],["I hid your slipper inside the piano",2,'sun'],["I sat on the sourdough",1,'frost'],["I painted the dog to match the sofa",0,'rain'],["I forgot your name for a whole Tuesday",2,'wind'],["I rehomed your cactus to the roof",3,'sun']],
+ [["but a cheeky breeze whispered go on",2,'wind'],["because the clouds were being dramatic",1,'rain'],["since the frost made my brain crunchy",1,'frost'],["though the sun was far too encouraging",2,'sun'],["while a drizzle held my paw",3,'rain'],["as the gale rearranged my conscience",0,'wind'],["after a hailstone dared me",0,'frost'],["when the whole sky yawned at me",1,'sun']],
+ [["and I will knit you a sunbeam.",3,'sun'],["and I'll never touch the thunder again.",1,'wind'],["and I owe you one warm puddle.",2,'rain'],["and I promise to defrost your feelings.",2,'frost'],["and tea is on me, forever.",3,'rain'],["and the weather shall hear of this.",0,'wind'],["and I'll sulk quietly in the shed.",1,'frost'],["and here is a rainbow, slightly used.",2,'sun']]
+];
+var NAMES=['sun','rain','wind','frost'];
+var S,phase,armed,hand;
+function mkPlayers(){return [
+ {n:'Pip',c:'#ff4fa3',items:[{n:'Lucky sock',b:2,d:1},{n:'Best mug',b:3,d:2},{n:'Gran’s vase',b:4,d:3}]},
+ {n:'Nan',c:'#22c7ff',items:[{n:'Teapot',b:3,d:2},{n:'Mantel clock',b:4,d:3},{n:'Slipper',b:2,d:1}]},
+ {n:'Bean',c:'#a6f23a',items:[{n:'Rubber duck',b:2,d:1},{n:'Kite',b:2,d:1},{n:'Night lamp',b:4,d:3}]}];}
+function newGame(){
+ S={round:0,slot:0,doom:1,accepted:0,players:mkPlayers(),strip:[],sac:0,mood:pick(MOODS),over:null,log:'',revealInfo:null,fails:0};
+ phase='turn';armed=null;deal();render();
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function deal(){hand=shuffle(DECK[S.slot]).slice(0,4);}
+function cur(){return S.players[(S.round+S.slot)%3];}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function chip(t){return el('span','chip t-'+t,t.toUpperCase());}
+function scoreOf(c){
+ var prev=S.strip.length?S.strip[S.strip.length-1].t:null;
+ var echo=(prev&&c[2]===prev)?1:0,mood=c[2]===S.mood?1:0;
+ return {base:c[1],echo:echo,mood:mood,bonus:armed?armed.b:0,total:c[1]+echo+mood+(armed?armed.b:0)};
+}
+function sumStrip(){var s=0;S.strip.forEach(function(f){s+=f.s;});return s;}
+function hud(){
+ var h=document.getElementById('hud');h.textContent='';
+ var a=el('div','st s1');a.appendChild(el('div','lab','Apology '+Math.min(S.round+1,ROUNDS)+' of '+ROUNDS));
+ var b=el('div','big','Need '+THR[Math.min(S.round,ROUNDS-1)]+' warmth');a.appendChild(b);
+ a.appendChild(el('div','msg','Warmth so far: '+sumStrip()));
+ var m=el('div','st s2');m.appendChild(el('div','lab','Today’s mood'));var bb=el('div','big','Likes ');bb.appendChild(chip(S.mood));m.appendChild(bb);m.appendChild(el('div','msg','Accepted: '+S.accepted));
+ var d=el('div','st s3');d.appendChild(el('div','lab','Storm '+S.doom+' / '+MAXDOOM));
+ var mt=el('div','meter');var pre=armed?armed.d:0;
+ for(var i=0;i<MAXDOOM;i++){var x=document.createElement('i');if(i<S.doom)x.className='on';else if(i<S.doom+pre)x.className='pre';mt.appendChild(x);}
+ d.appendChild(mt);
+ h.appendChild(a);h.appendChild(m);h.appendChild(d);
+}
+function render(){
+ hud();var m=document.getElementById('main');m.textContent='';
+ if(phase==='cover')cover(m);else if(phase==='turn')turn(m);else if(phase==='reveal')reveal(m);else end(m);
+}
+function cover(m){
+ var p=cur();var c=el('div','st cover');c.style.background=p.c;
+ c.appendChild(el('h2',null,'Pass to '+p.n));
+ c.appendChild(el('p','msg','Everyone else look away. The strip is folded.'));
+ var b=el('button','btn',"I'm "+p.n);b.id='go';b.addEventListener('click',function(){phase='turn';render();});
+ c.appendChild(b);m.appendChild(c);b.focus();
+}
+function turn(m){
+ var p=cur();
+ var top=el('div','st s5');
+ var l=el('div','lab','Scrap '+(S.slot+1)+' of '+SLOTS+' · '+p.n+' writes');top.appendChild(l);
+ var sl=el('div','sliver');
+ if(S.strip.length){var w=S.strip[S.strip.length-1].x.split(' ');sl.textContent='…'+w.slice(-3).join(' ');sl.appendChild(chip(S.strip[S.strip.length-1].t));}
+ else sl.textContent='(a blank page)';
+ top.appendChild(sl);m.appendChild(top);
+ var hd=el('div','st s4');hd.appendChild(el('div','lab','Choose a scrap (keys 1-4)'));
+ var g=el('div','hand');
+ var cols=['#ffd000','#ff8a1f','#5ee0a0','#b88cff'];
+ hand.forEach(function(c,i){
+  var sc=scoreOf(c);
+  var b=el('button','card');b.style.background=cols[i%4];
+  b.appendChild(el('span',null,(i+1)+'. '+c[0]));
+  var f=el('span','sc','+'+sc.total+' warmth ('+sc.base+(sc.echo?' +1 echo':'')+(sc.mood?' +1 mood':'')+(sc.bonus?' +'+sc.bonus+' smash':'')+') ');
+  f.appendChild(chip(c[2]));b.appendChild(f);
+  b.addEventListener('click',function(){choose(i);});
+  g.appendChild(b);
+ });
+ hd.appendChild(g);m.appendChild(hd);
+ var sh=el('div','st s5');sh.appendChild(el('div','lab',p.n+'’s treasures — tap one to arm it (tap again to keep it)'));
+ var it=el('div','items');
+ if(!p.items.length)it.appendChild(el('span','msg','Nothing left to smash but crumbs.'));
+ p.items.forEach(function(x,i){
+  var b=el('button','item'+(armed===x?' armed':''));
+  b.appendChild(document.createTextNode((['Q','W','E'][i]||'')+' · '+x.n));
+  b.appendChild(el('small',null,'+'+x.b+' warmth now · storm +'+x.d));
+  b.addEventListener('click',function(){toggle(x);});
+  it.appendChild(b);
+ });
+ sh.appendChild(it);m.appendChild(sh);
+}
+function toggle(x){armed=(armed===x)?null:x;render();}
+function choose(i){
+ var c=hand[i];if(!c)return;var sc=scoreOf(c);
+ S.strip.push({x:c[0],t:c[2],s:sc.total,by:cur().n,smash:armed?armed.n:null});
+ if(armed){var p=cur();p.items.splice(p.items.indexOf(armed),1);S.doom+=armed.d;S.sac++;armed=null;}
+ if(S.doom>=MAXDOOM){S.over='lost';finishRound(true);return;}
+ S.slot++;
+ if(S.slot>=SLOTS){finishRound(false);return;}
+ deal();phase='cover';render();
+}
+function finishRound(flood){
+ var tot=sumStrip(),thr=THR[S.round],ok=tot>=thr,notes=[];
+ if(ok){S.accepted++;notes.push('Accepted.');}else{S.doom+=2;S.fails++;notes.push('Rejected: storm +2.');}
+ if(S.sac===0){S.doom=Math.max(0,S.doom-1);notes.push('A calm round: storm -1.');}
+ if(S.doom>=MAXDOOM){S.over='lost';}
+ S.revealInfo={tot:tot,thr:thr,ok:ok,notes:notes,strip:S.strip.slice(),flood:S.over==='lost'};
+ phase='reveal';render();
+}
+function reveal(m){
+ var r=S.revealInfo;var a=el('div','st s5');
+ a.appendChild(el('div','lab','Unfolded!'));
+ var ap=el('div','apology');
+ var cols=['#ffe66b','#ffb27a','#a8f0cf','#d6bcff'];
+ r.strip.forEach(function(f,i){var s=el('span',null,f.x+' ');s.style.background=cols[i%4];ap.appendChild(s);});
+ a.appendChild(ap);
+ var by=el('div','msg','Written by '+r.strip.map(function(f){return f.by+(f.smash?' (smashed '+f.smash+')':'');}).join(', '));
+ a.appendChild(by);m.appendChild(a);
+ var v=el('div','st '+(r.ok?'s2':'s3'));
+ v.appendChild(el('div','big',r.tot+' warmth vs '+r.thr+' needed'));
+ r.notes.forEach(function(n){v.appendChild(el('div','msg',n));});
+ if(S.over==='lost')v.appendChild(el('div','msg','The storm floods the house. Everyone is wet and nobody is forgiven.'));
+ var b=el('button','btn',S.over==='lost'?'See the damage':(S.round>=ROUNDS-1?'Finish':'Next apology'));b.id='go';
+ b.addEventListener('click',next);v.appendChild(b);m.appendChild(v);b.focus();
+}
+function next(){
+ if(S.over==='lost'){phase='end';render();return;}
+ if(S.round>=ROUNDS-1){S.over=(S.accepted>=2)?'won':'lost';phase='end';render();return;}
+ S.round++;S.slot=0;S.strip=[];S.sac=0;S.doom=Math.min(MAXDOOM-1,S.doom+1);S.mood=pick(MOODS);
+ deal();phase='cover';render();
+}
+function end(m){
+ var w=S.over==='won';var c=el('div','st cover '+(w?'s2':'s3'));
+ c.appendChild(el('h2',null,w?'The house forgives you!':'Washed out!'));
+ c.appendChild(el('p','msg',w?('Accepted '+S.accepted+' of '+ROUNDS+' with the storm at '+S.doom+'. Remaining treasures: '+S.players.reduce(function(a,p){return a+p.items.length;},0)+'.'):('Only '+S.accepted+' apologies landed and the storm reached '+S.doom+'. Smash smartly, and let calm rounds drain the sky.')));
+ var b=el('button','btn','Play again');b.id='go';b.addEventListener('click',newGame);
+ c.appendChild(b);m.appendChild(c);b.focus();
+}
+document.addEventListener('keydown',function(e){
+ var k=e.key;
+ if(phase==='turn'){
+  if(k>='1'&&k<='4'){choose(+k-1);}
+  var ix={q:0,w:1,e:2}[k.toLowerCase()];
+  if(ix!==undefined){var it=cur().items[ix];if(it)toggle(it);}
+ }
+});
+window.__tenx={
+ progress:function(){
+  if(S.over==='won')return 1;
+  var f=0;if(phase==='turn'||phase==='cover')f=Math.min(1,sumStrip()/THR[Math.min(S.round,ROUNDS-1)])*0.99;
+  var v=(S.accepted+(phase==='reveal'||phase==='end'?0:f))/2;
+  return Math.max(0,Math.min(1,v));
+ },
+ ended:function(){return S.over;}
+};
+newGame();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leadlight Walk</title>
+<style>
+:root{--paper:#efe6d2;--ink:#2b2a33;--lead:#34323c;--amber:#e8a33a;--sea:#3a8fa8;--rose:#c4566f;--moss:#7e9a58;--glow:#fff3b8}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 10px;overflow-x:hidden;background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.025) 0 2px,transparent 2px 9px)}
+h1{font-size:1.5rem;margin:0;font-style:italic;letter-spacing:.02em}
+.sub{margin:4px 0 10px;text-align:center;max-width:30em;line-height:1.35}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-bottom:10px;font-size:.95rem}
+.pill{border:2px solid var(--lead);border-radius:999px;padding:2px 10px;background:#f8f1e0}
+.oil{display:inline-block;width:90px;height:10px;border:2px solid var(--lead);border-radius:6px;overflow:hidden;vertical-align:middle;background:#f8f1e0}
+.oil i{display:block;height:100%;background:var(--amber);width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:2px solid var(--lead);background:#f8f1e0;border-radius:8px;padding:4px 12px}
+.btn:hover{background:var(--glow)}
+#board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;width:min(92vw,440px);aspect-ratio:1;background:var(--lead);padding:5px;border-radius:6px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.t{border:0;padding:0;border-radius:3px;position:relative;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,26px);color:rgba(255,255,255,.75);min-width:0;min-height:0}
+.t.k0{background:linear-gradient(135deg,#94ae70,var(--moss))}
+.t.k1{background:linear-gradient(135deg,#f2bf6c,var(--amber))}
+.t.k2{background:linear-gradient(135deg,#6bb0c4,var(--sea))}
+.t.k3{background:linear-gradient(135deg,#dc7f94,var(--rose))}
+.t.wall{background:#222029;color:#4a4754;box-shadow:inset 0 0 0 3px #3d3a46}
+.t.wall::after{content:"";width:22%;height:22%;border-radius:50%;background:#58546a}
+.t.wall .g{display:none}
+.t.goal{background:radial-gradient(circle,#fff,var(--glow));color:#b88a1c}
+.t.near{outline:3px dashed rgba(255,243,184,.9);outline-offset:-4px}
+.t.flip{animation:flip .5s}
+@keyframes flip{0%{transform:scale(.55) rotate(-20deg);filter:brightness(2)}100%{transform:none}}
+.me{position:absolute;inset:20%;border-radius:50%;background:radial-gradient(circle,#fff 10%,var(--glow) 40%,rgba(255,200,60,.2) 75%);box-shadow:0 0 14px 6px rgba(255,220,100,.85)}
+.note{width:min(92vw,440px);margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:.88rem}
+.note div{display:flex;gap:6px;align-items:center;min-width:0}
+.sw{flex:0 0 18px;height:18px;border-radius:3px;display:inline-block}
+.msg{min-height:2.6em;margin:8px 0 0;text-align:center;width:min(92vw,440px);line-height:1.3}
+details{width:min(92vw,440px);margin-top:6px;font-size:.88rem}
+summary{cursor:pointer}
+footer{margin-top:auto;padding-top:12px;font-size:.78rem;opacity:.75;text-align:center}
+.over{display:none;margin-top:8px;text-align:center}
+.over.on{display:block}
+.over .btn{margin:0 3px}
+</style>
+</head>
+<body>
+<h1>Leadlight Walk</h1>
+<p class="sub">Walk the glowing lamp onto the pale tile. Every tile you step on rewrites the dark lead walls.</p>
+<div class="bar">
+<span class="pill" id="lv">Floor 1</span>
+<span class="pill">Oil <span class="oil"><i id="oil"></i></span> <span id="oiln"></span></span>
+<button class="btn" id="undo" type="button">Undo (z)</button>
+<button class="btn" id="reset" type="button">Reset (r)</button>
+</div>
+<div id="board" role="grid" aria-label="Mosaic floor"></div>
+<p class="msg" id="msg"></p>
+<div class="over" id="over"><button class="btn" id="again" type="button">Try again</button><button class="btn" id="next" type="button">Next floor</button></div>
+<div class="note" id="note"></div>
+<details><summary>How it works</summary>
+<p>Arrow keys, WASD or tapping a lit neighbouring tile moves the lamp. Dark lead tiles block you. Each colour of glass does one fixed thing when you land on it; the notebook fills in as you discover them. Undo and walking both burn oil, so wandering and rewinding cost you stars. Running dry only resets the floor.</p></details>
+<footer>Seed TX-A-LIGHTHOUSE · transformation: cubomania · mechanic: rewriting the map</footer>
+<script>
+(function(){
+var GL=["·","☀","≈","✿"];
+var NAMES=["Moss","Amber","Sea glass","Rose"];
+var EFFECT=["rests; nothing moves","slides your whole row one tile right","slides your whole column one tile down","flips the four lead tiles around you"];
+var COL=["#7e9a58","#e8a33a","#3a8fa8","#c4566f"];
+var board=document.getElementById("board");
+var msg=document.getElementById("msg");
+var S=null,known=[0,0,0,0],level=1,cells=[];
+try{var sv=JSON.parse(localStorage.getItem("leadlight")||"{}");if(sv.level)level=sv.level;if(sv.known)known=sv.known;}catch(e){}
+function save(){try{localStorage.setItem("leadlight",JSON.stringify({level:level,known:known}));}catch(e){}}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function apply(w,col,n,pos,goal){
+var k=col[pos],o=w.slice(),i,j;
+if(k===1){var r=Math.floor(pos/n);for(i=0;i<n;i++)o[r*n+(i+1)%n]=w[r*n+i];}
+else if(k===2){var c=pos%n;for(i=0;i<n;i++)o[((i+1)%n)*n+c]=w[i*n+c];}
+else if(k===3){var x=pos%n,y=Math.floor(pos/n),d=[[1,0],[-1,0],[0,1],[0,-1]];
+for(j=0;j<4;j++){var nx=x+d[j][0],ny=y+d[j][1];if(nx>=0&&ny>=0&&nx<n&&ny<n)o[ny*n+nx]=!w[ny*n+nx];}}
+o[pos]=false;o[goal]=false;return o;}
+function nbrs(p,n){var x=p%n,y=Math.floor(p/n),r=[];if(x<n-1)r.push(p+1);if(x>0)r.push(p-1);if(y<n-1)r.push(p+n);if(y>0)r.push(p-n);return r;}
+function solve(w,col,n,s,g,cap){
+var q=[[s,w,0]],seen={},h=0;seen[s+":"+w.map(Number).join("")]=1;
+while(h<q.length&&q.length<cap){var c=q[h++];var ns=nbrs(c[0],n);
+for(var i=0;i<ns.length;i++){var p=ns[i];if(c[1][p])continue;
+if(p===g)return c[2]+1;
+var nw=apply(c[1],col,n,p,g);var key=p+":"+nw.map(Number).join("");
+if(!seen[key]){seen[key]=1;q.push([p,nw,c[2]+1]);}}}
+return -1;}
+function flood(w,n,s,g){var seen={},st=[s];seen[s]=1;while(st.length){var c=st.pop();var ns=nbrs(c,n);for(var i=0;i<ns.length;i++){var p=ns[i];if(!w[p]&&!seen[p]){seen[p]=1;st.push(p);}}}return !!seen[g];}
+function gen(L){
+var n=L<3?5:L<6?6:7,best=null;
+for(var a=0;a<70;a++){
+var R=rng(L*7919+a*104729+13),w=[],col=[],i;
+for(i=0;i<n*n;i++){w.push(R()<0.34);var q=R();col.push(q<.28?0:q<.52?1:q<.76?2:3);}
+var s=Math.floor(R()*n)*n,g=(Math.floor(R()*n)+0)*n+n-1;
+if(Math.abs(Math.floor(s/n)-Math.floor(g/n))+n-1<n)continue;
+w[s]=false;w[g]=false;
+if(flood(w,n,s,g))continue;
+var len=solve(w,col,n,s,g,12000);
+if(len<0)continue;
+var cand={n:n,w:w,col:col,s:s,g:g,len:len};
+var lo=Math.min(5+Math.floor(L/2),11);
+if(len>=lo&&len<=lo+4)return cand;
+if(!best||Math.abs(len-lo-1)<Math.abs(best.len-lo-1))best=cand;}
+return best||fallback();}
+function fallback(){var n=5,w=[],col=[];for(var i=0;i<25;i++){w.push(false);col.push(0);}return{n:n,w:w,col:col,s:0,g:24,len:8};}
+function load(L){
+var d=gen(L);
+S={n:d.n,w:d.w.slice(),w0:d.w.slice(),col:d.col,s:d.s,g:d.g,pos:d.s,par:d.len,oil:d.len+(L<3?5:3),used:0,hist:[],done:false,dead:false};
+board.style.setProperty("--n",S.n);board.textContent="";cells=[];
+for(var i=0;i<S.n*S.n;i++){(function(i){var b=document.createElement("button");b.type="button";b.className="t";
+var g=document.createElement("span");g.className="g";b.appendChild(g);
+b.addEventListener("click",function(){tryMove(i);});board.appendChild(b);cells.push(b);})(i);}
+document.getElementById("over").className="over";
+msg.textContent=L===1?"Tap a lit neighbour. Try stepping on the coloured glass and watch the lead.":"";
+render([]);}
+function render(flips){
+for(var i=0;i<cells.length;i++){var b=cells[i],wl=S.w[i]&&i!==S.pos&&i!==S.g;
+var cl="t k"+S.col[i]+(wl?" wall":"")+(i===S.g?" goal":"");
+b.className=cl;b.firstChild.textContent=i===S.g?"✧":GL[S.col[i]];
+var me=b.querySelector(".me");if(me)b.removeChild(me);
+if(i===S.pos){var m=document.createElement("i");m.className="me";b.appendChild(m);}
+b.setAttribute("aria-label",wl?"lead wall":(i===S.pos?"lamp":"tile"));}
+if(!S.done&&!S.dead){var ns=nbrs(S.pos,S.n);for(var j=0;j<ns.length;j++)if(!S.w[ns[j]]||ns[j]===S.g)cells[ns[j]].className+=" near";}
+for(var f=0;f<flips.length;f++)cells[flips[f]].className+=" flip";
+document.getElementById("lv").textContent="Floor "+level;
+var left=Math.max(0,S.oil-S.used);
+document.getElementById("oil").style.width=(100*left/S.oil)+"%";
+document.getElementById("oiln").textContent=left;
+renderNote();}
+function renderNote(){var nt=document.getElementById("note");nt.textContent="";
+for(var k=0;k<4;k++){var d=document.createElement("div");var sw=document.createElement("span");sw.className="sw";sw.style.background=COL[k];sw.textContent=GL[k];sw.style.color="#fff";sw.style.textAlign="center";
+var t=document.createElement("span");t.textContent=known[k]?NAMES[k]+" "+EFFECT[k]:NAMES[k]+": not yet tried";
+d.appendChild(sw);d.appendChild(t);nt.appendChild(d);}}
+function spend(){S.used++;if(S.used>=S.oil&&!S.done){S.dead=true;msg.textContent="The oil is spent. The floor settles back; try again.";document.getElementById("over").className="over on";document.getElementById("next").style.display="none";}}
+function tryMove(p){
+if(S.done||S.dead)return;
+if(nbrs(S.pos,S.n).indexOf(p)<0)return;
+if(S.w[p]&&p!==S.g){msg.textContent="Lead blocks that way.";return;}
+S.hist.push({pos:S.pos,w:S.w.slice()});
+var old=S.w,k=S.col[p];
+S.pos=p;S.w=apply(old,S.col,S.n,p,S.g);
+var fl=[];for(var i=0;i<S.w.length;i++)if(S.w[i]!==old[i]&&i!==p)fl.push(i);
+if(!known[k]){known[k]=1;save();msg.textContent=NAMES[k]+" glass "+EFFECT[k]+".";}
+else msg.textContent=fl.length?"The lead shifts.":"";
+if(p===S.g){win();render(fl);return;}
+spend();render(fl);}
+function undo(){if(S.done||S.dead||!S.hist.length)return;var h=S.hist.pop();S.pos=h.pos;S.w=h.w;msg.textContent="You rewind the floor, at a cost.";spend();render([]);}
+function win(){S.done=true;var st=S.used<=S.par?3:S.used<=S.par+2?2:1;
+msg.textContent="The beacon wakes. "+"★".repeat(st)+"☆".repeat(3-st)+" ("+S.used+" oil, best known "+S.par+")";
+level=Math.max(level,1);document.getElementById("over").className="over on";document.getElementById("next").style.display="";document.getElementById("again").textContent="Replay";save();}
+function resetFloor(){S.w=S.w0.slice();S.pos=S.s;S.used=0;S.hist=[];S.done=false;S.dead=false;msg.textContent="";document.getElementById("over").className="over";render([]);}
+document.getElementById("undo").addEventListener("click",undo);
+document.getElementById("reset").addEventListener("click",resetFloor);
+document.getElementById("again").addEventListener("click",function(){document.getElementById("again").textContent="Try again";resetFloor();});
+document.getElementById("next").addEventListener("click",function(){level++;save();document.getElementById("again").textContent="Try again";load(level);});
+document.addEventListener("keydown",function(e){
+var k=e.key.toLowerCase(),d=null;
+if(k==="arrowright"||k==="d")d=1;else if(k==="arrowleft"||k==="a")d=-1;else if(k==="arrowdown"||k==="s")d=S.n;else if(k==="arrowup"||k==="w")d=-S.n;
+if(d!==null){e.preventDefault();var x=S.pos%S.n;if((d===1&&x===S.n-1)||(d===-1&&x===0))return;tryMove(S.pos+d);}
+else if(k==="z")undo();else if(k==="r")resetFloor();});
+load(level);
+})();
+</script>
+</body>
+</html>

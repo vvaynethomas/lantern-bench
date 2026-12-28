@@ -1,0 +1,228 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hushwater Baths</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7efd9;color:#143e48;font:16px Georgia,serif;text-align:center}
+main{width:min(94%,680px);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid;padding:14px 0 10px}
+h1{font-size:clamp(27px,6vw,44px);letter-spacing:-.055em;margin:0;font-weight:normal}
+small,button,summary,#status,.meter{font:bold 12px system-ui;letter-spacing:.05em}
+small{display:block;text-transform:uppercase;letter-spacing:.16em;color:#a8442c}
+p{margin:12px auto;line-height:1.35}
+.spell{display:flex;justify-content:center;align-items:center;gap:8px;font-style:italic;font-size:20px}
+button{background:transparent;color:inherit;border:1px solid #487678;padding:9px 12px;border-radius:20px;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true],#next{background:#133e48;color:white}
+#sun[aria-pressed=true]{background:#ffcb54;color:#153c43}
+#moon[aria-pressed=true]{background:#ccc4ff;color:#173350}
+button:focus-visible,canvas:focus-visible{outline:3px solid #e65837;outline-offset:2px}
+.meter{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;text-transform:uppercase}
+#undo{padding:4px 12px}
+section{position:relative;border:5px solid #184c55;padding:4px;background:repeating-linear-gradient(45deg,#e8ca85 0 5px,#25666b 5px 10px);border-radius:24px;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:6/5;border-radius:15px;touch-action:none;cursor:crosshair}
+#finish{position:absolute;inset:15% 9%;background:#fff6ddf5;border:4px double #174350;border-radius:50%;align-content:center;padding:10px}
+h2{margin:0;font-size:clamp(22px,5vw,36px);font-weight:normal}
+#status{min-height:40px;padding:10px 0;color:#9d3624}
+details{text-align:left;border-top:1px solid #8ba39c;padding:10px 0}
+summary{cursor:pointer;text-align:center}
+footer{font:11px system-ui;padding:8px 12px 18px;color:#426266}
+@media(max-width:510px){button{padding:9px 8px;letter-spacing:0}.spell{gap:4px;font-size:16px}small{font-size:10px}p{font-size:15px}#finish p{font-size:13px;margin:6px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Hushwater Baths</h1><small id="room"></small></header>
+<p>Loop the bathers’ wandering dreams by dragging or tapping corners.<br>Close at the start before red crabs snip your song.</p>
+<div class="spell">Sing to <button id="fins">Fins</button><button id="wings">Wings</button> in <button id="sun">☀ Sun</button><button id="moon">☾ Moon</button></div>
+<div class="meter"><span id="score"></span><span id="length"></span><button id="undo">Clear</button></div>
+<section>
+<canvas width="1200" height="1000" tabindex="0" aria-label="Bath pool. Arrow keys move, Space sets corners, Enter closes, Escape clears."></canvas>
+<div id="finish" hidden><h2 id="result"></h2><p id="story"></p><button id="next"></button></div>
+</section>
+<div id="status" role="status"></div>
+<details><summary>How to sing · keyboard controls</summary>
+<p>Wake everyone in three midnight pools. Pick fins (fish) or wings (moths), then choose a light. A closed song waits until that beam touches any matching sleeper inside. All matching sleepers inside wake together. Other sleepers stay put.</p>
+<p>Gold and lilac rings keep a little of your song alive. Enclose a glowing friend of the chosen light with any matching sleeper for an instant wake. Try chaining short loops, or spend your whole breath linking distant friends.</p>
+<p>Crabs cut even closed songs while you wait. A cut or an empty loop costs only time. Clear to start again. Changing a word retunes your current loop.</p>
+<p>Focus the pool. Use arrows to move, Space for corners, Enter to close and Escape to clear. F/W and S/M change words.</p>
+</details>
+</main>
+<footer>Seed TX-A-LIGHTHOUSE · transformation: language to software · mechanic: territory enclosure</footer>
+<script>
+const $=id=>document.getElementById(id),board=document.querySelector('canvas'),c=board.getContext('2d');
+c.scale(2,2);
+const tau=Math.PI*2,colors=['#ffd258','#d2c4ff'],names='Ada Kit Jun Sol Bea Lio Pip Rue Nell Ivy Max Ori'.split(' ');
+let level=0,kind=0,light=0,people,crabs,line=[],closed=false,done=false,angle=0,time=0,last=0,held=null,drag=false,origin,cursor={x:100,y:115},keys=false,limit,casts;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),say=s=>$('status').textContent=s;
+function reset(msg){line=[];closed=false;held=null;drag=false;say(msg)}
+function start(){
+ done=false;$('finish').hidden=true;casts=0;limit=[710,630,570][level];
+ $('room').textContent=['01 · Brine','02 · Steam','03 · Pearl'][level];
+ people=[[100,115],[225,85],[444,112],[508,230],[412,386],[135,362],[258,414],[83,243],[328,92],[532,405],[235,275],[355,327]].slice(0,6+level*3).map(([x,y],i)=>({x,y,name:names[i],type:[0,0,1,1,0,1,1,0,1,0,1,0][i],lit:-1}));
+ crabs=Array.from({length:level+2},(_,i)=>({x:0,y:0,i}));
+ kind=light=0;update();reset('Try the two fish at upper left. Wait for gold or switch to Moon.');
+}
+function update(){
+ ['fins','wings','sun','moon'].forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i%2===(i<2?kind:light))));
+ $('score').textContent=people.filter(p=>p.lit>=0).length+' / '+people.length+' awake';
+}
+function choose(i){
+ if(done)return;
+ if(i<2)kind=i;else light=i-2;
+ update();if(closed)check();else say('Sing to '+(kind?'wings':'fins')+' in '+(light?'moonlight.':'sunlight.'));
+}
+['fins','wings','sun','moon'].forEach((id,i)=>$(id).addEventListener('click',()=>choose(i)));
+function inside(p){
+ let hit=false;
+ for(let i=0,j=line.length-1;i<line.length;j=i++){
+ let a=line[i],b=line[j];
+ if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;
+ }return hit;
+}
+function beam(p,l){return Math.cos(Math.atan2(p.y-250,p.x-300)-angle-l*Math.PI)>.971}
+function check(){
+ let area=people.filter(inside),targets=area.filter(p=>p.lit<0&&p.type===kind);
+ if(!targets.length){
+ if(area.some(p=>p.lit<0)){say('Wrong verse — switch to '+(kind?'Fins':'Wings')+'.');return}
+ reset('No sleepers inside. Loop around their centers.');return;
+ }
+ let echo=area.some(p=>p.lit===light);
+ if(!echo&&!targets.some(p=>beam(p,light))){
+ let msg='Waiting for '+(light?'Moon':'Sun')+' · keep the line clear of crabs';
+ if($('status').textContent!==msg)say(msg);return;
+ }
+ targets.forEach(p=>p.lit=light);casts++;update();
+ reset((echo?'Encore! ':'')+targets.map(p=>p.name).join(' & ')+' awake! Include a matching glow to skip the wait.');
+ if(people.every(p=>p.lit>=0)){
+ done=true;$('finish').hidden=false;$('result').textContent=['Brine is singing','Steam is singing','Dawn at Hushwater'][level];
+ $('story').textContent=casts+' songs · '+['Ada remembers the salt orchard.','Kit hears the rain swim upstream.','Every bather takes a little light home.'][level];
+ $('next').textContent=level===2?'Another night':'Next pool';$('next').focus();
+ }
+}
+function used(){return line.reduce((s,p,i)=>i?s+dist(p,line[i-1]):0,0)}
+function closeLoop(){
+ if(line.length<3||closed||done)return;
+ if(used()+dist(line[0],line.at(-1))>limit){reset('Out of breath. Try a smaller loop.');return}
+ closed=true;held=null;check();
+}
+function add(p){
+ if(done||closed)return;
+ if(line.length>=3&&dist(p,line[0])<22&&used()>65){closeLoop();return}
+ if(!line.length||dist(line.at(-1),p)>3)line.push({...p});
+ if(used()>limit)reset('Out of breath. Try a smaller loop.');
+ else say('Return to the white bead to seal the song.');
+}
+function point(e){
+ const r=board.getBoundingClientRect();
+ return {x:Math.max(1,Math.min(599,(e.clientX-r.left)*600/r.width)),y:Math.max(1,Math.min(499,(e.clientY-r.top)*500/r.height))};
+}
+board.addEventListener('pointerdown',e=>{
+ if(done||closed||held!==null)return;
+ board.setPointerCapture(e.pointerId);keys=false;held=e.pointerId;drag=false;origin=point(e);add(origin);
+});
+board.addEventListener('pointermove',e=>{
+ if(held!==e.pointerId)return;
+ let p=point(e);if(dist(origin,p)>10)drag=true;
+ if(drag&&dist(p,line.at(-1))>5)add(p);
+});
+board.addEventListener('pointerup',e=>{
+ if(held!==e.pointerId)return;
+ held=null;if(drag){add(point(e));closeLoop()}
+});
+board.addEventListener('pointercancel',()=>held=null);
+$('undo').addEventListener('click',()=>{if(!done)reset('Fresh breath. Draw another loop.')});
+$('next').addEventListener('click',()=>{level=(level+1)%3;start();board.focus()});
+board.addEventListener('keydown',e=>{
+ if(done)return;
+ let k=e.key.toLowerCase(),i='fwsm'.indexOf(k);
+ if(i>=0)choose(i);
+ else if(k==='escape')$('undo').click();
+ else if(k==='enter')closeLoop();
+ else if(k===' ')add(cursor);
+ else if(k.startsWith('arrow')){
+ keys=true;cursor.x=Math.max(5,Math.min(595,cursor.x+15*((k==='arrowright')-(k==='arrowleft'))));
+ cursor.y=Math.max(5,Math.min(495,cursor.y+15*((k==='arrowdown')-(k==='arrowup'))));
+ }else return;
+ e.preventDefault();
+});
+function near(p,a,b){
+ let x=b.x-a.x,y=b.y-a.y,t=Math.min(1,Math.max(0,((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1)));
+ return dist(p,{x:a.x+t*x,y:a.y+t*y})<12;
+}
+function oval(x,y,w,h,color,r=0){
+ c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,r,0,tau);c.fill();
+}
+function path(points,color,width=0){
+ c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));
+ if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke()}else{c.fillStyle=color;c.fill()}
+}
+const dark='#123f4a',white='#fff5d5',red='#ff6246';
+function draw(t){
+ let dt=Math.min(.05,(t-last)/1000);last=t;time+=dt;angle+=dt*.68;
+ c.lineJoin=c.lineCap='round';
+ for(let x=0;x<600;x+=50)for(let y=0;y<500;y+=50){
+ c.fillStyle=['#187680','#197a80','#207e84','#16747d'][(x/50*7+y/50*3+x*y/2500)%4];c.fillRect(x,y,50,50);
+ c.strokeStyle='#8dd4c333';c.lineWidth=1;c.strokeRect(x,y,50,50);
+ oval(x+25,y+25,2,2,'#a2ecd340');
+ }
+ for(let i=0;i<42;i++){
+ let x=(i*137+8*Math.sin(time+i))%600,y=i*79%500;
+ path([[x,y],[x+7,y-2],[x+15,y]],'#aff8dc44',1.5);
+ }
+ c.save();c.translate(300,250);
+ colors.forEach((col,i)=>{
+ c.save();c.rotate(angle+i*Math.PI);let g=c.createLinearGradient(0,0,380,0);g.addColorStop(0,col+'dc');g.addColorStop(1,col+'55');
+ path([[0,0],[410,-101],[410,101]],g);c.restore();
+ });
+ oval(0,0,42,42,dark);oval(0,0,38,38,white);oval(0,0,31,31,dark);
+ c.rotate(angle);
+ for(let i=0;i<2;i++){oval(21,0,9,13,colors[i]);c.rotate(Math.PI)}
+ oval(0,0,13,13,white);oval(0,0,7,7,'#e98c42');c.restore();
+ for(let p of people){
+ c.save();c.translate(p.x,p.y);
+ let col=p.lit>=0?colors[p.lit]:white;
+ if(p.lit>=0){oval(0,0,39,39,col+'44');oval(0,0,31,31,col);oval(0,0,27,27,dark)}
+ else if(kind===p.type)oval(0,0,27,27,'#06435188');
+ c.translate(0,2*Math.sin(time*2+p.x));
+ if(p.type){
+ for(let s of [-1,1]){
+ oval(s*12,-5,8,14,col,s*.68);oval(s*10,9,6,9,col,-s*.6);oval(s*14,-7,3,4,dark);
+ path([[0,0],[s*6,-17]],col,2);
+ }oval(0,1,3,13,'#f79b65');
+ }else{
+ path([[-8,0],[-23,-12],[-21,0],[-23,12]],col);
+ oval(4,0,17,11,col);oval(12,-2,2.6,2.6,dark);path([[1,-7],[-2,0],[1,7]],'#cf7544',2);
+ }
+ c.font='bold 16px Georgia';c.textAlign='center';c.fillStyle=dark;c.fillText(p.name,0,36);c.fillStyle=white;c.fillText(p.name,0,35);c.restore();
+ }
+ if(line.length){
+ let pts=line.map(p=>[p.x,p.y]);
+ if(closed){pts.push(pts[0]);path(pts,colors[light]+'55')}
+ path(pts,dark,7);path(pts,colors[light],4);
+ oval(...pts[0],10,10,'white');oval(...pts[0],5,5,dark);
+ }
+ for(let q of crabs){
+ let i=q.i;
+ q.x=300+Math.sin(time*(.36+i*.08)+i*2)*[255,210,270,175][i];
+ q.y=250+Math.cos(time*(.51+i*.04)+i*3)*[90,198,155,215][i];
+ if(line.some((p,j)=>j?near(q,line[j-1],p):closed&&near(q,line.at(-1),p)))reset('Snip! Try a shorter song or catch the other beam.');
+ c.save();c.translate(q.x,q.y);oval(0,3,18,12,dark);
+ for(let s of [-1,1]){
+ for(let j=0;j<3;j++)path([[s*8,j*4],[s*17,j*5+2]],red,3);
+ oval(s*15,-9,6,7,red);path([[s*15,-8],[s*19,-17],[s*12,-17]],dark);
+ oval(s*5,-6,4,5,white);oval(s*5,-7,2,2,dark);
+ }oval(0,2,13,8,red);c.restore();
+ }
+ if(keys&&document.activeElement===board){
+ let {x,y}=cursor;path([[x-12,y],[x+12,y]],white,3);path([[x,y-12],[x,y+12]],white,3);
+ }
+ $('length').textContent='Breath '+Math.max(0,Math.round(100*(1-(used()+(line.length?dist(line[0],line.at(-1)):0))/limit)))+'%';
+ requestAnimationFrame(draw);
+}
+start();requestAnimationFrame(draw);
+</script>
+</body>
+</html>

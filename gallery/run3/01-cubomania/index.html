@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grout &amp; Tide: The Low Vesper Tessera Table</title>
+<style>
+:root{--grout:#efe4cc;--ink:#2a2118;--terra:#b5532f;--lapis:#1f4a7a;--gold:#c8962e;--bg:#e3d3b0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;
+background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.025) 0 6px,transparent 6px 12px)}
+header{text-align:center;padding:14px 12px 4px;max-width:560px}
+h1{margin:0;font-size:1.6rem;letter-spacing:.04em;color:var(--lapis);font-variant:small-caps}
+.sub{margin:4px 0 0;font-style:italic;font-size:.92rem}
+main{width:100%;max-width:560px;padding:8px 16px}
+.table{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.chip{font:600 .75rem ui-monospace,Consolas,monospace;border:2px solid var(--ink);background:var(--grout);padding:5px 8px;cursor:pointer;color:var(--ink)}
+.chip[aria-current=true]{background:var(--ink);color:var(--grout)}
+.chip .s{color:var(--gold)}
+.info{display:flex;justify-content:space-between;font:.8rem ui-monospace,Consolas,monospace;margin:6px 2px}
+.tidebar{height:10px;border:2px solid var(--ink);background:var(--grout);margin-bottom:8px}
+.tidebar i{display:block;height:100%;width:0;background:var(--lapis);transition:width .4s}
+#wrap{position:relative;width:min(100%,520px);aspect-ratio:1;margin:0 auto;border:6px solid var(--ink);background:var(--ink)}
+#board{display:grid;width:100%;height:100%;gap:3px}
+.t{border:0;padding:0;cursor:pointer;background-color:var(--grout);position:relative;outline:none;transition:transform .15s,filter .2s}
+.t:hover{filter:brightness(1.1)}
+.t.sel{transform:scale(.88);box-shadow:0 0 0 3px var(--gold)}
+.t.cur{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px var(--terra)}
+.t.sel.cur{box-shadow:0 0 0 3px var(--gold),inset 0 0 0 3px #fff}
+.t.ok::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+#tide{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(31,74,122,.45);border-top:3px solid rgba(255,255,255,.6);pointer-events:none;transition:height .5s}
+#msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(239,228,204,.93);padding:18px;flex-direction:column;gap:10px}
+#msg.on{display:flex}
+#msg h2{margin:0;color:var(--terra);font-size:1.4rem}
+#msg p{margin:0;font-style:italic}
+.btns{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+button.b{font:700 .9rem Georgia,serif;background:var(--terra);color:#fff;border:2px solid var(--ink);padding:9px 14px;cursor:pointer}
+button.b.alt{background:var(--grout);color:var(--ink)}
+button.b:focus-visible,.chip:focus-visible{outline:3px solid var(--gold)}
+.help{font-size:.82rem;text-align:center;margin:4px 0}
+footer{padding:14px;font:.75rem ui-monospace,Consolas,monospace;text-align:center}
+</style></head><body>
+<header><h1>Grout &amp; Tide</h1>
+<p class="sub">In Low Vesper the sea floods the streets with other people's memories. Each ebb leaves a mosaic scattered. Re-lay the tesserae before the water takes them.</p></header>
+<main>
+<div class="table" id="table" role="tablist" aria-label="Tide table"></div>
+<div class="info"><span id="cap">&nbsp;</span><span id="mv"></span></div>
+<div class="tidebar"><i id="bar"></i></div>
+<div id="wrap"><div id="board" role="grid" aria-label="Mosaic"></div><div id="tide"></div>
+<div id="msg" role="status"><h2 id="mh"></h2><p id="mp"></p><div class="btns" id="mb"></div></div></div>
+<div class="btns"><button class="b alt" id="peek">Peek (costs 2 tide)</button><button class="b" id="again">Re-scatter</button></div>
+<p class="help">Tap two tiles to swap them. Keys: arrows move, Space/Enter picks, P peeks. Every swap raises the tide.</p>
+</main>
+<footer>Seed TX-A-TIDE-TABLE · transformation: cubomania</footer>
+<script>
+document.title="Grout & Tide: The Low Vesper Tessera Table";
+var LV=[
+{n:3,name:"The Lamplighter's Stair",time:"04:12",pal:["#14213d","#f2a541","#b5532f","#2f6f73"],kind:0,line:"Every lamp on the stair was lit by someone who forgot why."},
+{n:3,name:"Grandmother's Blue Kite",time:"06:48",pal:["#9bc4d9","#1f4a7a","#e8c15a","#f4efe0"],kind:1,line:"It never came down. It only got further from the string."},
+{n:4,name:"Fish Market, Before Rain",time:"09:30",pal:["#2f6f73","#d96a4a","#efe4cc","#3b2a4a"],kind:2,line:"The smell arrives first, then the whole morning, then the argument."},
+{n:4,name:"The Door That Was Yellow",time:"13:05",pal:["#6b3a2e","#e8b830","#a8c5a0","#2a2118"],kind:3,line:"You were sure of the door. The tide was surer."},
+{n:5,name:"Last Tram to the Salt Pans",time:"17:21",pal:["#3a2d5c","#e07a5f","#f2cc8f","#81b29a"],kind:4,line:"Everyone aboard remembers a different destination."}
+];
+var prog={};try{prog=JSON.parse(localStorage.getItem("grouttide")||"{}")}catch(e){}
+var cur=0,perm=[],sel=-1,cursor=0,moves=0,budget=0,done=false,img="",ac=null,peeking=false;
+var $=function(i){return document.getElementById(i)};
+function rng(s){return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
+function art(L,i){
+ var c=document.createElement("canvas");c.width=c.height=600;var x=c.getContext("2d"),p=L.pal,r=rng(i*77+5);
+ var g=x.createLinearGradient(0,0,0,600);g.addColorStop(0,p[0]);g.addColorStop(1,p[1]);x.fillStyle=g;x.fillRect(0,0,600,600);
+ x.fillStyle=p[3];x.beginPath();x.arc(150+i*60,150,60,0,7);x.fill();
+ if(L.kind==0){for(var k=0;k<10;k++){x.fillStyle=p[2];x.fillRect(k*60,380-k*28,60,300);x.fillStyle=p[1];x.beginPath();x.arc(k*60+30,360-k*28,12,0,7);x.fill();x.fillStyle="rgba(255,240,150,.25)";x.beginPath();x.arc(k*60+30,360-k*28,30,0,7);x.fill()}}
+ else if(L.kind==1){x.strokeStyle=p[3];x.lineWidth=4;x.beginPath();x.moveTo(300,300);for(var k=0;k<20;k++)x.lineTo(300+Math.sin(k)*40-k*8,300+k*15);x.stroke();x.fillStyle=p[2];x.beginPath();x.moveTo(300,60);x.lineTo(400,200);x.lineTo(300,320);x.lineTo(200,200);x.fill();x.fillStyle=p[3];x.fillRect(296,60,8,260);x.fillRect(200,196,200,8)}
+ else if(L.kind==2){x.fillStyle=p[2];for(var k=0;k<14;k++){var a=(k%4)*150+r()*30,b=330+Math.floor(k/4)*70;x.fillStyle=k%2?p[1]:p[2];x.beginPath();x.ellipse(a+50,b,45,20,0,0,7);x.fill();x.beginPath();x.moveTo(a+90,b);x.lineTo(a+125,b-18);x.lineTo(a+125,b+18);x.fill();x.fillStyle=p[3];x.beginPath();x.arc(a+28,b-4,4,0,7);x.fill()}}
+ else if(L.kind==3){x.fillStyle=p[0];x.fillRect(0,0,600,600);x.fillStyle=p[1];x.fillRect(190,120,220,420);x.fillStyle=p[3];x.fillRect(215,145,170,180);x.fillRect(215,350,170,165);x.fillStyle=p[2];x.beginPath();x.arc(370,340,14,0,7);x.fill();x.fillStyle=p[2];x.fillRect(0,540,600,60)}
+ else{x.fillStyle=p[2];x.fillRect(0,420,600,180);x.fillStyle=p[3];for(var k=0;k<4;k++){x.fillRect(60+k*130,250,120,110);x.fillStyle=p[0];x.fillRect(75+k*130,265,40,40);x.fillStyle=p[3]}x.fillStyle=p[1];x.fillRect(40,360,520,24);x.strokeStyle=p[0];x.lineWidth=6;x.beginPath();x.moveTo(0,440);x.lineTo(600,440);x.moveTo(0,470);x.lineTo(600,470);x.stroke()}
+ x.fillStyle="rgba(255,255,255,.12)";for(var k=0;k<6;k++){x.fillRect(0,440+k*26,600,8)}
+ x.lineWidth=2;x.strokeStyle="rgba(0,0,0,.15)";for(var q=0;q<80;q++){x.strokeRect(q%10*60,Math.floor(q/10)*60,60,60)}
+ return c.toDataURL()
+}
+function snd(f,d){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="triangle";g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function save(){try{localStorage.setItem("grouttide",JSON.stringify(prog))}catch(e){}}
+function stars(l){return prog[l]?"★".repeat(prog[l]):"·"}
+function buildTable(){var t=$("table");t.innerHTML="";LV.forEach(function(L,i){var b=document.createElement("button");b.className="chip";b.setAttribute("role","tab");b.setAttribute("aria-current",i==cur);b.innerHTML=L.time+" <span class='s'>"+stars(i)+"</span>";b.title=L.name;b.onclick=function(){load(i)};t.appendChild(b)})}
+function load(i){cur=i;var L=LV[i],n=L.n,N=n*n;img=art(L,i);budget=(N-1)+N;moves=0;sel=-1;cursor=0;done=false;
+ do{perm=[];for(var k=0;k<N;k++)perm.push(k);for(k=N-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=perm[k];perm[k]=perm[j];perm[j]=t}}while(perm.filter(function(v,k){return v==k}).length>N/4);
+ $("msg").className="";buildTable();draw()}
+function draw(){var L=LV[cur],n=L.n,b=$("board");b.style.gridTemplateColumns="repeat("+n+",1fr)";b.style.gridTemplateRows="repeat("+n+",1fr)";b.innerHTML="";
+ perm.forEach(function(v,k){var e=document.createElement("button");e.className="t"+(k==sel?" sel":"")+(k==cursor?" cur":"")+(v==k&&!peeking?" ok":"");
+ e.setAttribute("aria-label","tile "+(k+1)+(v==k?" in place":""));
+ e.style.backgroundImage="url("+img+")";e.style.backgroundSize=(n*100)+"% "+(n*100)+"%";
+ var c=v%n,r=Math.floor(v/n);e.style.backgroundPosition=(c/(n-1)*100)+"% "+(r/(n-1)*100)+"%";
+ e.onclick=function(){cursor=k;pick(k)};b.appendChild(e)});
+ var used=Math.min(moves,budget)/budget;$("tide").style.height=(used*100)+"%";$("bar").style.width=(used*100)+"%";
+ $("cap").textContent=L.name;$("mv").textContent="tide "+moves+"/"+budget}
+function pick(k){if(done)return;if(sel<0){sel=k;snd(440,.1);draw();return}
+ if(sel==k){sel=-1;draw();return}
+ var t=perm[sel];perm[sel]=perm[k];perm[k]=t;sel=-1;moves++;snd(300+Math.random()*200,.15);
+ if(perm.every(function(v,i){return v==i}))return win();
+ if(moves>=budget)return lose();draw()}
+function msg(h,p,btns){$("mh").textContent=h;$("mp").textContent=p;var m=$("mb");m.innerHTML="";btns.forEach(function(b){var e=document.createElement("button");e.className="b"+(b[2]?" alt":"");e.textContent=b[0];e.onclick=b[1];m.appendChild(e)});$("msg").className="on"}
+function win(){done=true;draw();var L=LV[cur],par=(L.n*L.n-1),s=moves<=par+2?3:moves<=par*1.5?2:1;if(!prog[cur]||prog[cur]<s)prog[cur]=s;save();buildTable();snd(660,.4);setTimeout(function(){snd(880,.5)},150);
+ var bt=[["Admire the grout",function(){$("msg").className="";},1]];if(cur<LV.length-1)bt.unshift(["Next ebb",function(){load(cur+1)}]);else bt.unshift(["Begin again",function(){load(0)}]);
+ msg(L.name+" "+"★".repeat(s),L.line+" ("+moves+" swaps)",bt)}
+function lose(){done=true;draw();msg("The tide takes it","The water reaches the lintel and the pieces drift. Low Vesper forgets, for now.",[["Re-scatter",function(){load(cur)}]])}
+$("again").onclick=function(){load(cur)};
+$("peek").onclick=function(){if(done||peeking)return;moves=Math.min(budget-1,moves+2);peeking=true;var s=perm.slice();perm=perm.map(function(v,i){return i});draw();setTimeout(function(){perm=s;peeking=false;if(!done)draw()},1400)};
+document.addEventListener("keydown",function(e){var n=LV[cur].n;if(done||peeking)return;var k=e.key;
+ if(k=="ArrowRight"&&cursor%n<n-1)cursor++;else if(k=="ArrowLeft"&&cursor%n>0)cursor--;else if(k=="ArrowDown"&&cursor+n<n*n)cursor+=n;else if(k=="ArrowUp"&&cursor-n>=0)cursor-=n;
+ else if(k==" "||k=="Enter"){e.preventDefault();pick(cursor);return}else if(k=="p"||k=="P"){$("peek").onclick();return}else return;
+ e.preventDefault();draw()});
+load(0);
+</script></body></html>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hush Under the Table</title>
+<style>
+:root{--bg:#e3eee8;--ink:#1d2433;--panel:#f6fbf8;--edge:#2b3a4a;--acc:#7a4fd6;--acc2:#d6457e;--ok:#2f9e6e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.35;padding:12px 12px 20px;overflow-x:hidden}
+main{max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:0 0 2px;letter-spacing:.5px;text-transform:uppercase;color:var(--acc)}
+.sub{margin:0 0 8px}
+canvas{display:block;width:100%;height:auto;background:#d4e6df;border:2px solid var(--edge);box-shadow:4px 4px 0 #8aa89c}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 6px;font-weight:700;font-size:14px}
+.hud span.k{font-weight:500;opacity:.7;margin-right:4px}
+.pip{display:inline-block;width:12px;height:12px;margin-right:2px;background:#b7c7c0;transform:skewY(-20deg)}
+.pip.lamp.on{background:#f0b429}
+.pip.lamp.hot{background:#e8563a}
+.pip.cake.on{background:var(--acc2)}
+.card{background:var(--panel);border:2px solid var(--edge);padding:8px 10px;margin:6px 0;box-shadow:3px 3px 0 #8aa89c}
+.card b{color:var(--acc)}
+.rivals{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:6px 0}
+.rv{background:#fff;border:2px solid var(--edge);padding:4px 8px;font-size:13px;min-width:0}
+.rv.win{background:#ffe9a8}
+.rv i{font-style:normal;opacity:.7}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.ctl input[type=range]{flex:1 1 140px;min-width:0;accent-color:var(--acc)}
+button{font:inherit;font-weight:700;color:#fff;background:var(--acc);border:2px solid var(--edge);padding:8px 14px;cursor:pointer;box-shadow:3px 3px 0 #3d2a78;min-height:44px}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #3d2a78}
+button.alt{background:#fff;color:var(--ink);box-shadow:3px 3px 0 #8aa89c}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.big{font-size:22px;min-width:52px;text-align:center}
+.bidv{font-size:22px;font-weight:800;min-width:38px;text-align:center}
+.log{min-height:44px}
+.end{background:#fff;border:3px solid var(--edge);padding:12px;margin:8px 0;box-shadow:5px 5px 0 var(--acc)}
+.end h2{margin:0 0 4px}
+details{margin-top:10px;font-size:14px}
+summary{cursor:pointer;font-weight:700}
+details p{margin:4px 0}
+footer{margin-top:16px;font-size:12px;opacity:.8}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Hush Under the Table</h1>
+<p class="sub">You are the hungry thing under the table. Bid wishes to eat 4 cakes before the lights find you.</p>
+<canvas id="cv" width="720" height="500"></canvas>
+<div class="hud" id="hud"></div>
+<div class="card" id="card"></div>
+<div class="rivals" id="rivals"></div>
+<div class="ctl" id="ctl">
+<button class="alt big" id="minus" aria-label="Lower bid">&minus;</button>
+<span class="bidv" id="bidv">5</span>
+<button class="alt big" id="plus" aria-label="Raise bid">+</button>
+<input type="range" id="rng" min="0" max="30" value="5" aria-label="Bid amount">
+<button id="go">Bid</button>
+<button class="alt" id="pass">Pass</button>
+</div>
+<div class="ctl" id="nxt" hidden><button id="next">Next</button></div>
+<div class="card log" id="log" aria-live="polite"></div>
+<div class="end" id="end" hidden><h2 id="endh"></h2><p id="endp"></p><button id="again">Play again</button></div>
+<details>
+<summary>Rules and tips</summary>
+<p>Highest bid wins and pays its own bid. Ties go to the guests. A bid of 0 never wins. Everyone earns 3 wishes a round.</p>
+<p>Cake: eat it, hunger +1. Candle: if a guest takes it, light +2; if you take it, light &minus;1. Balloon: light &minus;2. Pouch: +8 wishes. Mirror: light +3 if you win it.</p>
+<p>Light 10 and you are found. Guests have habits. Watch the last bids, and remember some of them watch you too.</p>
+<p>Keys: left/right change the bid, Enter confirms, P passes.</p>
+</details>
+<footer>Seed TX-COSMIC-HORRO · transformation: inversion · mechanic: bidding against characters</footer>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var cv=$('cv'),ctx=cv.getContext('2d');
+ctx.scale(2,2);
+var IT={
+cake:{n:'Sugar cake',d:'Eat it: hunger +1. You need 4.'},
+candle:{n:'Candle',d:'A guest who takes it brightens the room (+2). Snuff it yourself: -1.'},
+balloon:{n:'Big balloon',d:'Hide behind it: light -2.'},
+pouch:{n:'Wish pouch',d:'Win it for +8 wishes.'},
+mirror:{n:'Shiny mirror',d:'Shows your face. Win it and light +3.'}
+};
+var R=[
+{id:'mab',name:'Auntie Mab',col:'#e0709a',hat:'#7a4fd6',x:.4,y:2.4,hh:1.0,fn:function(it){return it==='cake'?6:it==='pouch'?4:0}},
+{id:'pip',name:'Clown Pip',col:'#3fb6a8',hat:'#f0b429',x:2.5,y:.2,hh:.6,fn:function(){return Math.floor(Math.random()*10)}},
+{id:'odo',name:'Little Odo',col:'#f08a4b',hat:'#2f9e6e',x:4.9,y:2.8,hh:.5,fn:function(){return Math.min(12,S.last+1)}},
+{id:'rex',name:'Uncle Rex',col:'#5b7fd6',hat:'#d6457e',x:4.8,y:.5,hh:.9,fn:function(it){return S.susp>=6?8:(it==='candle'?7:2)}}
+];
+var S,deck;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function newGame(){
+ deck=['cake','balloon','cake'].concat(shuffle(['cake','cake','cake','candle','candle','candle','balloon','balloon','pouch','pouch','mirror','mirror']));
+ S={r:0,w:30,susp:0,hun:0,last:2,phase:'bid',bid:5,rw:{mab:24,pip:24,odo:24,rex:24},lb:{},win:null,msg:'Round 1. The cake is up. Try bidding 5.',over:null,pb:null};
+ render();
+}
+function item(){return deck[S.r]}
+function clampBid(){S.bid=Math.max(0,Math.min(S.w,S.bid))}
+function setBid(v){if(S.phase!=='bid'||S.over)return;S.bid=v;clampBid();$('bidv').textContent=S.bid;$('rng').value=S.bid;}
+function commit(b){
+ if(S.phase!=='bid'||S.over)return;
+ S.bid=b;clampBid();b=S.bid;
+ var it=item(),bids={},best=0,wid=null,i,r;
+ for(i=0;i<R.length;i++){
+  r=R[i];var v=Math.min(r.fn(it),S.rw[r.id]);
+  if(S.r===0)v=Math.min(v,4);
+  bids[r.id]=v;S.lb[r.id]=v;
+  if(v>best){best=v;wid=r.id}
+ }
+ var youWin=b>best&&b>0;
+ var msg;
+ S.pb=b;S.bids=bids;
+ if(youWin){
+  S.w-=b;S.win='you';
+  if(it==='cake'){S.hun++;msg='You paid '+b+' and swallowed the cake whole.'}
+  else if(it==='candle'){S.susp=Math.max(0,S.susp-1);msg='You paid '+b+' and snuffed the candle. Light -1.'}
+  else if(it==='balloon'){S.susp=Math.max(0,S.susp-2);msg='You paid '+b+' and slipped behind the balloon. Light -2.'}
+  else if(it==='pouch'){S.w+=8;msg='You paid '+b+' and got 8 wishes back.'}
+  else{S.susp+=3;msg='You paid '+b+' for the mirror and it showed your face. Light +3.'}
+ }else if(wid){
+  var nm=R[idx(wid)].name;
+  S.rw[wid]-=bids[wid];S.win=wid;
+  if(it==='candle'){S.susp+=2;msg=nm+' took the candle for '+bids[wid]+'. The room brightens. Light +2.'}
+  else if(it==='mirror'){msg=nm+' took the mirror for '+bids[wid]+'. Good riddance.'}
+  else msg=nm+' won the '+IT[it].n.toLowerCase()+' for '+bids[wid]+'.';
+ }else{S.win=null;msg='Nobody bid. The item sits there.'}
+ if(S.r<3)S.susp=Math.min(S.susp,7);
+ S.msg=msg;S.phase='result';
+ if(S.hun>=4)S.over='win';
+ else if(S.susp>=10)S.over='caught';
+ else if(S.r>=deck.length-1)S.over='late';
+ if(S.over==='win'){try{var bw=+localStorage.getItem('hush_best')||0;if(S.w>bw)localStorage.setItem('hush_best',S.w)}catch(e){}}
+ render();
+}
+function idx(id){for(var i=0;i<R.length;i++)if(R[i].id===id)return i}
+function advance(){
+ if(S.phase!=='result'||S.over)return;
+ S.last=S.pb;S.r++;S.w+=3;
+ for(var k in S.rw)S.rw[k]+=3;
+ S.phase='bid';S.win=null;S.bids=null;
+ S.bid=Math.min(S.bid,S.w);
+ S.msg='Round '+(S.r+1)+' of '+deck.length+'. '+(S.susp>=6?'The room is getting bright.':'Still dark enough.');
+ render();
+}
+function tone(h){
+ var n=parseInt(h.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
+ function f(k){return 'rgb('+Math.min(255,Math.round(r*k))+','+Math.min(255,Math.round(g*k))+','+Math.min(255,Math.round(b*k))+')'}
+ return [f(1.18),f(.96),f(.7)];
+}
+function P(x,y,z){return [180+(x-y)*28,48+(x+y)*14-z*28]}
+function poly(pts,c){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fillStyle=c;ctx.fill()}
+function cube(x,y,z,w,d,h,t){
+ poly([P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)],t[0]);
+ poly([P(x,y+d,z+h),P(x+w,y+d,z+h),P(x+w,y+d,z),P(x,y+d,z)],t[1]);
+ poly([P(x+w,y+d,z+h),P(x+w,y,z+h),P(x+w,y,z),P(x+w,y+d,z)],t[2]);
+}
+function pyr(x,y,z,w,h,t){
+ var a=P(x+w/2,y+w/2,z+h);
+ poly([a,P(x,y+w,z),P(x+w,y+w,z)],t[1]);
+ poly([a,P(x+w,y+w,z),P(x+w,y,z)],t[2]);
+ poly([a,P(x,y,z),P(x,y+w,z)],t[0]);
+}
+function drawFloor(){
+ cube(0,0,-.35,6,6,.35,tone('#7fa89c'));
+ for(var i=0;i<6;i++)for(var j=0;j<6;j++){
+  var c=((i+j)&1)?'#c4ddd5':'#b3d2c8';
+  poly([P(i,j,0),P(i+1,j,0),P(i+1,j+1,0),P(i,j+1,0)],c);
+ }
+}
+function drawItem(it){
+ var cx=3,cy=3,z=1;
+ if(it==='cake'){cube(cx-.45,cy-.45,z,.9,.9,.4,tone('#e8588f'));cube(cx-.3,cy-.3,z+.4,.6,.6,.3,tone('#f7b2cb'));cube(cx-.06,cy-.06,z+.7,.12,.12,.3,tone('#fff2c0'));pyr(cx-.08,cy-.08,z+1,.16,.2,tone('#f08a2b'))}
+ else if(it==='candle'){cube(cx-.12,cy-.12,z,.24,.24,.9,tone('#fff0d0'));pyr(cx-.14,cy-.14,z+.9,.28,.4,tone('#f08a2b'))}
+ else if(it==='balloon'){
+  var c=P(cx,cy,z+1.1);var x=c[0],y=c[1],fr=[x,y+6];
+  poly([[x,y-30],[x-18,y],fr],'#ff8aa8');poly([[x,y-30],[x+18,y],fr],'#e0457e');
+  poly([[x-18,y],[x,y+26],fr],'#e0457e');poly([[x+18,y],[x,y+26],fr],'#a82a5c');
+  ctx.strokeStyle='#2b3a4a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y+26);ctx.lineTo(x,y+40);ctx.stroke();
+ }
+ else if(it==='pouch'){cube(cx-.3,cy-.3,z,.6,.6,.5,tone('#8cc63f'));pyr(cx-.2,cy-.2,z+.5,.4,.35,tone('#b6e060'))}
+ else{cube(cx-.08,cy-.5,z,.16,1,1.1,tone('#5ec8e8'));cube(cx-.03,cy-.38,z+.1,.08,.76,.85,tone('#cfeffa'))}
+}
+function figure(r){
+ var tc=tone(r.col),th=tone('#f3c9a0'),tt=tone(r.hat),x=r.x,y=r.y;
+ cube(x,y,0,.6,.6,.9,tc);cube(x+.1,y+.1,.9,.4,.4,.4,th);pyr(x+.05,y+.05,1.3,.5,r.hh,tt);
+ var e=P(x+.5,y+.6,1.1);ctx.fillStyle='#1d2433';ctx.fillRect(e[0]-6,e[1]-1,3,3);ctx.fillRect(e[0]+1,e[1]-1,3,3);
+}
+function thing(){
+ var x=2.5,y=4.5;
+ pyr(x,y,0,1,1.8,tone('#6a3fc4'));
+ var e=P(x+.5,y+1,1.0);
+ ctx.fillStyle='#fff';
+ [[-8,0],[8,-3],[0,-12]].forEach(function(o){ctx.beginPath();ctx.arc(e[0]+o[0],e[1]+o[1],4,0,7);ctx.fill()});
+ ctx.fillStyle='#1d2433';
+ [[-8,0],[8,-3],[0,-12]].forEach(function(o){ctx.beginPath();ctx.arc(e[0]+o[0]+1,e[1]+o[1],1.8,0,7);ctx.fill()});
+}
+function bubble(x,y,z,txt,hi){
+ var p=P(x,y,z);ctx.font='bold 13px system-ui,sans-serif';var w=ctx.measureText(txt).width+12;
+ ctx.fillStyle=hi?'#ffe08a':'#fff';ctx.strokeStyle='#2b3a4a';ctx.lineWidth=2;
+ ctx.fillRect(p[0]-w/2,p[1]-10,w,20);ctx.strokeRect(p[0]-w/2,p[1]-10,w,20);
+ ctx.fillStyle='#1d2433';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,p[0],p[1]+1);
+}
+function draw(){
+ ctx.clearRect(0,0,360,250);
+ ctx.fillStyle='#d4e6df';ctx.fillRect(0,0,360,250);
+ drawFloor();
+ var list=[{k:6,f:function(){cube(2,2,0,2,2,1,tone('#c98a5e'))}},{k:6.1,f:function(){drawItem(item())}}];
+ R.forEach(function(r){list.push({k:r.x+r.y+.6,f:function(){figure(r)}})});
+ list.push({k:7.4,f:thing});
+ list.sort(function(a,b){return a.k-b.k});
+ list.forEach(function(o){o.f()});
+ ctx.fillStyle='rgba(255,246,190,'+(Math.min(10,S.susp)*0.028)+')';ctx.fillRect(0,0,360,250);
+ if(S.phase==='result'&&S.bids){
+  R.forEach(function(r){bubble(r.x+.3,r.y+.3,2.2+r.hh*.3,String(S.bids[r.id]),S.win===r.id)});
+  bubble(3,5.5,2.3,'you '+S.pb,S.win==='you');
+ }
+}
+function render(){
+ var h=$('hud');h.textContent='';
+ function stat(k,n,cls,on,hot){
+  var s=document.createElement('span');var kk=document.createElement('span');kk.className='k';kk.textContent=k;s.appendChild(kk);
+  for(var i=0;i<n;i++){var p=document.createElement('span');p.className='pip '+cls+(i<on?' on':'')+(i<on&&hot&&i>=6?' hot':'');s.appendChild(p)}
+  h.appendChild(s);
+ }
+ var w=document.createElement('span');w.innerHTML='<span class="k">Wishes</span>'+S.w;h.appendChild(w);
+ stat('Hunger',4,'cake',S.hun,false);
+ stat('Light',10,'lamp',S.susp,true);
+ var it=item();
+ $('card').innerHTML='<b>'+IT[it].n+'</b> &middot; '+IT[it].d;
+ var rv=$('rivals');rv.textContent='';
+ R.forEach(function(r){
+  var d=document.createElement('div');d.className='rv'+(S.win===r.id?' win':'');
+  d.innerHTML='<b>'+r.name+'</b><br><i>'+S.rw[r.id]+' wishes &middot; last bid '+(S.lb[r.id]===undefined?'-':S.lb[r.id])+'</i>';
+  rv.appendChild(d);
+ });
+ var bidding=S.phase==='bid'&&!S.over;
+ $('ctl').hidden=!bidding;$('nxt').hidden=!(S.phase==='result'&&!S.over);
+ $('rng').max=S.w;clampBid();$('rng').value=S.bid;$('bidv').textContent=S.bid;
+ $('log').textContent=S.msg;
+ var e=$('end');e.hidden=!S.over;
+ if(S.over){
+  var best='';try{best=' Best finish: '+(localStorage.getItem('hush_best')||0)+' wishes left.'}catch(x){}
+  if(S.over==='win'){$('endh').textContent='Fed and unseen';$('endp').textContent='Four cakes eaten with '+S.w+' wishes to spare.'+best}
+  else if(S.over==='caught'){$('endh').textContent='The lights came on';$('endp').textContent='You had '+S.hun+' of 4 cakes. Let guests keep the candles and the room fills with light.'}
+  else{$('endh').textContent='Out of party';$('endp').textContent='The party ended with '+S.hun+' of 4 cakes. Spend wishes where they matter.'}
+ }
+ draw();
+ if(S.over)$('again').focus();
+}
+$('minus').addEventListener('click',function(){setBid(S.bid-1)});
+$('plus').addEventListener('click',function(){setBid(S.bid+1)});
+$('rng').addEventListener('input',function(){setBid(+this.value)});
+$('go').addEventListener('click',function(){commit(S.bid)});
+$('pass').addEventListener('click',function(){commit(0)});
+$('next').addEventListener('click',advance);
+$('again').addEventListener('click',newGame);
+document.addEventListener('keydown',function(e){
+ var t=e.target&&e.target.tagName;
+ if(e.key==='ArrowLeft'||e.key==='ArrowDown'){if(t!=='INPUT'){setBid(S.bid-1);e.preventDefault()}}
+ else if(e.key==='ArrowRight'||e.key==='ArrowUp'){if(t!=='INPUT'){setBid(S.bid+1);e.preventDefault()}}
+ else if(e.key==='Enter'&&t!=='BUTTON'){if(S.phase==='bid')commit(S.bid);else advance()}
+ else if((e.key==='p'||e.key==='P')&&t!=='INPUT'){commit(0)}
+});
+newGame();
+})();
+</script>
+</body>
+</html>

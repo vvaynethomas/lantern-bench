@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenancy in Song</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:repeating-linear-gradient(118deg,#ffffff02 0 1px,transparent 1px 4px),#242626;color:#282929;font:14px/1.35 "Courier New",monospace}
+main{width:min(416px,96%);margin:24px auto;padding:23px clamp(14px,5vw,26px);background:repeating-linear-gradient(#00000003 0 1px,transparent 1px 3px),linear-gradient(97deg,#edf0ef,#fff 28%,#fafafa 90%,#eceeed);filter:drop-shadow(4px 9px 8px #0008);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);mask:linear-gradient(black,black) center/100% calc(100% - 10px) no-repeat,conic-gradient(from 135deg at top,black 90deg,transparent 0) top/10px 6px repeat-x,conic-gradient(from -45deg at bottom,black 90deg,transparent 0) bottom/10px 6px repeat-x}
+header,footer{text-align:center}
+svg{width:108px;display:block;margin:auto;fill:currentColor}
+h1{font-size:clamp(24px,7vw,31px);letter-spacing:-1.6px;margin:3px 0 0;text-transform:uppercase}
+small,footer,summary,.line{font-size:12px}
+small{letter-spacing:1.6px}
+section,details{border-top:1px dashed #595b59;margin-top:12px;padding-top:11px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:4px}
+p{margin:7px 0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:7px 0 11px}
+#calls{grid-template-columns:repeat(3,1fr)}
+button{font: bold 15px "Courier New",monospace;color:inherit;background:transparent;border:1px solid #515351;min-height:44px;cursor:pointer;border-radius:0;touch-action:manipulation;padding:4px}
+button span{display:block;font-size:12px;font-weight:400}
+button[aria-pressed=true],#file{background:#252727;color:white}
+button:disabled{cursor:default;border-style:dashed;color:#737575}
+#file:disabled{background:#dedfdf;color:#606262}
+button:focus-visible,summary:focus-visible{outline:3px solid #b7372b;outline-offset:1px}
+@media(hover:hover){button:enabled:hover{box-shadow:inset 0 0 0 2px #a2a5a4}}
+#word{font:bold 25px monospace;letter-spacing:1px}
+#math{font-weight:bold;font-size:14px}
+#msg{min-height:38px;margin:6px 0;font-size:13px}
+.actions{display:grid;grid-template-columns:1fr 2fr;gap:7px}
+#ledger{margin:6px 0;font-size:13px}
+#ledger div{display:flex;justify-content:space-between}
+.stamp{font-weight:bold;color:#a33229;border:2px solid;padding:2px 5px;transform:rotate(-4deg);letter-spacing:1px}
+.total{font-size:17px;font-weight:bold;border-top:3px double;padding-top:7px;margin-top:8px}
+summary{cursor:pointer;padding:5px 0}
+.bar{height:32px;width:75%;margin:14px auto 7px;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 4px,#222 4px 5px,transparent 5px 7px,#222 7px 11px,transparent 11px 12px,#222 12px 13px,transparent 13px 16px,#222 16px 19px,transparent 19px 23px,#222 23px 24px,transparent 24px 26px)}
+footer{font-size:11px;color:#555}
+[hidden]{display:none!important}
+@media(max-width:500px){main{margin:7px auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 108 42" aria-hidden="true" shape-rendering="crispEdges">
+<path d="M4 22H9V18H17V15H39V17H51V20H61V23H72V21H79V16H74V12H70V6H78V8H84V12H87V8H92V5H103V9H99V14H94V17H87V24H83V28H76V31H65V34H51V37H44V41H35V38H38V34H21V32H13V29H7V27H4Z M16 21V24H19V21Z M5 26V27H30V26Z" fill-rule="evenodd"/>
+<path d="M29 13V8H26V6H21V3H28V6H31V13ZM33 10V4H36V1H43V4H38V6H35V10ZM17 7H20V10H17ZM43 7H46V10H43Z"/>
+</svg>
+<h1>Tenancy in Song</h1>
+<small>PELAGIC RENT BOARD / 04-B</small>
+</header>
+<section id="form">
+<div class="line"><b>REHOUSE ALL FIVE ROOMS</b><span id="count"></span></div>
+<p>Wrap a room in two different calls whose beats add up to its rent.</p>
+<div id="rooms" class="grid"></div>
+<div class="line"><b>CALLS / BEATS</b><span id="echo"></span></div>
+<div id="calls" class="grid"></div>
+<div class="line"><output id="word"></output><span id="math"></span></div>
+<div id="msg" role="status"></div>
+<div class="actions"><button id="cut">Cut last</button><button id="file">Stamp lease</button></div>
+</section>
+<section>
+<div class="line"><b>REGISTER OF OCCUPANCY</b><span class="stamp" id="seal">PENDING</span></div>
+<div id="ledger"></div>
+<div class="line"><span>Recall breaks × 3</span><span id="fees"></span></div>
+<div class="line total"><span>TOTAL BREATHS</span><span id="total"></span></div>
+<p id="result" role="status"></p>
+<div class="actions"><button id="undo">Undo</button><button id="again" hidden>New tenancy</button></div>
+</section>
+<details><summary>Clause 7 · Retention of premises</summary>
+<p>The old bull carries your floor plan in a learned song. Each room needs a distinct final call so he can recall it separately. An occupied ending can still open a word.</p>
+<p>He starts each new verse with the last sound sung. Keep it free of charge or cut it and supply another opening for three extra breaths. Only stamped leases are billed.</p>
+<p>Each lease takes one breath. Aim for five in total. Select rooms in any order. Undo unfiles the latest lease.</p>
+</details>
+<footer><div class="bar"></div>Seed TX-MOVING-HOUSE · transformation: bureaucratisation · mechanic: word forging</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const rooms=['BED','DEN','BATH','HALL','LOFT'], calls=['MU','OH','RA','LU','KI','WA'];
+let leases=[],room=0,parts=[],rents=[5,6,7,8,9];
+const last=()=>leases.at(-1)?.b;
+const done=()=>leases.length===5;
+const occupied=i=>leases.some(x=>x.room===i);
+const used=i=>leases.some(x=>x.b===i);
+const nameOf=(a,r,b)=>(calls[a]||'__')+rooms[r]+(calls[b]||'__');
+function key(parent,fn){
+ const el=document.createElement('button');
+ el.addEventListener('click',fn);
+ $(parent).append(el);
+ return el;
+}
+const roomKeys=rooms.map((s,i)=>key('rooms',()=>{room=i;render()}));
+const callKeys=calls.map((s,i)=>key('calls',()=>{
+ if(parts.length===2)parts.pop();
+ parts.push(i);render();
+}));
+function resetDraft(){
+ room=rooms.findIndex((s,i)=>!occupied(i));
+ parts=leases.length?[last()]:[];
+ render();
+}
+function render(){
+ const [a,b]=parts, sum=(a+1)+(b+1), rent=rents[room];
+ const fee=leases.length && a!==undefined && a!==last()?3:0;
+ const valid=b!==undefined && a!==b && sum===rent && !used(b);
+ $('form').hidden=done();
+ $('count').textContent=leases.length+'/5';
+ roomKeys.forEach((el,i)=>{
+ el.disabled=occupied(i);
+ el.innerHTML=rooms[i]+'<span>'+(el.disabled?'LET':rents[i])+'</span>';
+ el.setAttribute('aria-pressed',i===room);
+ });
+ callKeys.forEach((el,i)=>{
+ el.innerHTML=calls[i]+' '+(i+1)+'<span>'+(used(i)?'START ONLY':'FREE')+'</span>';
+ el.setAttribute('aria-pressed',parts.includes(i));
+ });
+ $('echo').textContent=leases.length?'RECALLED: '+calls[last()]:'FIRST VERSE';
+ $('word').textContent=nameOf(a,room,b);
+ $('math').textContent=(a===undefined?'?':a+1)+' + '+(b===undefined?'?':b+1)+' / '+rent;
+ $('msg').textContent=a===undefined?(leases.length?'Choose a new opening. Changing the recalled call costs 3 extra breaths.':'Try '+calls[Math.max(0,rent-7)]+' then '+calls[Math.min(5,rent-2)]+' for '+rooms[room]+'.'):
+ b===undefined&&(!calls[rent-a-2]||rent-a-2===a||used(rent-a-2))?'No legal ending. Change rooms, cut the opening or undo a lease.': b===undefined?(used(a)&&a===last()?'He remembers '+calls[a]+'. Keep it or cut it. ':'')+'Ending due: '+(rent-a-1)+' beats.':
+ a===b?'Duplicate call. Select a different ending.':
+ used(b)?'Ending occupied. He would recall two rooms as one. Change the ending.':
+ sum!==rent?'Rent mismatch ('+sum+' of '+rent+'). Replace the ending or change rooms.':
+ 'Admissible. '+(fee?'Recall break included. ':'')+'Charge: '+(1+fee)+' breath'+(fee?'s':'')+'.';
+ $('file').disabled=!valid;
+ $('cut').disabled=!parts.length;
+ $('undo').disabled=!leases.length;
+ $('again').hidden=!done();
+ $('seal').textContent=done()?'APPROVED':leases.length?'FILED':'PENDING';
+ $('ledger').innerHTML=leases.map(x=>'<div><b>'+nameOf(x.a,x.room,x.b)+'</b><span>'+rents[x.room]+' beats</span></div>').join('')||'No premises yet sung.';
+ const breaks=leases.filter((x,i)=>i&&x.a!==leases[i-1].b).length;
+ $('fees').textContent=breaks+' × 3 = '+3*breaks;
+ $('total').textContent=leases.length+3*breaks;
+ $('result').textContent=done()?(breaks?'All rooms recalled. Undo to trim the bill or try a new floor plan.':'Minimum charge. He sings the entire dwelling in one unbroken phrase.'):'Target: 5 breaths. Each lease costs 1.';
+}
+$('cut').addEventListener('click',()=>{parts.pop();render()});
+$('file').addEventListener('click',()=>{
+ if($('file').disabled)return;
+ leases.push({room,a:parts[0],b:parts[1]});resetDraft();
+});
+$('undo').addEventListener('click',()=>{
+ const x=leases.pop();if(!x)return;
+ room=x.room;parts=[x.a,x.b];render();
+});
+$('again').addEventListener('click',()=>{
+ leases=[];
+ for(let i=4;i>0;i--){
+ const j=Math.floor(Math.random()*(i+1));
+ [rents[i],rents[j]]=[rents[j],rents[i]];
+ }
+ resetDraft();
+});
+window.__tenx={progress:()=>leases.length/5,ended:()=>done()?'won':null};
+render();
+</script>
+</body>
+</html>

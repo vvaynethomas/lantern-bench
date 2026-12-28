@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unsent: Hide From the Ones You Wronged</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#07060f;color:#e9dcc0;font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px 10px 14px}
+h1{font-weight:normal;font-style:italic;font-size:1.5rem;margin:4px 0 0;letter-spacing:.04em;color:#f3c77a;text-align:center}
+.sub{font-size:.8rem;opacity:.65;margin:2px 0 8px;text-align:center;max-width:420px}
+#wrap{position:relative;width:100%;max-width:420px}
+canvas{display:block;width:100%;height:auto;background:#0b0a1a;border:1px solid #2b2446;touch-action:none;cursor:crosshair}
+#hud{display:flex;justify-content:space-between;gap:8px;width:100%;max-width:420px;font-size:.85rem;margin-bottom:4px;flex-wrap:wrap}
+#line{width:100%;max-width:420px;min-height:2.6em;font-style:italic;font-size:1rem;margin:6px 0;text-align:center;color:#f3c77a}
+#line span.d{opacity:.25}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(7,6,15,.86);gap:10px}
+#ov[hidden]{display:none}
+#ov h2{margin:0;font-weight:normal;font-style:italic;color:#f3c77a;font-size:1.4rem}
+#ov p{margin:0;font-size:.92rem;line-height:1.4;max-width:300px}
+button{font:inherit;background:#f3c77a;color:#150f22;border:0;padding:10px 20px;cursor:pointer;font-style:italic;font-size:1rem}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#hush{width:100%;max-width:420px;margin-top:8px;background:#1b1633;color:#e9dcc0;border:1px solid #4a3f7a;user-select:none;-webkit-user-select:none;touch-action:none}
+#hush.on{background:#4a3f7a}
+footer{margin-top:12px;font-size:.72rem;opacity:.6;text-align:center}
+</style></head><body>
+<h1>Unsent</h1>
+<div class="sub">You are the apology. They are the ones you wronged, and they carry lanterns. Stay in the dark.</div>
+<div id="hud"><span id="lv"></span><span id="best"></span><span id="caught"></span></div>
+<div id="wrap">
+<canvas id="c" width="360" height="520" aria-label="Game field"></canvas>
+<div id="ov"><h2>Unsent</h2>
+<p>An apology wants to be heard. Tonight, nobody wants to hear it. Gather the words in the dark, then slip under the unlit door.</p>
+<p>Move: arrows / WASD, or drag a finger. Hold <b>Space</b> or the button to hush, nearly invisible but frozen. Light reads you aloud, and you burn.</p>
+<button id="go">Begin</button></div>
+</div>
+<div id="line"></div>
+<button id="hush">Hold to hush (or Space)</button>
+<footer>Seed TX-A-POSTAL-SER · transformation: inversion</footer>
+<script>
+(function(){
+var cv=document.getElementById('c'),g=cv.getContext('2d'),W=360,H=520;
+var ov=document.getElementById('ov'),go=document.getElementById('go'),line=document.getElementById('line');
+var lvEl=document.getElementById('lv'),bestEl=document.getElementById('best'),caEl=document.getElementById('caught');
+var hushB=document.getElementById('hush');
+var SENT=["I","was","wrong","and","I","am","so","sorry","for","the","silence","you","kept","carrying"];
+var best=0;try{best=+localStorage.getItem('unsent_best')||0}catch(e){}
+var lvl=1,caught=0,state='title',keys={},hush=false,ptr=null,t=0;
+var P,obs,watch,words,door,meter,got,fade,msg='';
+var ac=null;
+function snd(f,d,type,v){try{if(!ac)return;var o=ac.createOscillator(),a=ac.createGain();o.type=type||'sine';o.frequency.value=f;a.gain.value=v||.06;a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(a);a.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function hit(x,y,r){for(var i=0;i<obs.length;i++){var o=obs[i];if(x>o.x-r&&x<o.x+o.w+r&&y>o.y-r&&y<o.y+o.h+r)return true}return false}
+function los(x1,y1,x2,y2){var d=Math.hypot(x2-x1,y2-y1),n=Math.ceil(d/8);for(var i=1;i<n;i++){var f=i/n;if(hit(x1+(x2-x1)*f,y1+(y2-y1)*f,0))return false}return true}
+function free(r){for(var k=0;k<200;k++){var x=rnd(20,W-20),y=rnd(70,H-40);if(!hit(x,y,r))return{x:x,y:y}}return{x:W/2,y:H/2}}
+function setup(){
+ obs=[];var n=5+Math.min(lvl,4);
+ for(var i=0;i<n;i++){var w=rnd(30,80),h=rnd(24,70),x=rnd(10,W-w-10),y=rnd(110,H-h-80);
+  if(x<90&&y>H-170)continue;obs.push({x:x,y:y,w:w,h:h})}
+ P={x:30,y:H-30,vx:0,vy:0,still:false,moving:false};
+ door={x:W-40,y:14,w:30,h:26};
+ words=[];var wn=3+Math.min(lvl,3);
+ for(i=0;i<wn;i++){var p=free(12);words.push({x:p.x,y:p.y,t:SENT[(i+lvl*2)%SENT.length],ok:false})}
+ watch=[];var wc=Math.min(1+lvl,6);
+ for(i=0;i<wc;i++){var q=free(12),pts=[q,free(12),free(12)];
+  watch.push({x:q.x,y:q.y,a:rnd(0,6.28),pts:pts,pi:1,mode:0,lx:0,ly:0,wait:0,range:110+Math.min(lvl*5,40),sp:38+lvl*3})}
+ meter=0;got=0;fade=0;
+ line.innerHTML=words.map(function(w){return '<span class="d">'+w.t+'</span>'}).join(' ');
+}
+function hud(){lvEl.textContent='Night '+lvl;bestEl.textContent='Best: night '+best;caEl.textContent='Burned: '+caught}
+function start(reset){if(reset){lvl=1;caught=0}if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ setup();hud();state='play';ov.hidden=true}
+go.onclick=function(){start(state==='title'||state==='over')};
+function showOv(h,p,b){ov.innerHTML='<h2>'+h+'</h2><p>'+p+'</p><button id="go">'+b+'</button>';ov.hidden=false;
+ var nb=document.getElementById('go');nb.onclick=function(){start(state==='over'||state==='title')};nb.focus()}
+function burn(){caught++;state='over';snd(110,.8,'sawtooth',.08);
+ showOv('Read aloud, and burned','You reached night '+lvl+'. Some things are only ever said to the dark.','Try again');hud();
+ state='over'}
+function win(){snd(660,.4,'triangle');snd(990,.6,'triangle');
+ if(lvl>best){best=lvl;try{localStorage.setItem('unsent_best',best)}catch(e){}}
+ lvl++;state='between';
+ var s=SENT.slice(0,Math.min(14,5+lvl)).join(' ');
+ showOv('Slipped under the door','"'+s+'..." It lies on the floor, unread, but delivered. The house stirs. The lanterns burn brighter.','Night '+lvl);
+ state='between';hud()}
+function dirKey(){var x=0,y=0;if(keys.ArrowLeft||keys.a)x--;if(keys.ArrowRight||keys.d)x++;if(keys.ArrowUp||keys.w)y--;if(keys.ArrowDown||keys.s)y++;return[x,y]}
+addEventListener('keydown',function(e){var k=e.key.length>1?e.key:e.key.toLowerCase();
+ if(k===' '){hush=true;e.preventDefault();return}
+ if(k.indexOf('Arrow')===0)e.preventDefault();keys[k]=true});
+addEventListener('keyup',function(e){var k=e.key.length>1?e.key:e.key.toLowerCase();if(k===' ')hush=false;keys[k]=false});
+function pp(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+cv.addEventListener('pointerdown',function(e){ptr=pp(e);cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',function(e){if(ptr)ptr=pp(e)});
+['pointerup','pointercancel'].forEach(function(n){cv.addEventListener(n,function(){ptr=null})});
+hushB.addEventListener('pointerdown',function(e){hush=true;hushB.classList.add('on');e.preventDefault()});
+['pointerup','pointerleave','pointercancel'].forEach(function(n){hushB.addEventListener(n,function(){hush=false;hushB.classList.remove('on')})});
+function update(dt){
+ var d=dirKey(),dx=d[0],dy=d[1];
+ if(ptr&&!dx&&!dy){var ux=ptr.x-P.x,uy=ptr.y-P.y,m=Math.hypot(ux,uy);if(m>6){dx=ux/m;dy=uy/m}}
+ var m2=Math.hypot(dx,dy);if(m2>1){dx/=m2;dy/=m2}
+ var sp=hush?0:100;P.moving=(dx||dy)&&!hush;
+ var nx=P.x+dx*sp*dt,ny=P.y+dy*sp*dt;
+ if(!hit(nx,P.y,5)&&nx>5&&nx<W-5)P.x=nx;if(!hit(P.x,ny,5)&&ny>5&&ny<H-5)P.y=ny;
+ var seen=0;
+ watch.forEach(function(w){
+  var dist=Math.hypot(P.x-w.x,P.y-w.y),ang=Math.atan2(P.y-w.y,P.x-w.x);
+  var diff=Math.abs(((ang-w.a+Math.PI*3)%(Math.PI*2))-Math.PI);
+  var vis=P.moving?1:(hush?.35:.6);
+  var inCone=dist<w.range*vis&&diff<.5&&los(w.x,w.y,P.x,P.y);
+  var near=dist<(P.moving?34:hush?10:20)&&los(w.x,w.y,P.x,P.y);
+  var see=inCone||near;
+  if(see){seen+=1+(1-dist/w.range);w.mode=1;w.lx=P.x;w.ly=P.y;w.wait=3}
+  if(w.mode===1){
+   var tx=w.lx,ty=w.ly,a=Math.atan2(ty-w.y,tx-w.x);w.a+=(((a-w.a+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*6);
+   var dd=Math.hypot(tx-w.x,ty-w.y);
+   if(dd>6){mv(w,Math.cos(a),Math.sin(a),w.sp*2.1*dt)}else{w.wait-=dt;w.a+=dt*2;if(w.wait<=0)w.mode=0}
+  }else{
+   var p=w.pts[w.pi],a2=Math.atan2(p.y-w.y,p.x-w.x),dd2=Math.hypot(p.x-w.x,p.y-w.y);
+   w.a+=(((a2-w.a+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*3);
+   if(dd2<8){w.pi=(w.pi+1)%w.pts.length}else mv(w,Math.cos(a2),Math.sin(a2),w.sp*dt)
+  }
+  if(dist<12){meter=1}
+ });
+ meter+= seen>0?seen*dt*.9:-dt*.35;meter=Math.max(0,Math.min(1,meter));
+ if(seen>0&&Math.random()<dt*3)snd(220+meter*400,.1,'square',.02);
+ words.forEach(function(w){if(!w.ok&&Math.hypot(P.x-w.x,P.y-w.y)<14){w.ok=true;got++;snd(520+got*90,.25,'sine',.07);
+  var i=words.indexOf(w);line.children[i]&&(line.children[i].className='')}});
+ if(got===words.length&&P.x>door.x-6&&P.y<door.y+door.h+6&&P.x>door.x-6)win();
+ if(meter>=1)burn();
+}
+function mv(w,cx,cy,s){var nx=w.x+cx*s,ny=w.y+cy*s;if(!hit(nx,w.y,6))w.x=nx;else w.a+=.5;if(!hit(w.x,ny,6))w.y=ny;else w.a+=.5}
+function draw(){
+ g.globalCompositeOperation='source-over';g.fillStyle='#0b0a1a';g.fillRect(0,0,W,H);
+ obs.forEach(function(o){g.fillStyle='#161230';g.fillRect(o.x,o.y,o.w,o.h);g.strokeStyle='#2c2552';g.strokeRect(o.x+.5,o.y+.5,o.w,o.h)});
+ var open=got===words.length;
+ g.fillStyle=open?'#1b1a10':'#08070f';g.fillRect(door.x,door.y,door.w,door.h);g.strokeStyle=open?'#f3c77a':'#3a3166';g.strokeRect(door.x+.5,door.y+.5,door.w,door.h);
+ if(open){g.fillStyle='rgba(243,199,122,.2)';g.fillRect(door.x,door.y+door.h-3,door.w,3)}
+ g.font='italic 10px Georgia';g.textAlign='center';
+ words.forEach(function(w){if(!w.ok){g.fillStyle='rgba(180,170,255,'+(.55+.3*Math.sin(t*3+w.x))+')';g.fillText(w.t,w.x,w.y+3)}});
+ g.globalCompositeOperation='lighter';
+ watch.forEach(function(w){
+  var alert=w.mode===1,col=alert?'255,110,70':'255,200,110';
+  g.beginPath();g.moveTo(w.x,w.y);g.arc(w.x,w.y,w.range,w.a-.5,w.a+.5);g.closePath();
+  var gr=g.createRadialGradient(w.x,w.y,2,w.x,w.y,w.range);gr.addColorStop(0,'rgba('+col+',.5)');gr.addColorStop(1,'rgba('+col+',0)');g.fillStyle=gr;g.fill();
+  var g2=g.createRadialGradient(w.x,w.y,1,w.x,w.y,36);g2.addColorStop(0,'rgba('+col+',.6)');g2.addColorStop(1,'rgba('+col+',0)');g.fillStyle=g2;g.beginPath();g.arc(w.x,w.y,36,0,6.3);g.fill();
+ });
+ g.globalCompositeOperation='source-over';
+ watch.forEach(function(w){g.fillStyle=w.mode?'#ff6e46':'#ffd48a';g.beginPath();g.arc(w.x,w.y,5,0,6.3);g.fill()});
+ var vis=P.moving?.9:hush?.3:.55;
+ g.fillStyle='rgba('+Math.round(150+meter*105)+','+Math.round(140-meter*90)+',255,'+vis+')';
+ g.beginPath();g.arc(P.x,P.y,5,0,6.3);g.fill();
+ g.strokeStyle='rgba(200,190,255,'+vis*.4+')';g.beginPath();g.arc(P.x,P.y,8+Math.sin(t*4)*1.5,0,6.3);g.stroke();
+ g.fillStyle='rgba(255,90,50,'+meter*.35+')';g.fillRect(0,0,W,H);
+ g.fillStyle='#2b2446';g.fillRect(10,H-12,W-20,5);g.fillStyle='#ff8a5a';g.fillRect(10,H-12,(W-20)*meter,5);
+ g.fillStyle='rgba(233,220,192,.5)';g.textAlign='left';g.fillText('noticed',12,H-17);
+}
+var last=0;
+function loop(ts){var dt=Math.min(.05,(ts-last)/1000||0);last=ts;t+=dt;
+ if(state==='play')update(dt);
+ if(obs)draw();else{g.fillStyle='#0b0a1a';g.fillRect(0,0,W,H)}
+ requestAnimationFrame(loop)}
+setup();state='title';hud();
+requestAnimationFrame(loop);
+})();
+</script></body></html>

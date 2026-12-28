@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grout &amp; Regret: the Tessera Guild of Unsent Apologies</title>
+<style>
+:root{--plaster:#efe4cf;--ink:#2b1d16;--terra:#b5532f;--ochre:#d49a2a;--verd:#2f7f72;--indigo:#2d3f6b;--grout:#cfc0a2;--gold:#f2c04a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--plaster);color:var(--ink);font-family:Georgia,"Palatino Linotype",serif;min-height:100vh;
+background-image:radial-gradient(circle at 20% 10%,#f6edd9 0,transparent 50%),repeating-linear-gradient(45deg,rgba(120,90,50,.04) 0 6px,transparent 6px 12px);
+overflow-x:hidden}
+main{max-width:560px;margin:0 auto;padding:18px 14px 30px}
+h1{font-size:1.55rem;line-height:1.1;margin:0;letter-spacing:.02em;color:var(--terra)}
+h1 small{display:block;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--verd);margin-bottom:4px}
+.lede{font-style:italic;margin:8px 0 14px;font-size:.95rem}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px;font-size:.9rem}
+.stat b{font-size:1.1rem}
+.btn{font:inherit;background:var(--ink);color:var(--plaster);border:0;padding:8px 13px;border-radius:3px;cursor:pointer;box-shadow:2px 2px 0 var(--terra)}
+.btn:hover{background:#44302a}.btn:focus-visible,.tile:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.frame{background:var(--ink);padding:8px;border-radius:4px;box-shadow:0 6px 0 rgba(43,29,22,.25)}
+.board{display:grid;gap:4px;background:var(--grout);padding:4px}
+.tile{font:inherit;font-size:clamp(.72rem,3.4vw,1rem);font-weight:bold;color:#fff;border:0;border-radius:2px;min-height:64px;padding:4px 2px;cursor:pointer;
+display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere;
+box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.2);transition:transform .15s,box-shadow .2s,filter .2s;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.tile.sel{transform:translateY(-4px) scale(1.05);z-index:2;box-shadow:0 8px 10px rgba(0,0,0,.35),inset 0 -4px 0 rgba(0,0,0,.22)}
+.tile.ok{box-shadow:inset 0 0 0 3px var(--gold),inset 0 -4px 0 rgba(0,0,0,.22)}
+.tile.cur{filter:brightness(1.18)}
+.c0{background:var(--terra)}.c1{background:var(--verd)}.c2{background:var(--indigo)}.c3{background:#8a6a12}
+.plain .tile{background:#6b5a4c}
+.msg{min-height:3.2em;margin:10px 0;font-style:italic}
+.plaque{display:none;background:#fff8e6;border:3px double var(--terra);padding:12px;margin:10px 0;text-align:center;font-size:1.05rem}
+.plaque.on{display:block;animation:pop .5s}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+h2{font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:var(--verd);margin:22px 0 8px}
+.wall{display:flex;flex-wrap:wrap;gap:8px}
+.mini{display:grid;gap:1px;background:var(--grout);padding:2px;width:76px;border-radius:2px}
+.mini i{aspect-ratio:1;display:block}
+.mini.empty{opacity:.35;filter:grayscale(1)}
+.wallitem{font-size:.7rem;text-align:center;width:80px}
+footer{margin-top:26px;font-size:.78rem;border-top:2px dashed var(--grout);padding-top:10px;color:#5a4636}
+</style>
+</head>
+<body>
+<main>
+<h1><small>Est. before the flood</small>Grout &amp; Regret</h1>
+<p class="lede">The Tessera Guild lays unsent apologies in clay. Every sentence arrives shattered into word-tiles. Swap them back into order, read left to right, top to bottom, and the kiln will fire it into the wall.</p>
+<div class="bar">
+<span class="stat">Panel <b id="lv">1</b>/<span id="nlv"></span></span>
+<span class="stat">Swaps <b id="mv">0</b> · par <span id="par"></span></span>
+<span class="stat">Set <b id="okc">0</b>/<span id="tot"></span></span>
+</div>
+<div class="frame"><div class="board" id="board" role="grid" aria-label="Apology tiles"></div></div>
+<div class="msg" id="msg" aria-live="polite">Pick a tile, then pick another to swap them. Arrow keys move, Enter picks.</div>
+<div class="plaque" id="plaque"></div>
+<div class="row2">
+<button class="btn" id="next" hidden>Next panel</button>
+<button class="btn alt" id="shuf">Re-shatter</button>
+<button class="btn alt" id="hint">Colour bands: on</button>
+<button class="btn alt" id="snd">Sound: off</button>
+</div>
+<h2>The Wall of Fired Panels</h2>
+<div class="wall" id="wall"></div>
+<footer>Seed TX-A-POSTAL-SER · transformation: cubomania</footer>
+</main>
+<script>
+(function(){
+var PANELS=[
+{c:3,t:"I'm sorry I kept your umbrella"},
+{c:4,t:"Forgive me for laughing at your wedding speech"},
+{c:3,t:"I should have called you before the bridge fell"},
+{c:4,t:"I never once told you the lighthouse went dark because of me"},
+{c:4,t:"I am sorry that I let the bees out of your hat and blamed the wind"},
+{c:4,t:"Forgive me, I painted over the little mural of us and told no one not ever"}
+];
+var KEY="tessera-guild-v1";
+var save={best:{}};
+try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.best)save=s}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var lv=0,words,target,cols,rows,arr,sel=-1,cur=0,moves=0,done=false,hints=true,sound=false,ac=null;
+function beep(f,d){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function load(n){
+lv=n;var p=PANELS[n];target=p.t.split(" ");words=target.length;cols=p.c;rows=Math.ceil(words/cols);
+arr=target.map(function(w,i){return{w:w,r:Math.floor(i/cols)}});
+do{for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t}}while(countOk()>1);
+sel=-1;cur=0;moves=0;done=false;
+$("plaque").className="plaque";$("next").hidden=true;
+$("msg").textContent="Pick a tile, then pick another to swap them. Gold edges mean a tile sits true.";
+render();
+}
+function countOk(){var c=0;arr.forEach(function(t,i){if(t.w===target[i])c++});return c}
+function render(){
+var b=$("board");b.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+b.className="board"+(hints?"":" plain");b.innerHTML="";
+arr.forEach(function(t,i){
+var e=document.createElement("button");e.type="button";
+e.className="tile c"+(t.r%4)+(i===sel?" sel":"")+(t.w===target[i]?" ok":"")+(i===cur?" cur":"");
+e.textContent=t.w;e.tabIndex=i===cur?0:-1;e.setAttribute("role","gridcell");
+e.setAttribute("aria-label",t.w+(t.w===target[i]?", set":"")+(i===sel?", picked":""));
+e.onclick=function(){cur=i;pick(i)};
+b.appendChild(e);
+});
+$("lv").textContent=lv+1;$("nlv").textContent=PANELS.length;$("mv").textContent=moves;
+$("par").textContent=Math.ceil(words*1.2);$("okc").textContent=countOk();$("tot").textContent=words;
+}
+function pick(i){
+if(done)return;
+if(sel<0){sel=i;beep(330,.1);render();focusCur();return}
+if(sel===i){sel=-1;render();focusCur();return}
+var t=arr[sel];arr[sel]=arr[i];arr[i]=t;sel=-1;moves++;beep(520,.15);
+var ok=countOk();
+if(ok===words){finish()}else{
+$("msg").textContent=ok===words-2?"Two tiles from a whole thought.":ok>words/2?"The sentence is starting to hold.":"Keep pressing tiles into place.";
+render();focusCur()}
+}
+function focusCur(){var b=$("board").children[cur];if(b)b.focus()}
+function finish(){
+done=true;render();beep(660,.3);setTimeout(function(){beep(880,.4)},180);
+var par=Math.ceil(words*1.2),grade=moves<=par?"Master-set":moves<=par*2?"Journeyman-set":"Patient-set";
+var b=save.best[lv];if(!b||moves<b.m){save.best[lv]={m:moves,g:grade}}persist();
+var p=$("plaque");p.innerHTML="&ldquo;"+PANELS[lv].t+".&rdquo;<br><small>Fired in "+moves+" swaps. "+grade+". It will never be sent, but now it is whole.</small>";
+p.className="plaque on";
+$("msg").textContent="The kiln door closes. Warm.";
+var n=$("next");n.hidden=false;n.textContent=lv<PANELS.length-1?"Next panel":"Begin the cycle again";n.focus();
+drawWall();
+}
+function drawWall(){
+var w=$("wall");w.innerHTML="";
+PANELS.forEach(function(p,n){
+var got=save.best[n],c=p.c,cnt=p.t.split(" ").length;
+var d=document.createElement("div");d.className="wallitem";
+var m=document.createElement("div");m.className="mini"+(got?"":" empty");m.style.gridTemplateColumns="repeat("+c+",1fr)";
+for(var i=0;i<cnt;i++){var x=document.createElement("i");x.className="c"+(Math.floor(i/c)%4);m.appendChild(x)}
+m.title=got?p.t:"Not yet fired";
+d.appendChild(m);d.appendChild(document.createTextNode(got?got.m+" swaps":"unfired"));
+w.appendChild(d);
+});
+}
+$("next").onclick=function(){load((lv+1)%PANELS.length);focusCur()};
+$("shuf").onclick=function(){load(lv)};
+$("hint").onclick=function(){hints=!hints;this.textContent="Colour bands: "+(hints?"on":"off");render()};
+$("snd").onclick=function(){sound=!sound;this.textContent="Sound: "+(sound?"on":"off");beep(440,.1)};
+$("board").addEventListener("keydown",function(e){
+var k=e.key,n=arr.length,r=Math.floor(cur/cols),c=cur%cols,m=true;
+if(k==="ArrowRight"&&cur+1<n)cur++;
+else if(k==="ArrowLeft"&&cur>0)cur--;
+else if(k==="ArrowDown"&&cur+cols<n)cur+=cols;
+else if(k==="ArrowUp"&&cur-cols>=0)cur-=cols;
+else if(k==="Escape"){sel=-1}
+else m=false;
+if(m){e.preventDefault();render();focusCur()}
+});
+drawWall();load(0);
+})();
+</script>
+</body>
+</html>

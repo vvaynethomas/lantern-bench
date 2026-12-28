@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ebb of the Forgotten</title>
+<style>
+:root{--ink:#0a0d1c;--ink2:#141939;--glow:#f6e7b4;--rose:#ff6b6b;--vio:#a99bff;--dim:#8a90b8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--glow);font-family:Georgia,"Times New Roman",serif;-webkit-user-select:none;user-select:none}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 12px 10px;overflow-x:hidden}
+h1{font-style:italic;font-weight:400;font-size:clamp(1.5rem,6vw,2.2rem);margin:0;letter-spacing:.02em;text-align:center}
+h1 small{display:block;font-size:.8rem;font-style:normal;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+#wrap{position:relative;width:min(100%,520px);margin-top:8px}
+#tide{display:flex;align-items:flex-end;gap:3px;height:44px;border-bottom:1px solid var(--dim);padding:0 2px;font-family:"Courier New",monospace}
+#tide div{flex:1;background:var(--ink2);position:relative;min-width:0}
+#tide div i{position:absolute;left:0;right:0;bottom:0;background:var(--glow);opacity:.8}
+#tide div.now{outline:1px solid var(--rose)}
+#tlab{display:flex;justify-content:space-between;font-family:"Courier New",monospace;font-size:.7rem;color:var(--dim);margin:3px 0 6px}
+canvas{display:block;width:100%;aspect-ratio:1;background:#000;border:1px solid var(--ink2);touch-action:none}
+#hud{display:flex;justify-content:space-between;font-family:"Courier New",monospace;font-size:.85rem;margin:6px 2px;gap:8px;flex-wrap:wrap}
+#msg{min-height:1.3em;text-align:center;font-style:italic;color:var(--vio);font-size:.95rem}
+#ov{position:absolute;inset:0;background:rgba(10,13,28,.9);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px;gap:12px}
+#ov[hidden]{display:none}
+#ov h2{margin:0;font-weight:400;font-style:italic;font-size:1.6rem}
+#ov p{margin:0;font-size:.95rem;line-height:1.45;max-width:36ch;color:#d8d2b8}
+button{font:inherit;background:var(--glow);color:var(--ink);border:0;padding:10px 22px;font-size:1.05rem;cursor:pointer;border-radius:2px}
+button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+#pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:6px;margin:8px 0;justify-content:center}
+#pad button{padding:0;background:var(--ink2);color:var(--glow);border:1px solid var(--dim);font-size:1.3rem;touch-action:none}
+#pad .u{grid-column:2;grid-row:1}#pad .l{grid-column:1;grid-row:2}#pad .d{grid-column:2;grid-row:2}#pad .r{grid-column:3;grid-row:2}
+footer{margin-top:auto;padding-top:10px;font-size:.75rem;color:var(--dim);text-align:center}
+</style>
+</head>
+<body>
+<h1>Ebb of the Forgotten<small>tide table of a remembering city</small></h1>
+<div id="wrap">
+  <div id="tide" aria-label="tide table"></div>
+  <div id="tlab"><span>now</span><span>tide table: next 15 s</span><span>later</span></div>
+  <canvas id="c" width="480" height="480"></canvas>
+  <div id="ov">
+    <h2>Ebb of the Forgotten</h2>
+    <p>The city floods with memories, and the memories hunt anyone still remembered. You are not. Stay dry and they see you from afar. Wade into the glowing flood and you are forgotten again. Gather five lost names, then reach the lantern door.</p>
+    <p style="color:var(--dim);font-size:.85rem">Arrows / WASD / swipe / pad to move</p>
+    <button id="go">Begin the ebb</button>
+  </div>
+</div>
+<div id="hud"><span id="hl">Night 1</span><span id="hn">Names 0/5</span><span id="hs">Score 0</span><span id="hb">Best 0</span></div>
+<div id="msg"></div>
+<div id="pad">
+  <button class="u" data-d="0,-1" aria-label="up">▲</button>
+  <button class="l" data-d="-1,0" aria-label="left">◀</button>
+  <button class="d" data-d="0,1" aria-label="down">▼</button>
+  <button class="r" data-d="1,0" aria-label="right">▶</button>
+</div>
+<footer>Seed TX-A-TIDE-TABLE · transformation: inversion</footer>
+<script>
+(function(){
+document.title="Ebb of the Forgotten";
+var N=15,T=32,cv=document.getElementById("c"),cx=cv.getContext("2d");
+var ov=document.getElementById("ov"),msg=document.getElementById("msg");
+var tideEl=document.getElementById("tide");
+var bars=[];for(var i=0;i<15;i++){var d=document.createElement("div"),b=document.createElement("i");d.appendChild(b);tideEl.appendChild(d);bars.push([d,b]);}
+var best=0;try{best=+localStorage.getItem("ebbBest")||0}catch(e){}
+document.getElementById("hb").textContent="Best "+best;
+var S={run:false,t:0,level:1,score:0,walls:[],elev:[],names:[],got:0,exit:null,hs:[],p:{x:1,y:N-2},cd:0,hit:0,seen:0,shake:0};
+var held=null,keys={};
+function rnd(n){return Math.floor(Math.random()*n)}
+function tideAt(t){return 2+2*Math.sin(t*0.5)}
+function flooded(x,y){return S.elev[y][x]<=Math.round(tideAt(S.t))}
+function wall(x,y){return x<0||y<0||x>=N||y>=N||S.walls[y][x]}
+function bfs(sx,sy){var D=[];for(var y=0;y<N;y++){D.push(new Array(N).fill(-1))}
+ var q=[[sx,sy]];D[sy][sx]=0;
+ while(q.length){var c=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(v){var nx=c[0]+v[0],ny=c[1]+v[1];if(!wall(nx,ny)&&D[ny][nx]<0){D[ny][nx]=D[c[1]][c[0]]+1;q.push([nx,ny])}})}
+ return D}
+function gen(){
+ var ph1=Math.random()*6,ph2=Math.random()*6;
+ S.walls=[];S.elev=[];
+ for(var y=0;y<N;y++){S.walls.push([]);S.elev.push([]);for(var x=0;x<N;x++){
+  S.walls[y].push(Math.random()<0.17);
+  var e=Math.floor(2.4+1.3*Math.sin(x*0.55+ph1)+1.3*Math.cos(y*0.5+ph2)+Math.random()*0.8);
+  S.elev[y].push(Math.max(0,Math.min(4,e)));}}
+ S.walls[N-2][1]=false;S.walls[N-2][2]=false;S.walls[N-3][1]=false;
+ var D=bfs(1,N-2),cells=[];
+ for(y=0;y<N;y++)for(x=0;x<N;x++){if(!S.walls[y][x]&&D[y][x]<0)S.walls[y][x]=true;else if(!S.walls[y][x]&&D[y][x]>=4)cells.push([x,y,D[y][x]])}
+ cells.sort(function(){return Math.random()-.5});
+ var far=cells.slice().sort(function(a,b){return b[2]-a[2]});
+ var ex=far[rnd(Math.min(6,far.length))];S.exit={x:ex[0],y:ex[1]};
+ S.names=[];
+ cells.forEach(function(c){if(S.names.length<5&&!(c[0]==ex[0]&&c[1]==ex[1])&&S.names.every(function(n){return Math.abs(n.x-c[0])+Math.abs(n.y-c[1])>3}))S.names.push({x:c[0],y:c[1]})});
+ S.got=0;S.hs=[];
+ var hc=Math.min(2+S.level,6),spawn=cells.filter(function(c){return c[2]>=7});
+ spawn.sort(function(){return Math.random()-.5});
+ for(i=0;i<hc&&i<spawn.length;i++)S.hs.push({x:spawn[i][0],y:spawn[i][1],cd:1,mode:0,lost:0,lx:0,ly:0,dx:1,dy:0});
+ S.p={x:1,y:N-2};S.cd=0;S.t=0;
+ upd();
+}
+function los(x0,y0,x1,y1){var dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,er=dx-dy;
+ while(!(x0==x1&&y0==y1)){var e2=2*er;if(e2>-dy){er-=dy;x0+=sx}if(e2<dx){er+=dx;y0+=sy}if(!(x0==x1&&y0==y1)&&wall(x0,y0))return false}return true}
+function sees(h){var p=S.p,d=Math.abs(h.x-p.x)+Math.abs(h.y-p.y),fl=flooded(p.x,p.y);
+ var r=fl?1:6;return d<=r&&los(h.x,h.y,p.x,p.y)}
+function stepTo(h,tx,ty){var D=bfs(tx,ty),best=null,bd=D[h.y][h.x];
+ [[1,0],[-1,0],[0,1],[0,-1]].sort(function(){return Math.random()-.5}).forEach(function(v){var nx=h.x+v[0],ny=h.y+v[1];if(!wall(nx,ny)&&D[ny][nx]>=0&&D[ny][nx]<bd){bd=D[ny][nx];best=v}});
+ if(best){h.x+=best[0];h.y+=best[1];h.dx=best[0];h.dy=best[1]}}
+function hunterAct(h){
+ if(sees(h)){h.mode=1;h.lost=0;h.lx=S.p.x;h.ly=S.p.y}
+ else if(h.mode==1){h.lost++;if(h.lost>9)h.mode=0}
+ if(h.mode==1){stepTo(h,h.lx,h.ly);if(h.x==h.lx&&h.y==h.ly&&!sees(h)){h.lost+=3}}
+ else{var opts=[[h.dx,h.dy],[1,0],[-1,0],[0,1],[0,-1]].filter(function(v){return !wall(h.x+v[0],h.y+v[1])});
+  var v=(Math.random()<.65&&opts.length&&!wall(h.x+h.dx,h.y+h.dy))?[h.dx,h.dy]:opts[rnd(opts.length)];
+  if(v){h.x+=v[0];h.y+=v[1];h.dx=v[0];h.dy=v[1]}}
+ var w=flooded(h.x,h.y);
+ h.cd=(h.mode?0.3:0.55)*(w?2:1);
+ if(h.x==S.p.x&&h.y==S.p.y)die();
+}
+function die(){if(!S.run)return;S.run=false;S.shake=.4;
+ if(S.score>best){best=S.score;try{localStorage.setItem("ebbBest",best)}catch(e){}}
+ document.getElementById("hb").textContent="Best "+best;
+ ov.hidden=false;ov.querySelector("h2").textContent="You were remembered";
+ ov.querySelectorAll("p")[0].textContent="A memory found you on night "+S.level+". Score "+S.score+". Best "+best+".";
+ ov.querySelectorAll("p")[1].textContent="Stay in the glow when they are near.";
+ document.getElementById("go").textContent="Be forgotten again";}
+function move(dx,dy){
+ var nx=S.p.x+dx,ny=S.p.y+dy;if(wall(nx,ny))return;
+ S.p.x=nx;S.p.y=ny;
+ S.names=S.names.filter(function(n){if(n.x==nx&&n.y==ny){S.got++;S.score+=10;msg.textContent=["A name surfaces.","Someone was called that once.","It tastes of salt.","The name remembers no one.","Almost there."][Math.min(S.got-1,4)];return false}return true});
+ if(S.got>=5&&nx==S.exit.x&&ny==S.exit.y){S.score+=50*S.level;S.level++;msg.textContent="The lantern door swallows you. The next night is wetter.";gen();return}
+ S.hs.forEach(function(h){if(h.x==nx&&h.y==ny)die()});
+ upd();}
+function upd(){
+ document.getElementById("hl").textContent="Night "+S.level;
+ document.getElementById("hn").textContent="Names "+S.got+"/5";
+ document.getElementById("hs").textContent="Score "+S.score;}
+function start(){S.level=1;S.score=0;msg.textContent="Find the names. Stay under the glow.";gen();S.run=true;ov.hidden=true;}
+document.getElementById("go").onclick=start;
+var dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
+addEventListener("keydown",function(e){if(dirs[e.key]){e.preventDefault();held=dirs[e.key];keys[e.key]=1}
+ else if((e.key=="Enter"||e.key==" ")&&!ov.hidden){e.preventDefault();start()}});
+addEventListener("keyup",function(e){if(dirs[e.key]){delete keys[e.key];var k=Object.keys(keys);held=k.length?dirs[k[k.length-1]]:null}});
+Array.prototype.forEach.call(document.querySelectorAll("#pad button"),function(b){
+ var v=b.dataset.d.split(",").map(Number);
+ b.addEventListener("pointerdown",function(e){e.preventDefault();held=v});
+ ["pointerup","pointerleave","pointercancel"].forEach(function(n){b.addEventListener(n,function(){if(held===v)held=null})});});
+var sx0=0,sy0=0;
+cv.addEventListener("pointerdown",function(e){sx0=e.clientX;sy0=e.clientY});
+cv.addEventListener("pointerup",function(e){var dx=e.clientX-sx0,dy=e.clientY-sy0;if(!S.run||Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+ if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1,0);else move(0,dy>0?1:-1);});
+var last=0;
+function frame(ts){
+ var dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+ if(S.run){S.t+=dt;S.cd-=dt;
+  if(held&&S.cd<=0){move(held[0],held[1]);S.cd=.14}
+  S.hs.forEach(function(h){if(!S.run)return;h.cd-=dt;if(h.cd<=0)hunterAct(h)});
+ }
+ S.shake=Math.max(0,S.shake-dt);
+ draw();requestAnimationFrame(frame);}
+function draw(){
+ var tl=tideAt(S.t),rl=Math.round(tl);
+ for(var i=0;i<15;i++){var v=tideAt(S.t+i),r=Math.round(v);bars[i][1].style.height=(8+r*8)+"px";bars[i][0].className=i==0?"now":"";bars[i][1].style.opacity=r>=3?1:.55}
+ cx.save();if(S.shake>0)cx.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
+ cx.fillStyle="#070918";cx.fillRect(0,0,480,480);
+ var pl=S.p,pf=S.elev.length?flooded(pl.x,pl.y):false;
+ for(var y=0;y<N&&S.elev.length;y++)for(var x=0;x<N;x++){
+  var px=x*T,py=y*T;
+  if(S.walls[y][x]){cx.fillStyle="#1a1f45";cx.fillRect(px,py,T,T);cx.fillStyle="#262d63";cx.fillRect(px+3,py+3,T-6,T-6);cx.fillStyle="#0d1030";cx.fillRect(px+8,py+8,T-16,T-16);continue}
+  if(S.elev[y][x]<=rl){var depth=rl-S.elev[y][x];var a=.55+depth*.1+.08*Math.sin(S.t*2+x+y);
+   cx.fillStyle="rgba(246,231,180,"+Math.min(.95,a)+")";cx.fillRect(px,py,T,T);
+   cx.fillStyle="rgba(255,255,255,.25)";cx.fillRect(px+4,py+((x*5+Math.floor(S.t*2))%T),T-8,2);}
+  else{cx.fillStyle="#0e1230";cx.fillRect(px,py,T,T);cx.fillStyle="#151a40";cx.fillRect(px,py,T,1);cx.fillRect(px,py,1,T);}
+ }
+ if(S.exit){var open=S.got>=5,ex=S.exit.x*T+T/2,ey=S.exit.y*T+T/2;
+  cx.strokeStyle=open?"#ffd36b":"#59507a";cx.lineWidth=3;cx.beginPath();cx.arc(ex,ey,11+(open?2*Math.sin(S.t*5):0),0,7);cx.stroke();
+  cx.fillStyle=open?"#ffd36b":"#59507a";cx.fillRect(ex-3,ey-6,6,12);}
+ S.names.forEach(function(n){var nx=n.x*T+T/2,ny=n.y*T+T/2,w=flooded(n.x,n.y);
+  cx.fillStyle=w?"#3a2d7a":"#c8bfff";cx.font="20px Georgia";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("✦",nx,ny+Math.sin(S.t*3+n.x)*2);});
+ S.hs.forEach(function(h){var hx=h.x*T+T/2,hy=h.y*T+T/2,w=flooded(h.x,h.y);
+  if(h.mode){cx.strokeStyle="rgba(255,107,107,.6)";cx.lineWidth=2;cx.beginPath();cx.arc(hx,hy,18+3*Math.sin(S.t*8),0,7);cx.stroke()}
+  cx.fillStyle=h.mode?"#ff4d5e":"#c0357a";cx.beginPath();cx.arc(hx,hy,10,0,7);cx.fill();
+  cx.fillStyle="#fff";cx.fillRect(hx-5,hy-3,3,3);cx.fillRect(hx+2,hy-3,3,3);
+  if(w){cx.fillStyle="rgba(246,231,180,.3)";cx.beginPath();cx.arc(hx,hy,10,0,7);cx.fill()}});
+ if(S.elev.length){var qx=pl.x*T+T/2,qy=pl.y*T+T/2;
+  var danger=S.hs.some(function(h){return h.mode});
+  if(!pf){cx.fillStyle="rgba(169,155,255,.25)";cx.beginPath();cx.arc(qx,qy,15+2*Math.sin(S.t*6),0,7);cx.fill()}
+  cx.fillStyle=pf?"#2a1f66":"#a99bff";cx.beginPath();cx.arc(qx,qy,8,0,7);cx.fill();
+  cx.strokeStyle=pf?"#2a1f66":"#fff";cx.lineWidth=2;cx.stroke();
+  if(S.run&&!pf&&danger)msg.textContent="They can see you. Find the glow.";
+  else if(S.run&&pf&&danger&&msg.textContent.indexOf("glow")>-1&&msg.textContent.indexOf("They")==0)msg.textContent="Forgotten. Hold still.";}
+ cx.restore();
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

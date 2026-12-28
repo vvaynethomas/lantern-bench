@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tessera Tide</title>
+<style>
+:root{--sand:#dcc9a3;--ter:#b4532f;--terd:#8c3d22;--sage:#7d8f74;--sagel:#a9b894;--ink:#3b2a22;--pale:#f3ead6}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--sand);color:var(--ink);font-family:"Helvetica Neue",Arial,"Segoe UI",sans-serif;padding:0 16px 28px;overflow-x:hidden}
+main{max-width:640px;margin:0 auto}
+.arch{margin:18px auto 0;width:150px;height:75px;background:var(--ter);border-radius:75px 75px 0 0;position:relative}
+.arch::after{content:"";position:absolute;left:35px;top:35px;width:80px;height:40px;background:var(--sand);border-radius:40px 40px 0 0}
+h1{margin:0;font-size:clamp(44px,13vw,84px);line-height:.9;font-weight:900;letter-spacing:-.04em;text-transform:lowercase;color:var(--terd);text-align:center;background:var(--sagel);padding:10px 0 12px}
+p.lead{font-size:18px;line-height:1.3;margin:12px 0;font-weight:600}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0}
+.threads{display:flex;gap:6px}
+.threads span{width:22px;height:26px;background:var(--ter);border-radius:11px 11px 0 0}
+.threads span.off{background:#c3ae84}
+.stat{font-weight:800;font-size:18px}
+.bar{height:14px;background:#c3ae84;margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:var(--ter)}
+#msg{min-height:24px;font-weight:700;color:var(--terd)}
+.wrap{position:relative}
+canvas{display:block;width:100%;background:var(--sage);touch-action:none;outline:4px solid var(--terd)}
+#end{position:absolute;inset:0;background:rgba(220,201,163,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+#end h2{font-size:48px;margin:0 0 8px;text-transform:lowercase;color:var(--terd)}
+#end[hidden]{display:none}
+button{font:inherit;font-weight:800;text-transform:lowercase;background:var(--ter);color:var(--pale);border:0;padding:12px 20px;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center;margin:14px 0}
+.pad button{padding:0;font-size:24px;background:var(--sage)}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+details{margin:12px 0;font-size:15px;line-height:1.4}
+summary{font-weight:800;cursor:pointer}
+footer{margin-top:18px;font-size:12px;text-align:center;opacity:.8}
+</style>
+</head>
+<body>
+<main>
+<div class="arch"></div>
+<h1>tessera tide</h1>
+<p class="lead">steer out from the wall and close your line back onto solid ground to claim a room. keep the dark drifters off your line.</p>
+<div class="hud"><div class="threads" id="threads"></div><div class="stat" id="pct">0% / 60%</div><button id="restart">restart</button></div>
+<div class="bar"><i id="barfill"></i></div>
+<div id="msg"></div>
+<div class="wrap">
+<canvas id="cv" width="600" height="400" tabindex="0" aria-label="play field"></canvas>
+<div id="end" hidden><h2 id="endh">done</h2><p id="endp"></p><button id="again">again</button></div>
+</div>
+<div class="pad" id="pad">
+<button class="u" data-d="u" aria-label="up">&#9650;</button>
+<button class="l" data-d="l" aria-label="left">&#9664;</button>
+<button class="d" data-d="d" aria-label="down">&#9660;</button>
+<button class="r" data-d="r" aria-label="right">&#9654;</button>
+</div>
+<details><summary>how it works</summary>
+<p>arrows, wasd, swipe or the pad steer you. walking along the edge is safe. step into the open and you lay a line. rejoin solid ground and every pocket without a drifter is claimed. a drifter touching your line wipes it and costs a thread, after a 20 second grace.</p>
+<p>claim 60% to win. rooms under 24 tiles fray and let another drifter in. rooms of 90 or more are remembered and mend a thread.</p></details>
+<footer>Seed TX-MOVING-HOUSE · transformation: cubomania · mechanic: territory enclosure</footer>
+</main>
+<script>
+document.title="Tessera Tide";
+(function(){
+var W=30,H=20,GOAL=0.6,SMALL=24,BIG=90,MAXL=5;
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var grid,cls,trail,px,py,sx,sy,dir,held,drifters,lives,startT,state,pct,flash=0,msgT=0;
+var interior=(W-2)*(H-2);
+function idx(x,y){return y*W+x}
+function setMsg(t){document.getElementById("msg").textContent=t}
+function newDrifter(){
+ for(var k=0;k<200;k++){
+  var x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2));
+  if(grid[idx(x,y)]===0&&Math.abs(x-px)+Math.abs(y-py)>8){
+   var s=0.26,a=Math.random()<.5?1:-1,b=Math.random()<.5?1:-1;
+   drifters.push({x:x+.5,y:y+.5,vx:s*a,vy:s*.8*b});return true}
+ }
+ return false}
+function init(){
+ grid=new Uint8Array(W*H);cls=new Uint8Array(W*H);
+ for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(x===0||y===0||x===W-1||y===H-1)grid[idx(x,y)]=1;
+ trail=[];px=W>>1;py=0;sx=px;sy=py;dir=null;held=null;drifters=[];lives=MAXL;startT=0;state=null;pct=0;
+ newDrifter();newDrifter();
+ document.getElementById("end").hidden=true;
+ setMsg("");updateHud();draw()}
+function updateHud(){
+ var t=document.getElementById("threads");t.textContent="";
+ for(var i=0;i<MAXL;i++){var s=document.createElement("span");if(i>=lives)s.className="off";t.appendChild(s)}
+ var p=Math.round(pct*100);
+ document.getElementById("pct").textContent=p+"% / "+Math.round(GOAL*100)+"%";
+ document.getElementById("barfill").style.width=Math.min(100,pct/GOAL*100)+"%"}
+function countPct(){
+ var c=0;for(var y=1;y<H-1;y++)for(var x=1;x<W-1;x++)if(grid[idx(x,y)]===1)c++;
+ pct=c/interior}
+function graceOn(){return startT&&(performance.now()-startT<20000)}
+function hit(){
+ for(var i=0;i<trail.length;i++)grid[trail[i]]=0;
+ trail=[];px=sx;py=sy;dir=null;flash=6;
+ if(graceOn()||!startT){setMsg("wiped. no thread lost during the grace time.")}
+ else{lives--;setMsg("wiped. a thread frayed.");if(lives<=0){lives=0;finish("lost")}}
+ updateHud()}
+function finish(r){
+ state=r;dir=null;
+ var e=document.getElementById("end");e.hidden=false;
+ document.getElementById("endh").textContent=r==="won"?"remembered":"forgotten";
+ document.getElementById("endp").textContent=r==="won"?"the wall holds "+Math.round(pct*100)+"% of the house.":"the tide took the last thread.";
+ document.getElementById("again").focus&&0}
+function blocked(){
+ var d=[[1,0],[-1,0],[0,1],[0,-1]];
+ for(var i=0;i<4;i++){var nx=px+d[i][0],ny=py+d[i][1];
+  if(nx>=0&&ny>=0&&nx<W&&ny<H&&grid[idx(nx,ny)]!==2)return false}
+ return true}
+function close(){
+ for(var i=0;i<trail.length;i++)grid[trail[i]]=1;
+ var safe=new Uint8Array(W*H),stack=[];
+ drifters.forEach(function(d){var c=idx(Math.floor(d.x),Math.floor(d.y));if(grid[c]===0&&!safe[c]){safe[c]=1;stack.push(c)}});
+ while(stack.length){var c=stack.pop(),x=c%W,y=(c-x)/W;
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=x+d[0],ny=y+d[1];
+   if(nx<0||ny<0||nx>=W||ny>=H)return;var n=idx(nx,ny);
+   if(grid[n]===0&&!safe[n]){safe[n]=1;stack.push(n)}})}
+ var filled=[];
+ for(var k=0;k<W*H;k++)if(grid[k]===0&&!safe[k])filled.push(k);
+ var all=trail.concat(filled),n=all.length,c2=n<SMALL?3:(n>=BIG?1:2);
+ all.forEach(function(k){grid[k]=1;cls[k]=c2});
+ trail=[];dir=null;sx=px;sy=py;
+ countPct();
+ if(n<SMALL){if(drifters.length<8&&newDrifter())setMsg("a frayed little room: another drifter slipped in.");else setMsg("a frayed little room.")}
+ else if(n>=BIG){if(lives<MAXL)lives++;setMsg("a bold room, remembered: a thread mended.")}
+ else setMsg("a room of "+n+" tiles.");
+ updateHud();
+ if(pct>=GOAL)finish("won")}
+function stepPlayer(){
+ if(!dir)return;
+ var nx=px+dir[0],ny=py+dir[1];
+ if(nx<0||ny<0||nx>=W||ny>=H){dir=null;return}
+ var n=idx(nx,ny),g=grid[n];
+ if(g===2){dir=null;return}
+ if(!startT)startT=performance.now();
+ if(g===0){if(!trail.length){sx=px;sy=py}grid[n]=2;trail.push(n)}
+ px=nx;py=ny;
+ if(g===1){
+  if(trail.length)close();
+  else if(!held&&dir&&0){dir=null}
+ }else if(blocked()){hit()}}
+function stepDrifters(){
+ for(var i=0;i<drifters.length;i++){
+  var d=drifters[i];
+  var nx=d.x+d.vx;
+  if(grid[idx(Math.floor(nx),Math.floor(d.y))]===1)d.vx=-d.vx;else d.x=nx;
+  var ny=d.y+d.vy;
+  if(grid[idx(Math.floor(d.x),Math.floor(ny))]===1)d.vy=-d.vy;else d.y=ny;
+  if(grid[idx(Math.floor(d.x),Math.floor(d.y))]===2){hit();return}
+ }}
+function tick(){
+ if(state)return;
+ stepPlayer();
+ if(state)return;
+ if(startT)stepDrifters();
+ if(flash>0)flash--;
+ draw()}
+function draw(){
+ var wpx=cv.clientWidth||600;
+ var dpr=window.devicePixelRatio||1;
+ var cw=Math.round(wpx*dpr),ch=Math.round(wpx*H/W*dpr);
+ if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;cv.style.height=(wpx*H/W)+"px"}
+ var cs=cv.width/W;
+ ctx.fillStyle=flash?"#9c5a46":"#7d8f74";ctx.fillRect(0,0,cv.width,cv.height);
+ var cols=["#8c3d22","#b4532f","#a9b894","#e8d3a6"];
+ for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+  var g=grid[idx(x,y)];
+  if(g===1){
+   var border=(x===0||y===0||x===W-1||y===H-1);
+   ctx.fillStyle=border?cols[0]:cols[cls[idx(x,y)]];
+   var pad=Math.max(1,cs*.06);ctx.fillRect(x*cs+pad,y*cs+pad,cs-2*pad,cs-2*pad)}
+  else if(g===2){ctx.fillStyle="#fff3d6";ctx.fillRect(x*cs,y*cs,cs,cs)}
+ }
+ drifters.forEach(function(d){
+  ctx.fillStyle="#2f1d16";ctx.beginPath();ctx.arc(d.x*cs,d.y*cs,cs*.6,0,6.3);ctx.fill();
+  ctx.strokeStyle="#f3ead6";ctx.lineWidth=Math.max(1,cs*.12);ctx.beginPath();ctx.arc(d.x*cs,d.y*cs,cs*.6,0,6.3);ctx.stroke()});
+ ctx.fillStyle="#f3ead6";ctx.fillRect(px*cs-cs*.1,py*cs-cs*.1,cs*1.2,cs*1.2);
+ ctx.fillStyle="#3b2a22";ctx.fillRect(px*cs+cs*.2,py*cs+cs*.2,cs*.6,cs*.6)}
+var keymap={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
+var padmap={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+function go(v){dir=v;held=v}
+function release(v){if(held===v){held=null;if(!trail.length)dir=null}}
+document.addEventListener("keydown",function(e){
+ var v=keymap[e.key];if(!v)return;e.preventDefault();
+ if(e.repeat&&held===v)return;go(v);heldKey=e.key});
+var heldKey=null;
+document.addEventListener("keyup",function(e){var v=keymap[e.key];if(v)release(v)});
+Array.prototype.forEach.call(document.querySelectorAll("#pad button"),function(b){
+ var v=padmap[b.getAttribute("data-d")];
+ b.addEventListener("pointerdown",function(e){e.preventDefault();go(v)});
+ ["pointerup","pointerleave","pointercancel"].forEach(function(n){b.addEventListener(n,function(){release(v)})})});
+var sx0=0,sy0=0,sw=false;
+cv.addEventListener("pointerdown",function(e){sx0=e.clientX;sy0=e.clientY;sw=true;cv.focus()});
+cv.addEventListener("pointermove",function(e){
+ if(!sw)return;var dx=e.clientX-sx0,dy=e.clientY-sy0;
+ if(Math.abs(dx)<12&&Math.abs(dy)<12)return;
+ dir=Math.abs(dx)>Math.abs(dy)?[dx>0?1:-1,0]:[0,dy>0?1:-1];held=null;sx0=e.clientX;sy0=e.clientY});
+["pointerup","pointercancel","pointerleave"].forEach(function(n){cv.addEventListener(n,function(){sw=false})});
+document.getElementById("restart").addEventListener("click",init);
+document.getElementById("again").addEventListener("click",init);
+window.addEventListener("resize",draw);
+setInterval(tick,75);
+window.__tenx={progress:function(){return Math.max(0,Math.min(1,pct/GOAL))},ended:function(){return state}};
+init();
+})();
+</script>
+</body>
+</html>

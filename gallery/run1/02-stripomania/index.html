@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Dead Letter Office: Re-Slip the Unsent Apologies</title>
+<style>
+:root{--kraft:#c9a56b;--kraft2:#b78f55;--paper:#f6eedb;--paper2:#ece0c4;--ink:#2a2118;--red:#b3261e;--blue:#1f4e8c;--ok:#2f7d4a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--kraft);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.035) 0 2px,transparent 2px 5px);color:var(--ink);font-family:"Courier New",Courier,monospace;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 10px 8px;overflow-x:hidden}
+header{width:100%;max-width:640px;text-align:center}
+h1{font-size:clamp(17px,4.6vw,26px);margin:2px 0;letter-spacing:.08em;text-transform:uppercase}
+.sub{font-size:13px;margin:0 0 8px;opacity:.8;font-style:italic}
+main{width:100%;max-width:640px}
+.env{background:var(--paper);padding:14px;border:1px solid #0003;box-shadow:0 6px 0 var(--kraft2),0 10px 18px #0005;position:relative}
+.env:before{content:"";position:absolute;inset:0;pointer-events:none;border:7px solid transparent;border-image:repeating-linear-gradient(135deg,var(--red) 0 14px,var(--paper) 14px 22px,var(--blue) 22px 36px,var(--paper) 36px 44px) 7}
+.hud{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;padding:6px 6px 8px}
+.to{font-size:14px;min-width:0}.to b{font-size:16px}
+.stat{text-align:right;font-size:13px}
+.rule{font-size:12px;padding:0 6px 8px;min-height:2.6em;opacity:.85}
+.board{position:relative;margin:0 6px;--cell:14px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.strip{position:relative;height:calc(var(--cell)*2);margin:0 0 5px;overflow:hidden;background:var(--paper2);border-top:1px solid #fff8;border-bottom:1px solid #0003;box-shadow:0 2px 3px #0003;cursor:ew-resize;touch-action:pan-y;outline:none}
+.strip:nth-child(even){background:#efe4c9}
+.strip.sel{box-shadow:0 0 0 2px var(--blue),0 3px 5px #0004}
+.strip:focus-visible{box-shadow:0 0 0 3px var(--red)}
+.strip.ok:after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ok)}
+.inner{display:flex;width:calc(var(--cell)*66);height:100%;will-change:transform;transform:translateX(calc(var(--o)*var(--cell)*-1))}
+.inner.snap{transition:transform .14s ease-out}
+.inner span{flex:0 0 var(--cell);width:var(--cell);text-align:center;font-size:calc(var(--cell)/.6);line-height:calc(var(--cell)*2);white-space:pre}
+.board.done .strip{background:var(--paper);box-shadow:none;margin-bottom:0;cursor:default}
+.board.done .strip.ok:after{display:none}
+.peek{position:absolute;inset:0;background:#f6eedbf2;display:none;padding:4px;font-size:calc(var(--cell)/.6);line-height:calc(var(--cell)*2.5);white-space:pre;color:var(--blue);z-index:2}
+.peek.on{display:block}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px 6px 4px}
+button{font:inherit;font-size:14px;padding:8px 12px;background:var(--paper2);border:2px solid var(--ink);color:var(--ink);cursor:pointer;text-transform:uppercase;letter-spacing:.05em;min-height:40px}
+button:hover{background:#fff}button:focus-visible{outline:3px solid var(--red)}
+button.go{background:var(--red);color:#fff}
+.res{display:none;text-align:center;padding:10px 6px 2px}
+.res.on{display:block}
+.stamp{display:inline-block;border:4px double var(--red);color:var(--red);padding:4px 12px;font-weight:bold;font-size:20px;letter-spacing:.12em;transform:rotate(-7deg);animation:thud .45s cubic-bezier(.2,1.6,.4,1) both;text-transform:uppercase}
+@keyframes thud{from{transform:rotate(-7deg) scale(3);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:1}}
+.res p{margin:8px 0;font-size:14px}
+.drawer{display:flex;gap:5px;justify-content:center;margin:10px 0 0;flex-wrap:wrap}
+.drawer i{width:30px;height:20px;border:2px solid var(--ink);background:var(--paper2);display:block;font-style:normal;font-size:11px;text-align:center;line-height:16px}
+.drawer i.has{background:var(--paper);color:var(--red);font-weight:bold}
+.drawer i.cur{outline:2px solid var(--blue);outline-offset:1px}
+footer{margin-top:14px;font-size:12px;text-align:center;padding-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+<h1>The Dead Letter Office</h1>
+<p class="sub">Apologies that were never sent. Slide the shredded strips back into sentences, then post them.</p>
+</header>
+<main>
+<div class="env">
+<div class="hud">
+<div class="to">Letter <span id="num"></span><br>To: <b id="to"></b></div>
+<div class="stat">Slides: <b id="mv">0</b> / par <span id="par">0</span><br><span id="best"></span></div>
+</div>
+<div class="rule" id="rule"></div>
+<div class="board" id="board"></div>
+<div class="res" id="res"><div class="stamp" id="stamp">Delivered late</div><p id="rtxt"></p></div>
+<div class="btns">
+<button id="restart" type="button">Re-shred</button>
+<button id="peek" type="button">Peek (+3)</button>
+<button id="next" type="button" class="go" hidden>Post it &rarr;</button>
+</div>
+<div class="drawer" id="drawer" aria-label="Letters posted"></div>
+</div>
+</main>
+<footer>Seed TX-A-POSTAL-SER · transformation: stripomania</footer>
+<script>
+(function(){
+var W=22;
+var L=[
+{to:"Marguerite",mode:0,rule:"Drag each strip sideways. The paper wraps around.",lines:["Dear Marguerite,","I was wrong at the","station that day.","I never wrote back.","I am sorry."]},
+{to:"Dad",mode:0,rule:"Click a strip, then use the arrow keys, or just drag.",lines:["Dad, the boat was","never your fault.","I let you think so.","Forgive a coward.","- Tom"]},
+{to:"The neighbour",mode:1,rule:"The tape is sticky: the strip below slips the opposite way.",lines:["To the neighbour,","it was my dog that","dug your roses up.","I blamed the wind.","Sorry. Truly."]},
+{to:"Ines",mode:1,rule:"Sticky tape again. The last strip drags the one above it.",lines:["Dear Ines,","I read your letter","twice. Then I hid it","and said nothing. I","miss you. Sorry."]},
+{to:"Me, aged seventeen",mode:2,rule:"Tangled: a strip drags BOTH neighbours the opposite way.",lines:["To whoever I was","at seventeen: I left","you waiting. I am","sorry I grew up and","did not come back."]}
+];
+var board=document.getElementById("board"),res=document.getElementById("res");
+var el={num:q("num"),to:q("to"),mv:q("mv"),par:q("par"),best:q("best"),rule:q("rule"),stamp:q("stamp"),rtxt:q("rtxt"),next:q("next"),drawer:q("drawer")};
+function q(i){return document.getElementById(i)}
+var lv=0,off=[],moves=0,par=0,done=false,sel=0,strips=[],inners=[],texts=[],peekEl=null,save={};
+try{save=JSON.parse(localStorage.getItem("dlo-save")||"{}")||{}}catch(e){save={}}
+function persist(){try{localStorage.setItem("dlo-save",JSON.stringify(save))}catch(e){}}
+function mod(n){return((n%W)+W)%W}
+function partners(i,n,mode){
+if(mode===1)return[i+1<n?i+1:i-1];
+if(mode===2){var r=[];if(i>0)r.push(i-1);if(i<n-1)r.push(i+1);return r}
+return[]}
+function applyMove(arr,i,s,mode){
+arr[i]+=s;
+partners(i,arr.length,mode).forEach(function(j){arr[j]-=s})}
+function rnd(n){return Math.floor(Math.random()*n)}
+function allZero(){return off.every(function(o){return mod(Math.round(o))===0})}
+function scramble(){
+var L0=L[lv],n=L0.lines.length,tries=0;
+do{
+off=[];for(var i=0;i<n;i++)off.push(0);
+var k=3+rnd(3)+L0.mode*2;
+for(var m=0;m<k;m++){
+var s=(1+rnd(W-1))*(rnd(2)?1:-1);
+applyMove(off,rnd(n),s,L0.mode)}
+off=off.map(mod);tries++;
+}while((allZero()||off.filter(function(o){return o!==0}).length<n-1)&&tries<50);
+par=L0.mode===0?off.filter(function(o){return o!==0}).length:Math.min(k,n+L0.mode*2)}
+function build(){
+var L0=L[lv];
+done=false;moves=0;sel=0;
+board.className="board";board.innerHTML="";strips=[];inners=[];texts=[];
+L0.lines.forEach(function(t,i){
+while(t.length<W)t+=" ";
+texts.push(t);
+var s=document.createElement("div");s.className="strip";s.tabIndex=0;s.setAttribute("role","slider");
+s.setAttribute("aria-label","Strip "+(i+1));
+var inn=document.createElement("div");inn.className="inner";
+var full=t+t+t;
+for(var c=0;c<full.length;c++){var sp=document.createElement("span");sp.textContent=full[c];inn.appendChild(sp)}
+s.appendChild(inn);board.appendChild(s);strips.push(s);inners.push(inn);
+wire(s,i)});
+peekEl=document.createElement("div");peekEl.className="peek";peekEl.textContent=L0.lines.join("\n");board.appendChild(peekEl);
+scramble();
+res.className="res";el.next.hidden=true;
+el.num.textContent=(lv+1)+" of "+L.length;el.to.textContent=L0.to;el.rule.textContent=L0.rule;
+el.par.textContent=par;
+var b=save.best&&save.best[lv];el.best.textContent=b?"Best: "+b+" slides":"";
+size();paint(false);hud();drawer()}
+function size(){
+var w=board.clientWidth;board.style.setProperty("--cell",(w/W)+"px")}
+function paint(snap){
+for(var i=0;i<inners.length;i++){
+var o=mod(off[i]);
+inners[i].className="inner"+(snap?" snap":"");
+inners[i].style.setProperty("--o",W+o);
+var near=Math.abs(o)<0.01||Math.abs(o-W)<0.01;
+strips[i].classList.toggle("ok",near&&!done);
+strips[i].classList.toggle("sel",i===sel&&!done)}}
+function hud(){el.mv.textContent=moves}
+function drawer(){
+el.drawer.innerHTML="";
+for(var i=0;i<L.length;i++){
+var d=document.createElement("i");
+var st=save.best&&save.best[i];
+d.textContent=st?"✓":(i+1);
+if(st)d.className="has";
+if(i===lv)d.className+=" cur";
+el.drawer.appendChild(d)}}
+function finish(){
+done=true;
+board.classList.add("done");paint(true);
+var stars=moves<=par+1?3:moves<=par*2+2?2:1;
+save.best=save.best||{};
+if(!save.best[lv]||moves<save.best[lv])save.best[lv]=moves;
+persist();
+var names=["Delivered late","Forgiven? Maybe","Posted. Finally.","Said at last","Too late, sent anyway"];
+el.stamp.style.animation="none";void el.stamp.offsetWidth;el.stamp.style.animation="";
+el.stamp.textContent=names[lv%names.length];
+var last=lv===L.length-1;
+el.rtxt.textContent=(stars===3?"Clean cuts. ":stars===2?"A little fumbling. ":"Many hands made it right. ")+moves+" slides (par "+par+"). "+(last?"The drawer is empty. Every apology has a stamp.":"The postmaster files it and pulls the next envelope.");
+el.next.textContent=last?"Reopen the drawer":"Post it →";
+el.next.hidden=false;res.className="res on";
+drawer();hud()}
+function commit(i,D){
+if(D===0)return;
+applyMove(off,i,D,L[lv].mode);
+off=off.map(mod);moves++;
+}
+function wire(s,i){
+var sx=0,base=null,active=false,dxc=0,moved=false;
+s.addEventListener("pointerdown",function(e){
+if(done)return;
+active=true;moved=false;sel=i;sx=e.clientX;base=off.slice();dxc=0;
+try{s.setPointerCapture(e.pointerId)}catch(x){}
+s.focus({preventScroll:true});paint(false)});
+s.addEventListener("pointermove",function(e){
+if(!active)return;
+var cell=board.clientWidth/W;
+dxc=(e.clientX-sx)/cell;
+if(Math.abs(e.clientX-sx)>3)moved=true;
+var tmp=base.slice();
+applyMove(tmp,i,-dxc,L[lv].mode);
+off=tmp;paint(false)});
+function end(){
+if(!active)return;active=false;
+var D=-Math.round(dxc);
+off=base.slice();
+if(D!==0)commit(i,D);
+paint(true);hud();
+if(allZero())finish()}
+s.addEventListener("pointerup",end);
+s.addEventListener("pointercancel",end);
+s.addEventListener("keydown",function(e){
+if(done)return;
+var k=e.key,n=strips.length;
+if(k==="ArrowLeft"||k==="ArrowRight"){
+e.preventDefault();sel=i;
+commit(i,k==="ArrowLeft"?1:-1);
+paint(true);hud();if(allZero())finish()}
+else if(k==="ArrowDown"&&i<n-1){e.preventDefault();strips[i+1].focus();sel=i+1;paint(false)}
+else if(k==="ArrowUp"&&i>0){e.preventDefault();strips[i-1].focus();sel=i-1;paint(false)}})
+}
+q("restart").addEventListener("click",function(){build()});
+var pt=null;
+q("peek").addEventListener("click",function(){
+if(done)return;
+moves+=3;hud();
+peekEl.classList.add("on");
+clearTimeout(pt);pt=setTimeout(function(){peekEl.classList.remove("on")},2600)});
+el.next.addEventListener("click",function(){
+lv=(lv+1)%L.length;build()});
+window.addEventListener("resize",function(){size()});
+build();
+})();
+</script>
+</body>
+</html>

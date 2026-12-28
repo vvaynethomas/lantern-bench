@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Tidemark Press</title>
+<style>
+:root{--paper:#e3e2de;--ink:#111;--red:#c4161c;--grey:#8a8984}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:14px;line-height:1.35}
+body{padding:8px 12px 16px;max-width:980px;margin:0 auto;overflow-x:hidden}
+.mast{border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);text-align:center;padding:2px 0 0}
+.mast h1{margin:0;font-family:Impact,"Haettenschweiler","Arial Narrow Bold","Arial Narrow",sans-serif;font-weight:900;font-size:clamp(34px,9vw,68px);letter-spacing:1px;text-transform:uppercase;line-height:1}
+.strip{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--ink);border-bottom:3px double var(--ink);font:bold 11px "Arial Narrow",Arial,sans-serif;text-transform:uppercase;padding:3px 0;margin-bottom:10px;flex-wrap:wrap}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0}
+.col{min-width:0;padding:0 12px}
+.col:first-child{padding-left:0;border-right:1px solid var(--ink)}
+.col:last-child{padding-right:0}
+h2{font-family:Impact,"Arial Narrow Bold","Arial Narrow",sans-serif;font-weight:900;text-transform:uppercase;margin:0 0 4px;font-size:clamp(24px,5vw,38px);line-height:1}
+h3{font:bold 12px "Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--ink);margin:10px 0 4px}
+.red{color:var(--red)}
+#wrap{width:100%;max-width:520px;margin:6px auto 0;border:2px solid var(--ink);background:#ecebe7}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;outline:none}
+canvas:focus-visible{outline:3px solid var(--red)}
+.count{font:900 22px Impact,"Arial Narrow",sans-serif;text-transform:uppercase}
+.tools{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+button{font:bold 13px "Arial Narrow",Arial,sans-serif;text-transform:uppercase;background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:7px 10px;cursor:pointer;min-height:40px}
+button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+button.sel{background:var(--ink);color:var(--paper)}
+button.go{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red)}
+.kind{font-size:20px;min-width:52px}
+#msg{min-height:36px;font-style:italic}
+#log{font:12px "Courier New",monospace;margin:0;padding:0;list-style:none;columns:2;column-rule:1px solid var(--ink);column-gap:12px}
+#log li{break-inside:avoid;border-bottom:1px dotted var(--grey)}
+#guess{margin-top:8px}
+#opts{columns:2;column-rule:1px solid var(--ink);column-gap:14px}
+#opts button{display:block;width:100%;text-align:left;margin:0 0 6px;break-inside:avoid;font-size:12px;text-transform:none;font-family:Georgia,serif;font-weight:normal;min-height:44px}
+details{margin-top:8px}
+summary{cursor:pointer;font:bold 12px "Arial Narrow",Arial,sans-serif;text-transform:uppercase}
+.cols{columns:2;column-rule:1px solid var(--ink);column-gap:14px;font-size:12px}
+footer{margin-top:14px;border-top:3px double var(--ink);padding-top:4px;font:11px "Arial Narrow",Arial,sans-serif;text-transform:uppercase;text-align:center}
+.pips{letter-spacing:3px;font-size:16px}
+@media(max-width:700px){.main{grid-template-columns:minmax(0,1fr)}.col:first-child{border-right:0;padding-right:0}.col{padding:0}.col:last-child{border-top:1px solid var(--ink);margin-top:10px;padding-top:6px}}
+</style>
+</head>
+<body>
+<div class="mast"><h1>The Tidemark Press</h1></div>
+<div class="strip"><span id="ed">Edition 1 of 3</span><span class="pips" id="pips"></span><span id="smudge">Smudges 0</span></div>
+<div class="main">
+<div class="col">
+<h2>Ink keeps some, <span class="red">bleeds</span> the rest</h2>
+<div id="wrap"><canvas id="cv" tabindex="0" aria-label="Press sheet, arrow keys move, space sets a drop"></canvas></div>
+<div class="tools" id="tools">
+<button class="kind sel" data-k="0" aria-label="Dot drop">●</button>
+<button class="kind" data-k="1" aria-label="Bar drop">▬</button>
+<button class="kind" data-k="2" aria-label="Ring drop">○</button>
+<button id="clear">Wipe sheet</button>
+</div>
+<div id="msg">Tap the sheet to set a drop. Tap it again to lift it.</div>
+</div>
+<div class="col">
+<div class="count" id="count">Kept — of —</div>
+<h3>Proofs</h3>
+<ul id="log"></ul>
+<button class="go" id="open" style="margin-top:8px">Name the rule</button>
+<div id="guess" hidden>
+<div id="need">Set six drops before you speak.</div>
+<div id="opts"></div>
+</div>
+<details><summary>How it works</summary>
+<div class="cols"><p>Each drop is kept or bled according to a secret house rule about what touches it, above, below, left and right. You only see how many were kept.</p><p>Lift and set drops, watch the count, and find the rule. A wrong claim dissolves the whole sheet and smudges your name. Four wrong claims in one edition close the press.</p></div>
+</details>
+<button id="again" hidden style="margin-top:8px">New run</button>
+</div>
+</div>
+<footer>Seed TX-A-TAX-AUDIT- · transformation: liquefaction · mechanic: hidden-rule induction</footer>
+<script>
+(function(){
+var N=7;
+var RULES=[
+{t:"Kept only when it is not alone",f:function(k,n){return n.length>=1}},
+{t:"Kept only beside a different kind",f:function(k,n){return n.some(function(x){return x!==k})}},
+{t:"Kept only when no neighbour shares its kind",f:function(k,n){return !n.some(function(x){return x===k})}},
+{t:"Kept only in a crowd of two or more",f:function(k,n){return n.length>=2}},
+{t:"Kept only with something directly above it",f:function(k,n,u){return u!==null}},
+{t:"Kept only with nothing to its left or right",f:function(k,n,u,l,r){return l===null&&r===null}},
+{t:"Rings are kept only beside a dot; all else is kept anywhere",f:function(k,n){return k===2?n.indexOf(0)>=0:true}},
+{t:"Kept only when touching exactly one piece",f:function(k,n){return n.length===1}}
+];
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var S=520,cs=S/N,dpr=1;
+var grid,loose=[],amb=[],kind=0,cur={r:3,c:3},ptr={x:-999,y:-999,vx:0,vy:0,on:false};
+var order,round=0,wrong=0,smudges=0,state=null,logs=[],hasGuess=false,solved=0;
+function el(i){return document.getElementById(i)}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function newGrid(){var g=[];for(var r=0;r<N;r++){g.push([]);for(var c=0;c<N;c++)g[r].push(null)}return g}
+function pickOrder(){var easy=[0,3,4,5],e=easy[Math.floor(Math.random()*easy.length)];var rest=[];for(var i=0;i<RULES.length;i++)if(i!==e)rest.push(i);
+for(var j=rest.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=rest[j];rest[j]=rest[k];rest[k]=t}
+return [e,rest[0],rest[1]]}
+function startRun(){order=pickOrder();round=0;wrong=0;smudges=0;state=null;solved=0;el("again").hidden=true;newRound(true)}
+function newRound(first){grid=newGrid();logs=[];wrong=first?0:0;hasGuess=false;el("guess").hidden=true;
+el("msg").textContent=first?"Tap the sheet to set a drop. Tap it again to lift it.":"A fresh sheet. A different house rule.";
+render()}
+function nb(r,c){var k=grid[r][c].k,n=[];var d=[[-1,0],[1,0],[0,-1],[0,1]];
+var o=[];for(var i=0;i<4;i++){var rr=r+d[i][0],cc=c+d[i][1];var v=(rr>=0&&rr<N&&cc>=0&&cc<N&&grid[rr][cc])?grid[rr][cc].k:null;o.push(v);if(v!==null)n.push(v)}
+return RULES[order[round]].f(k,n,o[0],o[2],o[3])}
+function tally(){var p=0,k=0;for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(grid[r][c]){p++;if(nb(r,c))k++}return {p:p,k:k}}
+function makeParts(k){var ps=[];for(var i=0;i<38;i++){var o;
+if(k===0){var a=rnd(0,6.28),d=Math.sqrt(Math.random())*.26*cs;o=[Math.cos(a)*d,Math.sin(a)*d]}
+else if(k===1){o=[rnd(-.32,.32)*cs,rnd(-.11,.11)*cs]}
+else{var a2=rnd(0,6.28),d2=(.3+rnd(-.03,.03))*cs;o=[Math.cos(a2)*d2,Math.sin(a2)*d2]}
+ps.push({x:0,y:0,vx:0,vy:0,ox:o[0],oy:o[1],ph:rnd(0,6.28),init:false})}
+return ps}
+function spill(p,r,c,red){for(var i=0;i<p.ps.length;i++){var q=p.ps[i];loose.push({x:q.x,y:q.y,vx:q.vx+rnd(-1,1),vy:q.vy+rnd(0,1.5),l:1,red:red})}}
+function place(r,c){var g=grid[r][c];
+if(g&&g.k===kind){spill(g,r,c,false);grid[r][c]=null}
+else{if(g)spill(g,r,c,false);grid[r][c]={k:kind,ps:makeParts(kind)}}
+var t=tally();logs.push((g&&g.k===kind?"− ":"+ ")+["dot","bar","ring"][kind]+" → "+t.k+"/"+t.p);if(logs.length>10)logs.shift();
+render()}
+function render(){var t=tally();
+el("count").innerHTML=t.p?"Kept <span class='red'>"+t.k+"</span> of "+t.p:"Kept — of —";
+var ul=el("log");ul.innerHTML="";for(var i=logs.length-1;i>=0;i--){var li=document.createElement("li");li.textContent=logs[i];ul.appendChild(li)}
+el("ed").textContent=state==="won"?"Press closed":state==="lost"?"Press shut":"Edition "+(round+1)+" of 3";
+var s="";for(var j=0;j<3;j++)s+=j<solved?"■":"□";el("pips").textContent=s;
+el("smudge").textContent="Smudges "+smudges+" · Claims left "+Math.max(0,4-wrong);
+var can=t.p>=6&&!state;el("need").textContent=can?"Which rule has the house been using?":"Set six drops before you speak.";
+var bs=el("opts").querySelectorAll("button");for(var b=0;b<bs.length;b++)bs[b].disabled=!can;
+el("open").disabled=!!state}
+function buildOpts(){var o=el("opts");for(var i=0;i<RULES.length;i++){(function(i){var b=document.createElement("button");b.textContent=RULES[i].t;b.addEventListener("click",function(){claim(i)});o.appendChild(b)})(i)}}
+function dissolve(red){for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(grid[r][c]){spill(grid[r][c],r,c,red);grid[r][c]=null}}
+function claim(i){if(state)return;var t=tally();if(t.p<6)return;
+if(i===order[round]){dissolve(false);solved++;round++;
+if(round>=3){state="won";el("msg").textContent="Stop the presses: the rule is named. Smudges: "+smudges+".";el("again").hidden=false;render();el("guess").hidden=true}
+else{el("msg").textContent="Named. The house changed its mind.";newRound(false)}}
+else{wrong++;smudges++;dissolve(true);logs=[];
+if(wrong>=4){state="lost";el("msg").textContent="Four wrong claims. The press is shut.";el("again").hidden=false;el("guess").hidden=true}
+else el("msg").textContent="Wrong. The sheet dissolved. Set it again.";render()}}
+function size(){var w=el("wrap").clientWidth;dpr=Math.min(2,window.devicePixelRatio||1);S=w;cs=S/N;cv.width=S*dpr;cv.height=S*dpr;
+for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(grid&&grid[r][c]){var g=grid[r][c];for(var i=0;i<g.ps.length;i++)g.ps[i].init=false}
+amb=[];for(var i=0;i<110;i++)amb.push({x:rnd(0,S),y:rnd(0,S),vx:0,vy:0,ph:rnd(0,6.28)})}
+function cellAt(x,y){var c=Math.floor(x/cs),r=Math.floor(y/cs);if(r<0||c<0||r>=N||c>=N)return null;return{r:r,c:c}}
+function pos(e){var b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)*S/b.width,y:(e.clientY-b.top)*S/b.height}}
+function push(q,t,tx,ty){var dx=q.x-ptr.x,dy=q.y-ptr.y,d2=dx*dx+dy*dy,R=cs*.9;
+if(ptr.on&&d2<R*R){var d=Math.sqrt(d2)+.1,f=(1-d/R);q.vx+=dx/d*f*1.2+ptr.vx*f*.08;q.vy+=dy/d*f*1.2+ptr.vy*f*.08}}
+var T=0;
+function frame(){T+=.03;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,S,S);
+ctx.strokeStyle="rgba(17,17,17,.14)";ctx.lineWidth=1;ctx.beginPath();for(var i=1;i<N;i++){ctx.moveTo(i*cs,0);ctx.lineTo(i*cs,S);ctx.moveTo(0,i*cs);ctx.lineTo(S,i*cs)}ctx.stroke();
+ctx.fillStyle="rgba(100,98,92,.35)";
+for(var a=0;a<amb.length;a++){var q=amb[a];q.vx+=Math.sin(T+q.ph+q.y*.01)*.03;q.vy+=Math.cos(T*.8+q.ph+q.x*.01)*.03;push(q);q.vx*=.95;q.vy*=.95;q.x+=q.vx;q.y+=q.vy;
+if(q.x<0)q.x+=S;if(q.x>S)q.x-=S;if(q.y<0)q.y+=S;if(q.y>S)q.y-=S;ctx.fillRect(q.x,q.y,2,2)}
+if(!state){var h=cur;ctx.strokeStyle="#c4161c";ctx.lineWidth=2;ctx.strokeRect(h.c*cs+2,h.r*cs+2,cs-4,cs-4)}
+ctx.fillStyle="#111";
+if(grid)for(var r=0;r<N;r++)for(var c=0;c<N;c++){var g=grid[r][c];if(!g)continue;var cx=c*cs+cs/2,cy=r*cs+cs/2;
+for(var i2=0;i2<g.ps.length;i2++){var p=g.ps[i2];if(!p.init){p.x=cx+rnd(-8,8);p.y=cy-cs*.4;p.init=true}
+var tx=cx+p.ox+Math.sin(T*2+p.ph)*1.6,ty=cy+p.oy+Math.cos(T*2.2+p.ph)*1.6;
+p.vx+=(tx-p.x)*.06;p.vy+=(ty-p.y)*.06;push(p);p.vx*=.82;p.vy*=.82;p.x+=p.vx;p.y+=p.vy;ctx.fillRect(p.x-1.5,p.y-1.5,3.2,3.2)}}
+for(var l=loose.length-1;l>=0;l--){var o=loose[l];o.vy+=.05;o.vx*=.98;o.x+=o.vx;o.y+=o.vy;o.l-=.012;if(o.l<=0||o.y>S+10){loose.splice(l,1);continue}
+ctx.fillStyle=o.red?"rgba(196,22,28,"+o.l+")":"rgba(17,17,17,"+o.l+")";ctx.fillRect(o.x-1.5,o.y-1.5,3,3)}
+ptr.vx*=.8;ptr.vy*=.8;
+requestAnimationFrame(frame)}
+function tap(x,y){if(state)return;var h=cellAt(x,y);if(!h)return;cur=h;place(h.r,h.c)}
+cv.addEventListener("pointerdown",function(e){var p=pos(e);ptr.x=p.x;ptr.y=p.y;ptr.on=true;tap(p.x,p.y)});
+cv.addEventListener("pointermove",function(e){var p=pos(e);ptr.vx=p.x-ptr.x;ptr.vy=p.y-ptr.y;ptr.x=p.x;ptr.y=p.y;ptr.on=true;var h=cellAt(p.x,p.y);if(h&&e.pointerType==="mouse")cur=h});
+cv.addEventListener("pointerleave",function(){ptr.on=false});
+cv.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse")ptr.on=false});
+cv.addEventListener("keydown",function(e){var k=e.key,used=true;
+if(k==="ArrowUp")cur.r=Math.max(0,cur.r-1);else if(k==="ArrowDown")cur.r=Math.min(N-1,cur.r+1);else if(k==="ArrowLeft")cur.c=Math.max(0,cur.c-1);else if(k==="ArrowRight")cur.c=Math.min(N-1,cur.c+1);
+else if(k===" "||k==="Enter"){if(!state)place(cur.r,cur.c)}
+else if(k==="1"||k==="2"||k==="3")setKind(+k-1);
+else if(k==="Backspace"||k==="Delete"){if(!state&&grid[cur.r][cur.c]){var g=grid[cur.r][cur.c];spill(g,cur.r,cur.c,false);grid[cur.r][cur.c]=null;var t=tally();logs.push("− "+["dot","bar","ring"][g.k]+" → "+t.k+"/"+t.p);render()}}
+else used=false;
+if(used)e.preventDefault()});
+function setKind(k){kind=k;var bs=document.querySelectorAll(".kind");for(var i=0;i<bs.length;i++)bs[i].classList.toggle("sel",+bs[i].getAttribute("data-k")===k)}
+var kb=document.querySelectorAll(".kind");for(var i=0;i<kb.length;i++)(function(b){b.addEventListener("click",function(){setKind(+b.getAttribute("data-k"))})})(kb[i]);
+el("clear").addEventListener("click",function(){dissolve(false);logs=[];render()});
+el("open").addEventListener("click",function(){el("guess").hidden=!el("guess").hidden});
+el("again").addEventListener("click",startRun);
+window.addEventListener("resize",function(){size()});
+buildOpts();size();startRun();
+document.title="The Tidemark Press";
+window.__tenx={progress:function(){return Math.min(1,solved/3)},ended:function(){return state}};
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

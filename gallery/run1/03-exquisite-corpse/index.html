@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Folded Dead Letter Office</title>
+<style>
+:root{--kraft:#d9c3a0;--paper:#f6eedc;--ink:#2b2118;--red:#a8291f;--blue:#274a6b;--fold:#e4d7bb}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--kraft);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.025) 0 2px,transparent 2px 7px);color:var(--ink);font:17px/1.45 "Courier New",Courier,monospace;min-height:100vh;display:flex;flex-direction:column}
+header{padding:18px 16px 6px;text-align:center;border-bottom:3px double var(--ink);margin:0 auto;width:100%;max-width:640px}
+h1{margin:0;font:700 clamp(20px,6vw,30px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:.04em;text-transform:uppercase}
+.sub{font-size:13px;margin:4px 0 8px}
+main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:16px}
+.sheet{background:var(--paper);border:1px solid #0003;box-shadow:3px 4px 0 #0002;padding:16px;position:relative;margin-bottom:14px}
+h2{font:700 20px Georgia,serif;margin:0 0 8px}
+p{margin:0 0 10px}
+button{font:inherit;font-weight:700;background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:10px 14px;cursor:pointer;min-height:44px}
+button.alt{background:transparent;color:var(--ink)}
+button:hover{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input[type=text]{width:100%;font:inherit;padding:10px;border:2px solid var(--ink);background:#fffdf6;color:var(--ink);min-height:44px}
+.label{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);font-weight:700}
+.fold{background:repeating-linear-gradient(135deg,var(--fold) 0 8px,#d2c3a3 8px 9px);border:1px dashed #0006;padding:10px;text-align:center;font-size:13px;margin:6px 0;color:#0008}
+.sliver{background:#fffdf6;border:1px solid #0004;padding:10px;font-style:italic;margin:6px 0;box-shadow:inset 0 0 0 3px var(--paper)}
+.sliver b{background:#ffe9a8;font-style:normal;padding:0 3px}
+.dots{display:flex;gap:6px;margin-bottom:10px}
+.dots span{width:26px;height:8px;background:#0002}
+.dots .on{background:var(--red)}
+.strip{border-top:2px dashed #0005;padding:10px 0;min-height:48px;animation:unf .5s ease-out;transform-origin:top}
+.strip.shut{color:#0005;letter-spacing:.3em;animation:none}
+@keyframes unf{from{transform:scaleY(.1);opacity:0}to{transform:scaleY(1);opacity:1}}
+.who{font-size:12px;color:var(--blue);text-transform:uppercase}
+.stamp{display:inline-block;border:4px double var(--red);color:var(--red);padding:4px 10px;font:700 20px Georgia,serif;text-transform:uppercase;transform:rotate(-7deg);letter-spacing:.08em;animation:thud .4s cubic-bezier(.2,2,.4,1)}
+@keyframes thud{from{transform:rotate(-7deg) scale(3);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:1}}
+.pm{position:absolute;top:10px;right:10px;width:84px;height:84px;border:2px solid var(--blue);border-radius:50%;color:var(--blue);font-size:10px;text-align:center;display:flex;flex-direction:column;justify-content:center;transform:rotate(12deg);opacity:.75;line-height:1.2}
+.drawer{font-size:14px;border-top:1px dashed #0006;padding:8px 0;overflow-wrap:anywhere}
+footer{text-align:center;font-size:12px;padding:12px 16px;border-top:3px double var(--ink)}
+.letter{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1>The Folded Dead Letter Office</h1><div class="sub">Apologies that were never sent, written by four clerks who each see only a sliver.</div></header>
+<main id="stage"></main>
+<footer>Seed TX-A-POSTAL-SER · transformation: exquisite corpse</footer>
+<script>
+(function(){
+var STEPS=[
+ {role:"Clerk of Addresses",pre:"Dear ",ask:"Who is owed this apology?",ph:"my old landlord, the moon, Gary...",post:",",ex:["my childhood best friend","the man from seat 14C","whoever kept my umbrella","Grandma's ghost"]},
+ {role:"Clerk of Misdeeds",pre:"I am sorry that I ",ask:"What did you do?",ph:"ate the last dumpling...",post:".",ex:["laughed at your wedding speech","left without saying goodbye","taught the parrot your name","never returned the ladder"]},
+ {role:"Clerk of Truths",pre:"The truth is, ",ask:"What did you never say?",ph:"I was scared of the dark...",post:".",ex:["I still keep your sweater","I rehearsed this in a mirror","it was never about the money","the soup was fine"]},
+ {role:"Clerk of Farewells",pre:"For what it is worth, ",ask:"Close the letter. Sign off or add a P.S.",ph:"I hope the weather is kind. Yours, ...",post:"",ex:["I hope the weather is kind. Yours, a coward","P.S. the ladder is in my shed","Respectfully, the one in the hat","Forever late, me"]}
+];
+var VERD=["Returned to nobody","Addressee deceased, probably","Too late by decades","Forwarded to the sea","Held at the Sorting Hall","Filed under Regret","Stamped: Almost Sent","Postage due: one hug"];
+var TOWNS=["Lower Hush","Mumblebury","Saint Sorrow","Eastmost Maybe","Quiet Pines","Port Unsaid"];
+var st={screen:"intro",step:0,segs:[],shown:0};
+var stage=document.getElementById("stage");
+var ac=null,mute=false;
+function snd(f,d){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{return JSON.parse(localStorage.getItem("dlo-drawer")||"[]")}catch(e){return[]}}
+function save(l){try{var a=load();a.unshift(l);localStorage.setItem("dlo-drawer",JSON.stringify(a.slice(0,12)))}catch(e){}}
+function sliver(t){var w=t.trim().split(/\s+/);return w.slice(-3).join(" ")}
+function dots(){var h='<div class="dots" aria-hidden="true">';for(var i=0;i<4;i++)h+='<span class="'+(i<=st.step?"on":"")+'"></span>';return h+"</div>"}
+function render(){
+ var h="";
+ if(st.screen==="intro"){
+  var n=load().length;
+  h='<div class="sheet"><h2>Open for business</h2><p>Gather two or more people (or play every part yourself and forget as you go). Four clerks each write one fold of a single apology. Each clerk sees only the last three words of the fold before. At the end the letter is unfolded, and it will be deeply, deeply wrong.</p><div class="row"><button id="go">Start a new letter</button><button class="alt" id="dr">Dead letter drawer ('+n+')</button><button class="alt" id="mu">Sound: '+(mute?"off":"on")+'</button></div></div>';
+ }else if(st.screen==="pass"){
+  var s=STEPS[st.step];
+  h='<div class="sheet">'+dots()+'<h2>Pass the letter</h2><p>Hand the device to the next person: <b>'+s.role+'</b>. Everyone else, look away. The folds so far are sealed.</p>'+(st.step?'<div class="fold">'+st.step+" fold"+(st.step>1?"s":"")+" sealed</div>":"")+'<div class="row"><button id="ready">I am the '+s.role+'</button></div></div>';
+ }else if(st.screen==="write"){
+  var s2=STEPS[st.step],p=st.step?st.segs[st.step-1].text:null;
+  h='<div class="sheet">'+dots()+'<div class="label">'+s2.role+'</div><h2>'+s2.ask+'</h2>';
+  if(p!==null)h+='<div class="fold">▒▒▒ folded away ▒▒▒</div><div class="sliver">... <b>'+esc(sliver(p))+'</b></div><div class="fold">fold here</div>';
+  h+='<p style="margin-top:10px">'+esc(s2.pre)+'</p><input type="text" id="tx" maxlength="120" placeholder="'+esc(s2.ph)+'" autocomplete="off" aria-label="'+esc(s2.ask)+'"><div class="row"><button id="seal">Fold and seal</button><button class="alt" id="idea">I am stuck</button></div></div>';
+ }else if(st.screen==="reveal"){
+  h='<div class="sheet"><div class="pm"><span>'+TOWNS[st.segs.length+st.shown>0?(st.segs[0].text.length)%TOWNS.length:0]+'</span><span>NEVER SENT</span></div><div class="label">The letter, unfolded</div>';
+  for(var i=0;i<4;i++){
+   if(i<st.shown)h+='<div class="strip"><div class="who">'+STEPS[i].role+'</div>'+esc(STEPS[i].pre+st.segs[i].text+STEPS[i].post)+'</div>';
+   else h+='<div class="strip shut">▒▒▒▒▒▒▒▒</div>';
+  }
+  if(st.shown<4)h+='<div class="row"><button id="unf">Unfold the next fold</button></div>';
+  else{var v=VERD[(fullText().length)%VERD.length];h+='<div class="row" style="align-items:center"><span class="stamp">'+v+'</span></div><div class="row"><button id="again">Write another</button><button id="cp" class="alt">Copy letter</button><button id="dr" class="alt">Drawer</button></div><p id="msg" aria-live="polite"></p>'}
+  h+='</div>';
+ }else if(st.screen==="drawer"){
+  var a=load();h='<div class="sheet"><h2>Dead letter drawer</h2>';
+  if(!a.length)h+="<p>Empty. Nothing has been left unsent yet.</p>";
+  a.forEach(function(l){h+='<div class="drawer"><div class="who">'+esc(l.v)+'</div><div class="letter">'+esc(l.t)+'</div></div>'});
+  h+='<div class="row"><button id="back">Back to the counter</button>'+(a.length?'<button class="alt" id="clr">Empty drawer</button>':"")+'</div></div>';
+ }
+ stage.innerHTML=h;wire();
+}
+function fullText(){return STEPS.map(function(s,i){return s.pre+st.segs[i].text+s.post}).join("\n")}
+function $(i){return document.getElementById(i)}
+function on(i,f){var e=$(i);if(e)e.addEventListener("click",f)}
+function focusFirst(){var b=stage.querySelector("input,button");if(b)b.focus()}
+function wire(){
+ on("go",function(){st={screen:"pass",step:0,segs:[],shown:0};snd(300,.08);render()});
+ on("dr",function(){st.screen="drawer";render()});
+ on("back",function(){st.screen="intro";render()});
+ on("clr",function(){try{localStorage.removeItem("dlo-drawer")}catch(e){}render()});
+ on("mu",function(){mute=!mute;render()});
+ on("ready",function(){st.screen="write";snd(380,.06);render()});
+ on("idea",function(){var e=STEPS[st.step].ex;$("tx").value=e[Math.floor(Math.random()*e.length)];$("tx").focus()});
+ on("seal",seal);
+ var tx=$("tx");if(tx)tx.addEventListener("keydown",function(e){if(e.key==="Enter")seal()});
+ on("unf",function(){st.shown++;snd(200+st.shown*60,.1);render()});
+ on("again",function(){st={screen:"pass",step:0,segs:[],shown:0};render()});
+ on("cp",function(){var m=$("msg"),t=fullText();try{navigator.clipboard.writeText(t).then(function(){m.textContent="Copied. Still unsent."},function(){m.textContent="Copy refused; select the text by hand."})}catch(e){m.textContent="Copy unavailable."}});
+ if(st.screen==="write"||st.screen==="pass"||st.screen==="reveal")focusFirst();
+}
+function seal(){
+ var v=$("tx").value.trim();
+ if(v.length<2){$("tx").focus();$("tx").style.borderColor="#a8291f";return}
+ st.segs.push({text:v});snd(150,.15);
+ st.step++;
+ if(st.step>=4){st.screen="reveal";st.shown=0;save({t:fullText(),v:VERD[fullText().length%VERD.length]})}else st.screen="pass";
+ render();
+}
+render();
+})();
+</script>
+</body>
+</html>

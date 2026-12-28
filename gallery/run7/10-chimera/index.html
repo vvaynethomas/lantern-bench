@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moltday!</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#231737;--pink:#ff5699;--lime:#c2f947;--sun:#ffda39}
+body{margin:0;color:var(--ink);background:radial-gradient(#199f993f 1.5px,transparent 1.7px) 0 0/21px 21px,#56e1cd;font:700 16px/1.3 system-ui,sans-serif}
+main{width:min(900px,94%);margin:clamp(16px,4vh,50px) auto 20px;text-align:center}
+button,summary{cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}
+button{background:white;border:3px solid;border-radius:16px;box-shadow:0 4px var(--ink);transition:transform .14s}
+button:hover{transform:translateY(-3px)}
+button:active{transform:translateY(3px);box-shadow:none}
+:focus-visible{outline:4px solid #8c18ff;outline-offset:4px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font:1000 clamp(40px,9vw,88px)/1 Arial,sans-serif;letter-spacing:-.075em;transform:rotate(-4deg);margin:0 0 12px;-webkit-text-stroke:.115em white;paint-order:stroke fill;filter:drop-shadow(0 5px var(--ink))}
+h1 span{color:#ff3484}
+header button,#again{padding:10px 16px;background:var(--sun);transform:rotate(3deg)}
+#intro{margin:15px auto 20px;font-size:clamp(14px,2vw,18px)}
+.sheet{background:#fff;border:3px solid;border-radius:24px;box-shadow:0 6px var(--ink);padding:14px 20px}
+.row{font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+#meter{flex:1;display:flex;gap:4px;margin:0 10px}
+#meter i{height:13px;flex:1;border:2px solid;border-radius:6px;background:#eee8f6}
+#meter .lit{background:var(--pink)}
+#meter i:nth-child(3n){margin-right:5px;border-radius:0;transform:skew(-14deg)}
+#road{display:flex;align-items:center;position:relative;min-height:120px;margin-top:12px;background:linear-gradient(90deg,#251637 50%,transparent 50%) left 44%/18px 3px repeat-x}
+.stop{width:20%;position:relative}
+.stop svg{width:68%;max-width:100px;display:block;margin:auto;transform:rotate(7deg)}
+.stop:nth-child(even) svg{transform:rotate(-8deg)}
+.stop b{background:white;font-size:13px}
+.stop:first-child{background:var(--sun);border:3px solid;border-radius:18px;padding:5px 0}
+.stop:first-child b{background:transparent}
+.stop:first-child svg{width:80%;transform:none}
+.star{position:absolute;right:2%;top:0;background:var(--pink);border:2px solid;border-radius:50%;width:26px;height:26px;line-height:21px}
+#hint{margin:20px auto 12px;min-height:2.6em;display:grid;place-items:center}
+#team,#entries{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.bug{background:var(--color);padding:8px 6px 14px;border:5px solid white;box-shadow:0 5px var(--ink),0 0 0 2px var(--ink);border-radius:26px;position:relative}
+.bug svg{display:block;width:100%;max-height:210px;margin:auto}
+svg{overflow:visible;filter:drop-shadow(3px 0 white) drop-shadow(-3px 0 white) drop-shadow(0 3px white) drop-shadow(0 -3px white) drop-shadow(1px 4px 0 #25163766)}
+strong{display:block;font-size:clamp(15px,2.5vw,23px);font-weight:1000;letter-spacing:-.04em}
+.powers{display:flex;justify-content:center;gap:4px;margin:6px 0}
+.powers span{background:white;border:2px solid;border-radius:20px;padding:2px 9px;font-size:14px}
+.power{display:flex;gap:4px;margin:10px auto 0;width:68%}
+.power i{background:#fff8;flex:1;height:13px;border:2px solid;border-radius:4px}
+.power .on{background:var(--ink)}
+.tag{display:inline-block;background:var(--ink);color:white;font-size:12px;padding:4px 12px;border-radius:12px;letter-spacing:.08em}
+.ready .tag{color:var(--ink);background:white}
+.ready{transform:rotate(-1.5deg)}
+.tired svg{opacity:.55}
+nav{display:flex;justify-content:center;gap:20px;align-items:start;margin:24px auto 16px}
+nav button,summary{padding:7px 12px;font-size:14px}
+details{max-width:540px;text-align:left}
+details[open]{background:white;border-radius:14px;padding:8px}
+details p{margin:8px;font-weight:550;font-size:14px}
+footer{font-size:12px;margin:18px auto;opacity:.82}
+dialog{width:min(760px,94vw);max-height:85dvh;background:#ffdf50;color:inherit;border:4px solid;border-radius:22px;text-align:center}
+dialog::backdrop{background:#24103899}
+#entries{margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+article{background:white;border-radius:16px;padding:10px;font-size:13px}
+article svg{width:100%;max-height:145px}
+article p{font-weight:550}
+#win{margin:auto;background:white;padding:8px 16px;border-radius:14px}
+@media(max-width:600px){
+.sheet{padding:10px 7px;border-radius:17px}
+.row,.stop b{font-size:11px;letter-spacing:0}
+#road{min-height:86px}
+.stop svg{width:83%}
+.star{width:18px;height:18px;line-height:14px;font-size:11px;right:0;top:-6px}
+#meter{gap:2px;margin:0}
+#meter i{border-width:1px;height:10px}
+#meter i:nth-child(3n){margin-right:2px}
+#team{gap:8px}
+.bug{padding:6px 1px 12px;border-width:3px;border-radius:18px}
+.powers span{font-size:11px;padding:2px 4px;border-width:1px}
+.tag{font-size:10px;padding:3px 7px}
+.power{width:84%;gap:2px}
+header button{font-size:13px;padding:8px}
+#hint{font-size:14px;min-height:3.9em}
+nav{gap:6px}
+footer{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>MOLTDAY<span>!</span></h1><button id="book">✦ Field guide</button></header>
+<p id="intro">Get Pip through 12 birthday wishes before the void blows them out.<br>Tap a bug whose power matches the front monster.</p>
+<section class="sheet">
+<div class="row"><span id="count"></span><div id="meter"></div><span id="birth"></span></div>
+<div id="road"></div>
+</section>
+<div id="hint" role="status"></div>
+<div id="team"></div>
+<nav><button id="sing">♫ Encore · refill all</button>
+<details><summary>How to play</summary>
+<p>Each bug is a party favor crossed with a deep-space insect. Pick one to take the lead and cross immediately. Crossing spends two bars. Each resting bug regains one.</p>
+<p>On every pink ✦, Pip wishes the last two leaders into one body. The crossing bug keeps its birth power and borrows the previous leader’s birth power until its next molt. A solo molt gives no extra power. Either way the newborn has zero bars.</p>
+<p>Encores restore all bars but give the void another verse. Try to finish with zero encores and hatch all six crossbreeds over several parties. A wrong pick just gives a clue.</p>
+</details></nav>
+<footer>Seed TX-COSMIC-HORRO · transformation: chimera · mechanic: relay of selves</footer>
+</main>
+<dialog id="guide"><div class="row"><span id="total"></span><button id="close">Close ×</button></div><div id="entries"></div></dialog>
+<script>
+const $=id=>document.getElementById(id), names=['Pop','Glow','Toot'], colors=['#ff69aa','#ffdc36','#b5ef46'], accents=['#be267e','#ff7936','#53be68'];
+const species=['Puffly','Sunskipper','Kazoodle','Wickwing','Luxbug','Hymnwick','Squeakite','Flarehorn','Honkroach'];
+const lore=['A balloon flea. Its helium comes from unmade stars.','The flame floats one second ahead of its body.','It squeals whenever a universe gets too full.','Its candle burns down to the age you miss most.','A wax moth that drinks the light from wishes.','Its tiny choir sings in your voice next year.','A paper horn inflated with the final breath of a moon.','It trumpets a sunrise inside every closed eye.','Its paper tongue unrolls all the way to yesterday.'];
+const svg=(s,v='0 0 200 166')=>'<svg aria-hidden="true" viewBox="'+v+'" stroke="#231737" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none">'+s+'</svg>';
+const path=(d,f='none')=>'<path d="'+d+'" fill="'+f+'"/>';
+const oval=(x,y,a,b,f,s=4)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+f+'" stroke-width="'+s+'"/>';
+function eye(x,y,r){return oval(x,y,r,r,'white')+oval(x+1,y+1,r*.53,r*.65,'#231737',0)+oval(x-1,y-2,r*.22,r*.22,'white',0)}
+function bug(k){
+let a=Math.floor(k/3),b=k%3,c=colors[a],f=colors[b],d=accents[b];
+let wing=[oval(49,79,31,39,f)+path('M40 60Q28 68 34 81')+path('M47 118l-7 10 15 -2Z',d),
+path('M75 113Q8 105 25 28Q35 47 48 42Q91 53 75 113Z',f)+path('M65 100Q28 89 42 64Q64 73 65 100Z',d),
+path('M76 112L14 95 26 78 13 59 34 59 38 36 78 70Z',f)+path('M35 82L63 89M42 61L65 78')][b];
+let side=wing+path('M75 111Q45 115 38 137L28 134M85 124L68 149H56M74 66Q53 27 67 23')+oval(66,23,7,7,d);
+let body=side+'<g transform="translate(200 0) scale(-1 1)">'+side+'</g>'+oval(100,105,35,43,c)+path('M72 128Q100 145 128 128',accents[a])+oval(100,83,49,39,c);
+let top=[oval(100,29,18,22,f)+path('M99 50l-7 7h16Z',d)+oval(94,20,4,6,'white',0),path('M90 51V30H110V51Z','white')+path('M91 45L108 36')+path('M100 30Q79 26 103 5Q119 29 100 30Z','#ff653e'),path('M81 52L106 14 119 54Z',d)+path('M95 33L114 43')+oval(106,14,8,8,f)][b];
+return svg(body+top+eye(79,82,16)+eye(121,82,16)+(a!==b?eye(100,60,9):'')+oval(64,99,6,3,'#fc4676',0)+oval(136,99,6,3,'#fc4676',0)+[path('M91 102Q100 114 109 102','#fff'),path('M87 103L94 111 100 104 107 111 113 103','white'),path('M99 102L102 112H132q13 0 8-10q-4-6-9 0Z','#ff8dac')][a]);
+}
+function monster(i){
+let s='';
+for(let j=0;j<12;j++)s+='<g transform="rotate('+j*30+' 50 50)">'+path(['M38 28Q16 -4 55 10L63 30','M39 26L50 3 61 26','M39 27Q30 8 46 6Q63 6 59 28'][i],colors[i])+'</g>';
+return svg(s+oval(50,50,32,32,colors[i])+[oval(50,50,24,24,'#231737')+path('M32 38L42 50 48 33 56 49 67 37M39 66L47 54 57 68','white'),eye(50,50,22),eye(39,43,10)+eye(61,43,10)+eye(50,64,11)][i],'-3 -3 106 106');
+}
+let found=new Set([0,4,8]);
+try{for(let k of JSON.parse(localStorage.moltday||'[]'))if(species[k])found.add(k)}catch{}
+let route,team,pos,last,verses,round=0;
+function start(){
+route=round++?Array.from({length:12},()=>Math.floor(Math.random()*3)):[0,1,2,0,1,0,1,1,2,0,1,0];
+team=[0,1,2].map(i=>({id:i*4,hp:4}));pos=verses=0;last=-1;
+$('sing').hidden=false;
+render('−2 bars per crossing · +1 per rest · ✦ combines the last two leaders');
+}
+function powers(i){return [...new Set([i,team[i].id%3])]}
+function can(i){return team[i].hp>=2&&powers(i).includes(route[pos])}
+function render(msg){
+let done=pos===12;
+$('count').textContent=pos+' / 12 safe';
+$('meter').innerHTML=route.map((_,i)=>'<i class="'+(i<pos?'lit':'')+'"></i>').join('');
+$('birth').textContent=done?'✦ Safe!':'✦ Molt '+(pos%3===2?'now':'in '+(3-pos%3));
+$('road').innerHTML=done?'<div id="win"><strong>Pip made it!</strong>'+verses+' encores · '+(found.size-3)+'/6 hybrids found<br><button id="again">Next party ↗</button></div>':route.slice(pos,pos+5).map((n,j)=>'<div class="stop">'+monster(n)+'<b>'+(j?'':'▶ ')+names[n]+'</b>'+((pos+j)%3===2?'<span class="star">✦</span>':'')+'</div>').join('');
+if(done)$('again').addEventListener('click',start);
+$('sing').hidden=done;
+$('sing').textContent='♫ Encore · refill all ('+verses+')';
+$('book').textContent='✦ Field guide '+found.size+'/9';
+$('hint').textContent=msg+(!done&&!team.some((_,i)=>can(i))?' Sing an encore to recharge!':'');
+team.forEach(({hp,id},i)=>{
+let el=$('team').children[i];
+el.className='bug '+(hp<2?'tired':can(i)?'ready':'');
+el.style.setProperty('--color',colors[i]);
+el.innerHTML='<span class="tag">'+(done?'GUIDE':can(i)?'CROSS ↗':hp<2?'RESTING':last===i?'LEADER':'STANDBY')+'</span>'+bug(id)+'<strong>'+species[id]+'</strong><div class="powers">'+powers(i).map(p=>'<span>'+names[p]+'</span>').join('')+'</div><div class="power" aria-label="'+hp+' bars">'+[0,1,2,3].map(j=>'<i class="'+(j<hp?'on':'')+'"></i>').join('')+'</div>';
+});
+}
+function cross(i){
+if(pos===12)return guide();
+if(!can(i))return render(powers(i).includes(route[pos])?'Too sleepy! This bug needs 2 bars.':'The front monster needs '+names[route[pos]]+'. Try another bug.');
+team.forEach((t,j)=>t.hp=j===i?t.hp-2:Math.min(4,t.hp+1));
+pos++;
+let t=team[i],msg=species[t.id]+' crossed. The others recovered a bar.';
+if(pos%3===0){
+t.id=i*3+last;t.hp=0;
+msg=(found.has(t.id)?'Molt! ':'New species! ')+species[t.id]+' hatched. '+lore[t.id];
+found.add(t.id);
+try{localStorage.moltday=JSON.stringify([...found])}catch{}
+}else if(pos%3===2)msg='Wish time! The next leader inherits '+names[i]+' and falls asleep.';
+last=i;render(msg);
+}
+function guide(){
+$('total').textContent='Field guide · '+found.size+' / 9';
+$('entries').innerHTML=[...found].map(k=>'<article>'+bug(k)+'<strong>'+species[k]+'</strong>'+names[Math.floor(k/3)]+' × '+names[k%3]+'<p>'+lore[k]+'</p></article>').join('');
+$('guide').showModal();
+}
+for(let i=0;i<3;i++){
+let el=document.createElement('button');el.addEventListener('click',()=>cross(i));$('team').append(el);
+}
+$('book').addEventListener('click',guide);
+$('close').addEventListener('click',()=>$('guide').close());
+$('sing').addEventListener('click',()=>{
+if(team.every(t=>t.hp===4))return render('Everyone is fully charged.');
+verses++;team.forEach(t=>t.hp=4);render('All awake! The void sang along for '+verses+' extra verse'+(verses===1?'':'s')+'.');
+});
+start();
+</script>
+</body>
+</html>

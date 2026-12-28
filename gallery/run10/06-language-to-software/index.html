@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gander Mill</title>
+<style>
+*{box-sizing:border-box}
+body{--i:#133531;--y:#ffca39;--r:#eb4223;background:var(--r);color:var(--i);text-align:center;margin:0;font:bold 16px Arial,sans-serif}
+main{background:var(--y);margin:10px auto;padding:8px;border:7px double;outline:2px solid;width:min(96%,820px)}
+header,section,nav{display:flex;align-items:center;justify-content:space-evenly;gap:6px}
+header{background:repeating-linear-gradient(125deg,var(--i) 0 3px,transparent 3px 7px) left/5% 100% no-repeat,repeating-linear-gradient(55deg,var(--i) 0 3px,transparent 3px 7px) right/5% 100% no-repeat;padding:0 5%}
+svg{width:30%;max-height:138px;fill:var(--i)}
+h1{font:1000 clamp(24px,6vw,58px)/1 Impact,'Arial Black',sans-serif;letter-spacing:-.055em;margin:0;transform:scaleY(1.2)}
+small{display:block;margin-top:10px;font-size:clamp(9px,2vw,15px);letter-spacing:.16em}
+#flight,button.on,b.on{background:var(--i);color:var(--y)}
+#flight{padding:6px;margin:5px 0;border-block:4px double var(--y);outline:2px solid;outline-color:var(--i);letter-spacing:.08em;font-size:14px}
+section{padding:6px 0}
+#map{width:54%;display:grid;grid-template-columns:repeat(5,1fr);aspect-ratio:1;gap:4px;background:var(--i);border:5px solid;container-type:inline-size}
+button{cursor:pointer;background:var(--y);color:var(--i);border:2px solid var(--i);padding:8px 2px;font:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px dashed;outline-offset:-5px}
+#map button{position:relative;padding:0;border:none;font-size:9cqw;line-height:1}
+#map .go,#next{background:var(--r);color:var(--y);box-shadow:inset 0 0 0 3px var(--y)}
+#map .out{font-size:5cqw}
+i{position:absolute;right:0;top:50%;transform:translate(calc(50% + 2px),-50%);width:32%;height:107%;background:var(--i);color:var(--y);display:grid;place-items:center;font:900 4.4cqw Arial;pointer-events:none;z-index:2}
+i.free{height:32%;background:var(--y);color:var(--i);border:1px dashed}
+i.wall{border:2px solid var(--i);background:repeating-linear-gradient(45deg,var(--i) 0 4px,var(--r) 4px 6px)}
+aside{width:43%;display:grid;gap:12px}
+nav>*{flex:1}
+b{padding:5px 0;border-block:2px solid var(--i);font-size:14px}
+#voice{font:bold 15px/1.3 monospace;min-height:2.7em}
+details{border-top:3px solid;padding:6px 0 0;font-size:14px}
+summary{cursor:pointer;letter-spacing:.12em}
+p{text-align:left;line-height:1.45}
+footer{font-size:12px;margin:8px auto;width:94%}
+@media(max-width:670px){section{flex-direction:column}main{max-width:440px}aside{width:100%;gap:6px;font-size:15px}#map{width:min(100%,42vh);min-width:min(270px,100%)}#voice{font-size:14px}#flight{font-size:12px}}
+</style></head>
+<body>
+<main><header>
+<svg viewBox="0 0 220 136" aria-hidden="true">
+<circle fill="var(--r)" cx="109" cy="69" r="65"/>
+<path d="M0 132V79l27-18v18l26-18v18l25-18v71M16 69l3-43h11l3 32M175 132V89l18-16 18 16v43"/>
+<path fill="var(--y)" stroke="var(--i)" stroke-width="5" d="M91 133Q64 118 55 94L18 81Q68 78 103 91Q135 105 122 75C92 13 157 3 172 36L202 50 168 55Q144 46 152 68Q181 120 145 133Z"/>
+<path d="M56 93Q90 96 122 114Q94 135 56 93M165 34l40 17-39 3 10-7zM110 30l28-25 40 8-11 10 17 4-6 5-43-9z"/>
+<circle cx="151" cy="37" r="4"/>
+<path fill="none" stroke="var(--i)" stroke-width="4" d="M43 22l12 6 12-9M69 44l10 5 11-8M2 134h216"/>
+</svg>
+<div><h1>GANDER MILL</h1><small>★ SPEAK FOR YOUR GRAIN ★</small></div></header>
+<div id="flight"></div>
+<section><div id="map"></div><aside>
+<nav id="faces"></nav>
+<div>Reach OUT from ◆ through gates matching her mood. Pick a tone, then step on red.</div>
+<nav><button id="firm">1 · Surely…</button><button id="soft">2 · Perhaps…</button></nav>
+<div id="voice" role="status"></div>
+<button id="next" hidden></button>
+<nav><button id="undo">↶ Undo</button><button id="reset">Restart</button><button id="count"></button></nav>
+</aside></section>
+<details><summary>✦ MILL RULES &amp; KEYS ✦</summary>
+<p>Each step declares a shipment. Grain moving with the flock feeds the journey and earns a deduction. Grain moving against it counts as taxable sales.</p>
+<p>Insist on taxable sales to please the inspector. Insist on deductions to rile her. “Perhaps” reverses both effects. Her mood shifts one place, stopping at either end. Only the matching letter opens. Stripes stay shut.</p>
+<p>Use 1 or 2 for tone, arrows or WASD to walk, Z to undo. Tap the step count for the shortest remaining distance. Match par across three flights.</p>
+</details></main>
+<footer>Seed TX-A-TAX-AUDIT- · transformation: language to software · mechanic: rewriting the map</footer>
+<script>
+const $=id=>document.getElementById(id),names=['Cross','Wary','Glad'],dirs=[-5,1,5,-1]
+const plans=[
+['XXGWX','XCWXX','XXGXC','CWXXX'],
+['XGXXC','XXXWG','CGXXX','XXWCX'],
+['CXXXG','XXXCX','XGXXC','WXXGX']
+]
+let round=0,pos,mood,steps,par,firm=true,report,totals=[]
+function gate(a){return plans[round][a%5]?.[Math.floor(a/5)]}
+function legal(a,b,m){
+ if(b<0||b>24||Math.abs(a%5-b%5)+Math.abs(Math.floor(a/5)-Math.floor(b/5))!==1)return false
+ return Math.abs(a-b)===5||gate(Math.min(a,b))===names[m][0]
+}
+const north=b=>'1010011010010110101100101'[(b+round*7)%25]==='1'
+const deduct=b=>north(b)===(round!==1)
+function shift(m,b,f){return b===4?m:Math.max(0,Math.min(2,m+(deduct(b)===f?-1:1)))}
+function distance(){
+ let queue=[[pos,mood,0]],seen=new Set()
+ for(let [a,m,n] of queue){
+ if(a===4)return n
+ if(seen.has(a*3+m))continue
+ seen.add(a*3+m)
+ for(let d of dirs)if(legal(a,a+d,m))for(let f of [true,false])queue.push([a+d,shift(m,a+d,f),n+1])
+ }
+ return Infinity
+}
+function step(b){
+ if(pos===4)return
+ if(!legal(pos,b,mood)){
+ $('voice').textContent='Follow red squares · Only '+names[mood][0]+' gates open'
+ return
+ }
+ steps.push([pos,mood,report])
+ mood=shift(mood,b,firm)
+ pos=b
+ report=(firm?'Surely':'Perhaps')+(deduct(b)?' we can deduct this.':' we owe tax on this.')+' → '+names[mood]
+ if(pos===4){
+ totals[round]=[steps.length,par]
+ report=round===2?'Mill cleared! '+totals.reduce((a,t)=>a+t[0],0)+' steps · par '+totals.reduce((a,t)=>a+t[1],0):'Books balanced! '+steps.length+' steps · par '+par
+ }
+ render()
+}
+function render(){
+ $('flight').textContent='FLIGHT '+(round+1)+'/3  ✦  '+(round===1?'↓ SOUTH':'↑ NORTH')+' DEDUCTS · '+(round===1?'↑':'↓')+' PAYS TAX'
+ $('faces').innerHTML=names.map((n,j)=>'<b class="'+(mood===j?'on':'')+'">'+n[0]+' · '+n+'</b>').join('')
+ $('firm').classList.toggle('on',firm)
+ $('soft').classList.toggle('on',!firm)
+ $('count').textContent=steps.length+' / '+par
+ $('next').hidden=pos!==4
+ $('next').textContent=round===2?'Play again':'Next flight →'
+ $('voice').textContent=report
+ $('map').replaceChildren()
+ for(let b=0;b<25;b++){
+ let el=document.createElement('button'),near=pos!==4&&legal(pos,b,mood)
+ el.className=(near?'go ':'')+(pos===b?'on':b===4?'out':'')
+ el.textContent=pos===b?'◆':b===4?'OUT':north(b)?'↑':'↓'
+ el.tabIndex=near?0:-1
+ let g=gate(b)
+ if(g)el.innerHTML+='<i class="'+(g==='X'?'wall':g===names[mood][0]?'free':'')+'">'+(g==='X'?'':g)+'</i>'
+ el.addEventListener('click',()=>step(b))
+ $('map').append(el)
+ }
+}
+function reset(){
+ pos=20;mood=1;steps=[]
+ par=distance()
+ tone(true)
+}
+function undo(){
+ if(steps.length){[pos,mood,report]=steps.pop();render()}
+}
+function tone(f){
+ firm=f
+ report=firm?'Tax → happier · Deduction → crosser':'Tax → crosser · Deduction → happier'
+ render()
+}
+$('undo').addEventListener('click',undo)
+$('reset').addEventListener('click',reset)
+$('next').addEventListener('click',()=>{round=(round+1)%3;reset()})
+$('count').addEventListener('click',()=>$('voice').textContent=distance()+' steps left by the shortest route.')
+for(let id of ['firm','soft'])$(id).addEventListener('click',()=>{if(pos!==4)tone(id==='firm')})
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ let k=e.key.toLowerCase(),d=['arrowup','arrowright','arrowdown','arrowleft'].indexOf(k)
+ if(d<0&&k.length===1)d='wdsa'.indexOf(k)
+ if(d>=0){e.preventDefault();step(pos+dirs[d])}
+ if(k==='1'||k==='2')$(k==='1'?'firm':'soft').click()
+ if(k==='z')undo()
+})
+reset()
+window.__tenx={progress:()=> (round+Math.max(0,1-distance()/par))/3,ended:()=>round===2&&pos===4?'won':null}
+</script></body></html>

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Grout Gazette: Tile Tower</title>
+<style>
+:root{--paper:#e3e3df;--paper2:#d6d6d1;--ink:#121212;--red:#c8102e;--mid:#6b6b68;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.3;
+background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.025) 0 1px,transparent 1px 3px);
+padding:8px max(10px,env(safe-area-inset-left,0px)) 16px max(10px,env(safe-area-inset-right,0px));overflow-x:hidden}
+.wrap{max-width:1040px;margin:0 auto}
+.mast{border-top:6px solid var(--ink);border-bottom:3px double var(--ink);text-align:center;padding:4px 0 2px}
+.mast h1{margin:0;font-family:Impact,"Haettenschweiler","Arial Narrow",sans-serif;font-stretch:condensed;font-weight:900;text-transform:uppercase;
+font-size:clamp(34px,9vw,76px);letter-spacing:1px;line-height:1}
+.ears{display:flex;justify-content:space-between;gap:8px;font-family:"Arial Narrow",Arial,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px;border-top:1px solid var(--ink);margin-top:4px;padding-top:2px}
+.grid{display:grid;grid-template-columns:200px minmax(0,1fr) 210px;gap:0;margin-top:8px}
+.col{min-width:0;padding:0 12px}
+.col.left{border-right:1px solid var(--ink);padding-left:0}
+.col.right{border-left:1px solid var(--ink);padding-right:0}
+.center{min-width:0;padding:0 12px;border-left:0}
+h2,h3{font-family:Impact,"Haettenschweiler","Arial Narrow",sans-serif;font-stretch:condensed;font-weight:900;text-transform:uppercase;margin:0}
+h2.head{font-size:clamp(24px,5.4vw,40px);line-height:1;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:6px}
+h2.head.red{color:var(--red)}
+h3{font-size:19px;border-bottom:3px solid var(--ink);margin-bottom:4px;letter-spacing:.5px}
+.lede{margin:0 0 8px;text-align:justify;hyphens:auto;font-size:14.5px}
+.stat{display:flex;justify-content:space-between;border-bottom:1px dotted var(--ink);padding:2px 0;font-family:"Arial Narrow",Arial,sans-serif;font-weight:700;text-transform:uppercase;font-size:13px}
+.stat b{font-family:Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:18px}
+.stat .r{color:var(--red)}
+.board{display:block;width:100%;border:2px solid var(--ink);background:var(--paper);touch-action:none;cursor:crosshair}
+.ctl{display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr;gap:6px;margin-top:8px}
+button{font-family:Impact,"Arial Narrow",sans-serif;font-stretch:condensed;font-size:20px;text-transform:uppercase;background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:10px 4px;cursor:pointer;min-height:48px;border-radius:0}
+button:hover{background:var(--ink);color:var(--paper)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.go{background:var(--ink);color:var(--paper)}
+button.go:hover{background:var(--red)}
+.log{margin:0;padding:0;list-style:none;font-size:13.5px;min-height:90px}
+.log li{border-bottom:1px solid var(--mid);padding:3px 0;text-align:justify;hyphens:auto}
+.log li.red{color:var(--red);font-weight:700}
+.log li:first-child{font-weight:700}
+.nextbox{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#nx{border:1px solid var(--ink);background:var(--paper2);width:84px;height:84px}
+.wind{font-family:Impact,"Arial Narrow",sans-serif;font-size:24px;letter-spacing:2px;line-height:1.1}
+.wind.red{color:var(--red)}
+small.k{font-family:"Arial Narrow",Arial,sans-serif;text-transform:uppercase;font-size:11px;letter-spacing:1px;display:block;color:var(--mid)}
+details{margin-top:10px;font-size:13px;border-top:1px solid var(--ink);padding-top:4px}
+summary{cursor:pointer;font-family:"Arial Narrow",Arial,sans-serif;font-weight:700;text-transform:uppercase}
+details p{margin:4px 0;text-align:justify}
+footer{margin-top:14px;border-top:3px double var(--ink);padding-top:4px;text-align:center;font-family:"Arial Narrow",Arial,sans-serif;font-size:12px;letter-spacing:.5px}
+.over{position:absolute;inset:0;background:rgba(227,227,223,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;gap:8px;border:2px solid var(--ink)}
+.over h2{font-size:44px;color:var(--red)}
+.stage{position:relative}
+@media (max-width:820px){
+.grid{grid-template-columns:minmax(0,1fr)}
+.center{order:1;padding:0}
+.col.left{order:2;border-right:0;padding:10px 0 0}
+.col.right{order:3;border-left:0;padding:10px 0 0;border-top:1px solid var(--ink);margin-top:10px}
+.board{max-width:430px;margin:0 auto}
+.ctl{max-width:430px;margin:8px auto 0}
+.lede{max-width:430px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast">
+<h1>The Grout Gazette</h1>
+<div class="ears"><span>Late edition</span><span>Mosaic &amp; tile trades weekly</span><span>Price: one tile</span></div>
+</header>
+<main class="grid">
+<section class="col left">
+<h3>Gust due</h3>
+<div class="wind" id="fc">calm</div>
+<small class="k">Now blowing</small>
+<div class="wind" id="wn">calm</div>
+<div id="stats">
+<div class="stat"><span>Courses</span><b id="sH">0</b></div>
+<div class="stat"><span>Best</span><b id="sB">0</b></div>
+<div class="stat"><span>Cracks</span><b class="r" id="sC">○○○</b></div>
+<div class="stat"><span>Tiles laid</span><b id="sN">0</b></div>
+</div>
+<details>
+<summary>Full rules</summary>
+<p>Each tile stands on the tiles below it. If the weight above it leans past its support, it slides off, and anything it carried goes too. The gust due is the wind your tower must survive after this drop; taller towers feel it more.</p>
+<p>Tiles of one glaze touching side to side or on top are grouted: each grout bond forgives a little lean (up to two). The plank sways, and the tile lands where the plank is when you drop.</p>
+<p>Three cracks end the run. The first four tiles are laid in calm air and cost nothing.</p>
+<p>Keys: arrows or A/D slide, Up or W turns, Space drops. Mouse: move, click to drop.</p>
+</details>
+</section>
+<section class="center">
+<h2 class="head" id="head">Hold the tower up</h2>
+<p class="lede" id="lede">Slide the tile over the plank and drop it. Same glazes grout together, so match them.</p>
+<div class="stage">
+<canvas class="board" id="cv" width="390" height="510"></canvas>
+<div class="over" id="over" hidden>
+<h2>Final edition</h2>
+<div id="ovTxt"></div>
+<button class="go" id="again">Print another</button>
+</div>
+</div>
+<div class="ctl">
+<button id="bL" aria-label="Slide left">◀</button>
+<button id="bR" aria-label="Slide right">▶</button>
+<button id="bT" aria-label="Turn tile">Turn</button>
+<button id="bD" class="go">Drop</button>
+</div>
+</section>
+<section class="col right">
+<h3>Next tile</h3>
+<div class="nextbox"><canvas id="nx" width="84" height="84"></canvas><small class="k" id="nxName">glaze</small></div>
+<h3>Corrections</h3>
+<ul class="log" id="log"><li>No corrections yet.</li></ul>
+</section>
+</main>
+<footer>Seed TX-AN-APOLOGY-F · transformation: cubomania · mechanic: stacking under sway</footer>
+</div>
+<script>
+(function(){
+var W=13,ROWS=17;
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var nx=document.getElementById('nx'),nctx=nx.getContext('2d');
+var RED='#c8102e',INK='#121212',PAPER='#e3e3df';
+var SHAPES=[
+[[0,0],[1,0],[2,0]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[1,0],[2,0],[1,1]],
+[[0,0],[1,0],[1,1],[2,1]],[[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],
+[[1,0],[0,1],[1,1],[2,1],[1,2]],[[0,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[3,0]]
+];
+var GN=['Drizzle','Sunbleach','Frost'];
+var SUBJ=["Tuesday's drizzle","the hail over the lido","a rude sunrise","the fog, which meant well","last night's frost","the gale at the fish market","a misplaced rainbow","the damp on the ferry","an unscheduled thaw","the sleet on your hat"];
+var TAIL=["Tile enclosed.","Tile laid, glazed apologetically.","A tile follows.","Tile set in the spirit of regret.","Tile pressed, still warm."];
+var best=0;try{best=+localStorage.getItem('grout_best')||0}catch(e){}
+var pieces,strikes,drops,wind,fc,cur,next,sx,busy,over,anim,debris,phase,ampD,dOff,cam,camT,pid,extra,streaks,lastPtr='mouse',height;
+
+function rnd(n){return Math.floor(Math.random()*n)}
+function norm(c){var mx=1e9,my=1e9;c.forEach(function(p){mx=Math.min(mx,p[0]);my=Math.min(my,p[1])});return c.map(function(p){return[p[0]-mx,p[1]-my]})}
+function rot(c){return norm(c.map(function(p){return[p[1],-p[0]]}))}
+function newPiece(){var c=SHAPES[rnd(SHAPES.length)].map(function(p){return[p[0],p[1]]});for(var i=rnd(4);i>0;i--)c=rot(c);return{cells:c,glaze:rnd(3)}}
+function pw(p){return Math.max.apply(null,p.cells.map(function(c){return c[0]}))+1}
+function ph(p){return Math.max.apply(null,p.cells.map(function(c){return c[1]}))+1}
+function key(x,y){return x+','+y}
+var BASE={id:0,glaze:-1,cells:[[-3,-1],[-2,-1],[-1,-1],[0,-1],[1,-1],[2,-1]]};
+function buildOcc(){var m={};[BASE].concat(pieces).forEach(function(p){p.cells.forEach(function(c){m[key(c[0],c[1])]=p})});return m}
+function ro(){return Math.round(dOffTarget())}
+var phaseV=0;
+function dOffTarget(){return ampD*Math.sin(phase)}
+function landing(cells,tx0,occ){
+var top=height+8,y=top;
+function hit(yy){return cells.some(function(c){return occ[key(tx0+c[0],yy+c[1])]})}
+while(y>-6&&!hit(y-1))y--;
+return y<=-5?null:y;
+}
+function windStr(w){return w===0?'calm':(w<0?'◀'.repeat(-w):'▶'.repeat(w))+' '+Math.abs(w)}
+function nextForecast(){var m=Math.min(3,1+Math.floor(height/5));return rnd(2*m+1)-m}
+function say(t,red){var h=document.getElementById('head');h.textContent=t;h.className='head'+(red?' red':'')}
+function addLog(t,red){var ul=document.getElementById('log');if(ul.children.length&&ul.children[0].textContent==='No corrections yet.')ul.innerHTML='';var li=document.createElement('li');li.textContent=t;if(red)li.className='red';ul.insertBefore(li,ul.firstChild);while(ul.children.length>6)ul.removeChild(ul.lastChild)}
+
+function calcHeight(){var h=0;pieces.forEach(function(p){p.cells.forEach(function(c){h=Math.max(h,c[1]+1)})});return h}
+
+function analyze(occ){
+var info={};
+pieces.forEach(function(p){
+var below={},xs=[];
+p.cells.forEach(function(c){var o=occ[key(c[0],c[1]-1)];if(o&&o!==p){below[o.id]=1;xs.push(c[0])}});
+var bonds={};
+p.cells.forEach(function(c){[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var o=occ[key(c[0]+d[0],c[1]+d[1])];if(o&&o!==p&&o.id!==0&&o.glaze===p.glaze)bonds[o.id]=1})});
+info[p.id]={p:p,below:below,xs:xs,bonds:Object.keys(bonds).length};
+});
+return info;
+}
+function loadOf(p,info){
+var set={};set[p.id]=1;var ch=true;
+while(ch){ch=false;pieces.forEach(function(q){if(set[q.id])return;var b=info[q.id].below;for(var k in b){if(set[k]){set[q.id]=1;ch=true;return}}})}
+var cells=[];pieces.forEach(function(q){if(set[q.id])q.cells.forEach(function(c){cells.push(c)})});
+return cells;
+}
+function settle(w){
+var lost=[];
+for(;;){
+var occ=buildOcc(),info=analyze(occ);
+var unsup=pieces.filter(function(p){return info[p.id].xs.length===0});
+if(unsup.length){unsup.forEach(function(p){lost.push(p)});pieces=pieces.filter(function(p){return unsup.indexOf(p)<0});continue}
+var worst=null,wy=1e9;
+pieces.forEach(function(p){
+var inf=info[p.id],lo=Math.min.apply(null,inf.xs),hi=Math.max.apply(null,inf.xs)+1;
+var cells=loadOf(p,info),sx_=0,sy=0;
+cells.forEach(function(c){sx_+=c[0]+.5;sy+=c[1]})
+var com=sx_/cells.length+w*0.03*(sy/cells.length+1);
+var tol=0.45*Math.min(2,inf.bonds);
+if(com<lo-tol||com>hi+tol){var my=Math.min.apply(null,p.cells.map(function(c){return c[1]}));if(my<wy){wy=my;worst=p}}
+});
+if(!worst)break;
+lost.push(worst);pieces=pieces.filter(function(p){return p!==worst});
+}
+return lost;
+}
+
+function newGame(){
+pieces=[];strikes=0;drops=0;wind=0;fc=0;busy=false;over=false;anim=null;debris=[];phase=0;ampD=.6;dOff=0;cam=0;camT=0;pid=1;extra=false;height=0;
+streaks=[];for(var i=0;i<16;i++)streaks.push({x:Math.random(),y:Math.random(),l:.03+Math.random()*.06});
+cur=newPiece();next=newPiece();sx=Math.floor((W-pw(cur))/2);
+document.getElementById('over').hidden=true;
+document.getElementById('log').innerHTML='<li>No corrections yet.</li>';
+say('Hold the tower up');
+document.getElementById('lede').hidden=false;
+ui();
+}
+function ui(){
+document.getElementById('sH').textContent=height;
+document.getElementById('sB').textContent=best;
+document.getElementById('sC').textContent='●'.repeat(strikes)+'○'.repeat(Math.max(0,3-strikes));
+document.getElementById('sN').textContent=drops;
+var f=document.getElementById('fc');f.textContent=windStr(fc);f.className='wind'+(Math.abs(fc)>=2?' red':'');
+document.getElementById('wn').textContent=windStr(wind);
+document.getElementById('nxName').textContent=GN[next.glaze]+' glaze';
+drawNext();
+}
+
+function drop(){
+if(busy||over)return;
+var occ=buildOcc(),r=Math.round(dOffTarget());
+var tx0=sx-6-r;
+var y=landing(cur.cells,tx0,occ);
+busy=true;
+document.getElementById('lede').hidden=true;
+if(y===null){
+var cells=cur.cells.map(function(c){return[tx0+c[0],-4+c[1]]});
+anim={miss:true,cells:cells,glaze:cur.glaze,t0:performance.now(),dur:300,dist:0};
+return;
+}
+var cells2=cur.cells.map(function(c){return[tx0+c[0],y+c[1]]});
+var topY=Math.max.apply(null,cells2.map(function(c){return c[1]}));
+var cs=cv.width/W;
+var dist=pixTop(topY)-0.4*cs;
+anim={miss:false,cells:cells2,glaze:cur.glaze,t0:performance.now(),dur:320,dist:Math.max(0,dist)};
+}
+function pixTop(y){var cs=cv.width/W;return cv.height-(y+3-cam)*cs}
+function land(){
+var grace=drops<4,lost=[],a=anim;anim=null;
+if(a.miss){lost=[{cells:a.cells,glaze:a.glaze}]}
+else{
+pieces.push({id:pid++,cells:a.cells,glaze:a.glaze});
+lost=settle(fc);
+}
+var now=performance.now();
+lost.forEach(function(p){debris.push({cells:p.cells,glaze:p.glaze,t0:now,dir:fc>=0?1:-1})});
+var hadLoss=lost.length>0;
+if(hadLoss&&!grace)strikes++;
+var s=SUBJ[rnd(SUBJ.length)];
+addLog('We regret '+s+'. '+GN[a.glaze]+' glaze. '+TAIL[rnd(TAIL.length)]);
+height=calcHeight();
+if(height>best){best=height;try{localStorage.setItem('grout_best',best)}catch(e){}}
+drops++;
+wind=fc;
+fc=drops<4?0:nextForecast();
+if(hadLoss){
+var n=lost.length;
+say(grace?'Spilled tiles, no harm done':(n+' tile'+(n>1?'s':'')+' lost to the gust!'),!grace);
+addLog('Retraction: '+n+' tile'+(n>1?'s':'')+' left the premises'+(grace?' (calm edition, no charge).':'.'),!grace);
+}else if(height>=5&&!extra){extra=true;say('Extra! Five courses standing')}
+else say(height+' course'+(height===1?'':'s')+' and steady');
+camT=Math.max(0,height-6);
+cur=next;next=newPiece();sx=Math.max(0,Math.min(W-pw(cur),Math.floor((W-pw(cur))/2)));
+if(strikes>=3){over=true;var o=document.getElementById('over');document.getElementById('ovTxt').textContent='Tower stood '+height+' courses at the end. Best: '+best+'. Tiles laid: '+drops+'.';o.hidden=false}
+busy=false;ui();
+}
+
+function move(d){if(busy||over)return;sx=Math.max(0,Math.min(W-pw(cur),sx+d))}
+function turn(){if(busy||over)return;cur={cells:rot(cur.cells),glaze:cur.glaze};sx=Math.max(0,Math.min(W-pw(cur),sx))}
+
+function drawPiece(c2,cells,toPix,cs,glaze,col,alpha,dy){
+c2.save();c2.globalAlpha=alpha;
+var set={};cells.forEach(function(c){set[key(c[0],c[1])]=1});
+cells.forEach(function(c){
+var p=toPix(c[0],c[1]),x=p[0],y=p[1]+(dy||0);
+c2.fillStyle=PAPER;c2.fillRect(x,y,cs,cs);
+c2.save();c2.beginPath();c2.rect(x,y,cs,cs);c2.clip();c2.strokeStyle=col;c2.fillStyle=col;c2.lineWidth=1;
+if(glaze===0){c2.beginPath();for(var i=-cs;i<cs*2;i+=cs/4){c2.moveTo(x+i,y+cs);c2.lineTo(x+i+cs,y)}c2.stroke()}
+else if(glaze===1){for(var a=cs/5;a<cs;a+=cs/3.2)for(var b=cs/5;b<cs;b+=cs/3.2){c2.beginPath();c2.arc(x+a,y+b,1.4,0,6.3);c2.fill()}}
+else if(glaze===2){c2.beginPath();for(var j=cs/4;j<cs;j+=cs/4){c2.moveTo(x+j,y);c2.lineTo(x+j,y+cs);c2.moveTo(x,y+j);c2.lineTo(x+cs,y+j)}c2.stroke()}
+else{c2.fillStyle=col;c2.fillRect(x,y,cs,cs)}
+c2.restore();
+});
+c2.strokeStyle=col;c2.lineWidth=3;c2.lineCap='square';
+cells.forEach(function(c){
+var p=toPix(c[0],c[1]),x=p[0],y=p[1]+(dy||0);
+if(!set[key(c[0],c[1]+1)]){c2.beginPath();c2.moveTo(x,y);c2.lineTo(x+cs,y);c2.stroke()}
+if(!set[key(c[0],c[1]-1)]){c2.beginPath();c2.moveTo(x,y+cs);c2.lineTo(x+cs,y+cs);c2.stroke()}
+if(!set[key(c[0]-1,c[1])]){c2.beginPath();c2.moveTo(x,y);c2.lineTo(x,y+cs);c2.stroke()}
+if(!set[key(c[0]+1,c[1])]){c2.beginPath();c2.moveTo(x+cs,y);c2.lineTo(x+cs,y+cs);c2.stroke()}
+});
+c2.restore();
+}
+function drawNext(){
+nctx.clearRect(0,0,84,84);nctx.fillStyle='#d6d6d1';nctx.fillRect(0,0,84,84);
+var cs=Math.min(20,Math.floor(72/Math.max(pw(next),ph(next))));
+var ox=(84-pw(next)*cs)/2,oy=(84-ph(next)*cs)/2,h=ph(next);
+drawPiece(nctx,next.cells,function(x,y){return[ox+x*cs,oy+(h-1-y)*cs]},cs,next.glaze,INK,1,0);
+}
+
+var last=0;
+function frame(now){
+var dt=Math.min(.05,(now-last)/1000||0);last=now;
+var w=Math.abs(wind),tgt=.55+w*.55,per=2.8-w*.2;
+ampD+=(tgt-ampD)*Math.min(1,dt*3);
+phase+=dt*Math.PI*2/per;
+var tr=dOffTarget();dOff+=(Math.round(tr)-dOff)*Math.min(1,dt*14);
+cam+=(camT-cam)*Math.min(1,dt*4);
+if(anim){var p=(now-anim.t0)/anim.dur;if(p>=1)land()}
+render(now,dt);
+requestAnimationFrame(frame);
+}
+function render(now,dt){
+var cs=cv.width/W,H=cv.height,c=ctx;
+c.fillStyle=PAPER;c.fillRect(0,0,cv.width,H);
+c.strokeStyle='rgba(0,0,0,.07)';c.lineWidth=1;
+for(var i=1;i<W;i++){c.beginPath();c.moveTo(i*cs,0);c.lineTo(i*cs,H);c.stroke()}
+if(wind!==0){
+c.strokeStyle='rgba(18,18,18,.35)';c.lineWidth=1.5;
+streaks.forEach(function(s){s.x+=Math.sign(wind)*Math.abs(wind)*dt*.25;if(s.x>1.1)s.x=-.1;if(s.x<-.1)s.x=1.1;
+var x=s.x*cv.width,y=s.y*H;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.sign(wind)*s.l*cv.width,y);c.stroke()});
+}
+var toPix=function(x,y){return[(x+6+dOff)*cs,pixTop(y)]};
+var by=pixTop(-1)+cs;
+var cx=6.5*cs;
+c.strokeStyle=INK;c.lineWidth=4;
+c.beginPath();c.moveTo((-3+6+dOff)*cs,by);c.lineTo(cx-cs*.6,H);c.moveTo((3+6+dOff)*cs,by);c.lineTo(cx+cs*.6,H);c.stroke();
+c.lineWidth=2;c.beginPath();c.moveTo(0,H-1);c.lineTo(cv.width,H-1);c.stroke();
+drawPiece(c,BASE.cells,toPix,cs,-1,INK,1,0);
+pieces.forEach(function(p){drawPiece(c,p.cells,toPix,cs,p.glaze,INK,1,0)});
+var pm={};pieces.forEach(function(p){pm[p.id]=p});
+c.fillStyle=INK;
+pieces.forEach(function(p){
+p.cells.forEach(function(q){var o=[[1,0],[0,1]];o.forEach(function(d){var nb=pieces.find(function(z){return z!==p&&z.glaze===p.glaze&&z.cells.some(function(k){return k[0]===q[0]+d[0]&&k[1]===q[1]+d[1]})});
+if(nb){var pp=toPix(q[0],q[1]);var mx=d[0]?pp[0]+cs:pp[0]+cs/2,my=d[0]?pp[1]+cs/2:pp[1];c.save();c.translate(mx,my);c.rotate(.785);c.fillRect(-4,-4,8,8);c.restore()}})});
+});
+debris=debris.filter(function(d){return now-d.t0<1100});
+debris.forEach(function(d){var t=(now-d.t0)/1000;drawPiece(c,d.cells,function(x,y){return[(x+6+dOff+d.dir*t*1.2)*cs,pixTop(y)]},cs,d.glaze,RED,Math.max(0,1-t/1.1),.5*22*t*t*cs)});
+if(anim){var p=Math.min(1,(now-anim.t0)/anim.dur);
+drawPiece(c,anim.cells,toPix,cs,anim.glaze,anim.miss?RED:INK,1,-(1-p*p)*anim.dist+(anim.miss?p*p*cs*6:0));}
+if(!busy&&!over){
+var r=Math.round(dOffTarget()),tx0=sx-6-r,y=landing(cur.cells,tx0,buildOcc());
+c.save();c.setLineDash([5,4]);c.lineWidth=2;
+if(y!==null){c.strokeStyle=INK;cur.cells.forEach(function(q){c.strokeRect((sx+q[0])*cs+2,pixTop(y+q[1])+2,cs-4,cs-4)})}
+else{c.strokeStyle=RED;cur.cells.forEach(function(q){c.strokeRect((sx+q[0])*cs+2,pixTop(0+q[1])+2,cs-4,cs-4)})}
+c.restore();
+var h=ph(cur);
+drawPiece(c,cur.cells,function(x,y2){return[(sx+x)*cs,.4*cs+(h-1-y2)*cs]},cs,cur.glaze,INK,1,0);
+}
+if(Math.abs(fc)>=2){c.fillStyle=RED;c.font='bold '+Math.round(cs*.7)+'px Impact,Arial Narrow,sans-serif';c.textAlign=fc<0?'left':'right';c.fillText(fc<0?'◀ GUST '+Math.abs(fc):'GUST '+Math.abs(fc)+' ▶',fc<0?6:cv.width-6,H-6)}
+}
+
+function fit(){
+var w=document.getElementById('cv').parentNode.clientWidth;
+var cw=Math.max(260,Math.min(430,w));
+if(!isFinite(cw))cw=390;
+var scale=Math.round(cw/W);
+cv.width=scale*W;cv.height=Math.round(scale*ROWS);
+}
+function ptr(e){
+var r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;
+sx=Math.max(0,Math.min(W-pw(cur),Math.round(px-pw(cur)/2)));
+}
+cv.addEventListener('pointerdown',function(e){lastPtr=e.pointerType;if(!busy&&!over)ptr(e)});
+cv.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.buttons)if(!busy&&!over)ptr(e)});
+cv.addEventListener('click',function(){if(lastPtr==='mouse')drop()});
+cv.addEventListener('contextmenu',function(e){e.preventDefault();turn()});
+document.getElementById('bL').addEventListener('click',function(){move(-1)});
+document.getElementById('bR').addEventListener('click',function(){move(1)});
+document.getElementById('bT').addEventListener('click',turn);
+document.getElementById('bD').addEventListener('click',drop);
+document.getElementById('again').addEventListener('click',newGame);
+document.addEventListener('keydown',function(e){
+var k=e.key;
+if(k==='ArrowLeft'||k==='a'||k==='A'){move(-1);e.preventDefault()}
+else if(k==='ArrowRight'||k==='d'||k==='D'){move(1);e.preventDefault()}
+else if(k==='ArrowUp'||k==='w'||k==='W'||k==='r'||k==='R'){turn();e.preventDefault()}
+else if(k===' '||k==='ArrowDown'||k==='s'||k==='S'){if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&k===' ')return;drop();e.preventDefault()}
+});
+window.addEventListener('resize',fit);
+fit();newGame();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

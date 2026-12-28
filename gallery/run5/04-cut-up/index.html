@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keep Talking, Sea</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6eed9;color:#143f46;font:16px Georgia,serif}
+main{width:min(940px,94%);margin:auto;padding:18px 0}
+header,.bar,nav,.needs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:clamp(32px,6vw,66px);margin:0;color:#bd422a;letter-spacing:-.06em;font-style:italic;line-height:1.1}
+small,nav,summary,footer,.tag,#count{font: bold 12px/1.4 'Courier New',monospace;letter-spacing:.06em}
+#count{text-align:right}
+p{margin:10px 0;line-height:1.35}
+#sea{position:relative;background:#103942;overflow:hidden;touch-action:none;cursor:crosshair;user-select:none}
+svg,canvas{display:block;width:100%}
+svg{height:clamp(210px,30vw,300px)}
+canvas{position:absolute;inset:0;height:100%}
+#animal{transform-origin:640px 160px;animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+#eye,#spray{opacity:0}
+.awake #eye,.awake #spray{opacity:1}
+.awake #lid{opacity:0}
+.awake #animal{animation:rise 1s ease-out forwards}
+@keyframes rise{to{transform:translateY(-26px) rotate(6deg)}}
+#beam{transform-origin:134px 103px;animation:scan 7s ease-in-out infinite}
+@keyframes scan{50%{transform:rotate(-6deg)}}
+#cue{position:absolute;top:12px;left:14px;color:#fff3ca;font:bold 14px monospace;pointer-events:none}
+#note{background:#103942;color:#fff1ca;min-height:39px;padding:8px 14px;font:14px/1.4 monospace}
+.needs{margin:13px 0 8px;flex-wrap:wrap}
+#sleeper{font-size:19px;font-weight:bold}
+#memory{font-style:italic}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;touch-action:manipulation}
+button:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid #f28336;outline-offset:-3px}
+#rack{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0 12px}
+.scrap{font:bold clamp(15px,2.2vw,21px) Georgia;padding:10px 14px;background:#fffcf0;box-shadow:1px 2px 0 #143f4633;transform:rotate(-1deg);touch-action:none;user-select:none;cursor:grab}
+.scrap:nth-child(even){transform:rotate(1.5deg);font-family:'Courier New',monospace}
+.scrap.key{background:#ffd074}
+.scrap.old{background:#9fd6c5}
+.scrap[aria-pressed=true]{outline:2px dashed #b64229;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#score{display:flex;gap:4px;margin:6px 0 12px}
+.cell{flex:1;min-width:0;text-align:center;border-bottom:2px solid #698481;padding:6px 0 9px;background:#ebdfc5}
+.cell b{display:block;font-size:clamp(12px,2vw,20px);overflow-wrap:anywhere;min-height:1.3em}
+.mark{height:8px;width:9px;background:currentColor;border-radius:5px;margin:0 auto 8px}
+.long{width:60%}
+.bad{color:#ae3422;background:#f6cfb5}
+.good{background:#c5e1cb}
+.playing{background:#ffc25c;color:#133e45}
+nav{justify-content:flex-end;flex-wrap:wrap}
+nav button,#mix{border:1px solid #285158;padding:10px 14px;font:bold 14px monospace}
+#listen{background:#b93d26;color:white;border-color:#b93d26}
+#mix{margin-left:auto;padding:8px}
+details{margin-top:12px;line-height:1.5}
+summary{cursor:pointer}
+footer{border-top:1px solid #143f4655;margin-top:14px;padding-top:9px;font-size:11px;font-weight:normal;letter-spacing:0}
+@media(max-width:600px){main{padding-top:12px}#rack{gap:7px}.scrap{padding:9px 10px}nav button{padding:10px}#count{font-size:10px}#sleeper{font-size:17px}#note{font-size:12px}#memory{font-size:14px}p{font-size:15px}#cue{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#animal,#beam,.awake #animal{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Keep Talking, Sea</h1><div id="count"></div></header>
+<p>Drag words into the sky to wake the whale. Draw a dot with a dab or a dash with a long stroke.</p>
+<div id="sea">
+<svg viewBox="0 0 900 300" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102e3c"/><stop offset="1" stop-color="#297b7e"/></linearGradient>
+<linearGradient id="light"><stop stop-color="#ffe698" stop-opacity=".94"/><stop offset="1" stop-color="#fff7b0" stop-opacity=".06"/></linearGradient>
+<pattern id="stars" width="157" height="89" patternUnits="userSpaceOnUse"><path fill="#ffe3a2" d="M27 41l2 5 5 2-5 1-2 6-1-6-5-1 5-2zM91 21h2v2h-2zM136 78h3v3h-3zM65 66h2v2h-2z"/></pattern>
+<pattern id="waves" width="85" height="22" patternUnits="userSpaceOnUse"><path d="M0 7Q21 -3 42 7T85 7M24 17h30" stroke="#65b3a6" fill="none" stroke-width="2"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H900V300H0z"/><path fill="url(#stars)" d="M0 0H900V240H0z"/>
+<circle cx="790" cy="59" r="37" fill="#ffcd79"/>
+<path id="beam" fill="url(#light)" d="M134 103L900 10V230Z"/>
+<path fill="#123745" d="M0 236l92-28 92 8 76 35H0zM900 214l-94 24h94z"/>
+<path fill="#fff0c8" d="M119 114h30l12 112h-54z"/>
+<path fill="#df5639" d="M117 135l34-10 3 24-40 12zm-5 52 45-14 2 24-50 15zM110 89l24-21 24 21z"/>
+<path fill="#102e3c" d="M109 111h50v7h-50zM116 87h36v24h-36zM127 205h13v21h-13z"/>
+<path fill="#ffda73" d="M121 91h26v18h-26z"/>
+<g id="animal">
+<path fill="#0b2939" d="M459 146C470 79 604 87 676 150Q763 215 808 135Q760 133 756 95Q799 92 819 120Q843 86 882 98Q872 141 832 145C800 257 636 248 532 220Q443 196 459 146"/>
+<path fill="#80c5af" d="M461 166Q486 209 604 176Q678 210 764 202Q665 259 526 219Q474 206 461 166"/>
+<path stroke="#26616a" stroke-width="3" fill="none" d="M484 187q24 26 117 41M510 191q66 30 143 40M542 190q75 29 156 31M571 185q76 28 155 26"/>
+<path fill="#143c4b" d="M587 159Q638 168 682 217Q610 211 587 159"/>
+<path stroke="#f7cf80" stroke-width="4" fill="none" id="lid" d="M512 150q11 12 23 0"/>
+<g id="eye"><circle cx="524" cy="150" r="13" fill="#ffe097"/><circle cx="521" cy="149" r="7" fill="#122b37"/></g>
+<path d="M489 126l9-4m9-4 13-4m9-2 19-2m151 71 20 7m9 2 11 1" stroke="#497d80" stroke-width="4"/>
+<path id="spray" d="M565 96Q548 47 521 65M570 96Q578 42 609 62M568 83V42" stroke="#ffe19b" stroke-width="6" fill="none"/>
+</g>
+<path fill="#103942" d="M0 244Q120 226 260 248T530 245T900 241V300H0z"/>
+<path fill="url(#waves)" d="M0 244Q120 226 260 248T530 245T900 241V300H0z"/>
+</svg>
+<div id="cue"></div>
+<canvas tabindex="0" aria-label="Paint here. Up or down sets pitch. Space makes a dot, Shift Space a dash."></canvas>
+</div>
+<div id="note" role="status"></div>
+<div class="needs"><span id="sleeper"></span><span id="memory"></span></div>
+<div id="rack"></div>
+<div class="bar"><small>WHALE CALL · LEFT TO RIGHT</small><small id="pitch">MID</small></div>
+<div id="score"></div>
+<nav><button id="undo">Undo</button><button id="clear">Clear</button><button id="listen">Hear line ▶</button></nav>
+<details><summary>Field notes &amp; keys</summary>
+<p>At sea, sleeping people travel inside a whale. The revolving lamp reads their last waking words aloud. Give each passenger a line of found speech to keep their world lit.</p>
+<p>Use the gold scrap and match the marks in order. Start a stroke inside the sky, or drag a word in and keep moving after it crosses the edge. Higher strokes sing higher. Each scrap works once per line.</p>
+<p>The last word keeps ringing in the next passenger’s sleep. Reuse it in mint with its old length anywhere in the new call. Choose your endings carefully.</p>
+<p>Tab to a word and press Enter, then use ↑ ↓ for pitch, Space for short or Shift + Space for long. Backspace undoes. The full line plays automatically.</p>
+</details>
+<footer>Seed TX-A-LIGHTHOUSE · transformation: cut-up · mechanic: painting by sound</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), c=document.querySelector('canvas'), pen=c.getContext('2d');
+const rounds=[
+['Nell','the night baker','rise','010',['let me','softly','again','bread','at six','please'],'Flour falls upward like snow.'],
+['Kit','the ferry cook','aboard','1010',['all','come','the rain','stay','salt','on foot'],'A kitchen sails through a field of rye.'],
+['Sol','the lift attendant','going up','0011',['next','sky','hold','the roof','still','sir'],'The doors open onto blue air.'],
+['Mae','the pool guard','no diving','11001',['after','bells','under','deep','the moon','tonight'],'A silver ladder dips into the moon.'],
+['Jo','the last usher','exit','01010',['this way','slowly','stars','one more','show','through'],'The audience pours out as stars.'],
+['Ada','the fog singer','hush','101101',['my love','until','daylight','turn','over','little sea'],'Morning arrives on a single breath.']
+];
+let level=0,line=[],words=[],selected,carry=null,win=false,busy=false,drag=null,ac,pitch=2,historyLines=[];
+const round=()=>rounds[level], mark=v=>v?'━':'●';
+function soundOn(){
+ if(!ac && window.AudioContext)ac=new AudioContext();
+ if(ac?.state==='suspended')ac.resume();
+}
+function tone(n){
+ if(!ac)return;
+ const t=ac.currentTime,d=n.long?.52:.15;
+ const o=ac.createOscillator(),g=ac.createGain();
+ o.frequency.value=[196,247,294,370,440][n.pitch];
+ o.type='triangle';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.19,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(g).connect(ac.destination);o.start();o.stop(t+d+.02);
+}
+function shuffle(){
+ for(let i=words.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[words[i],words[j]]=[words[j],words[i]]}
+}
+function start(){
+ line=[];win=false;const [name,job,key,pattern,extra]=round();
+ words=[...new Set([key,...extra,...(carry?[carry.word]:[])])];shuffle();selected=key;
+ $('sea').classList.remove('awake');
+ $('count').textContent='VOICES '+level+' / '+rounds.length;
+ $('sleeper').textContent=name+', '+job+' · “'+key+'”';
+ $('memory').textContent=carry?'Keep “'+carry.word+'” '+mark(carry.long):'';
+ $('note').textContent=carry?'Sing gold + mint. Mint keeps its old length.':'Include the gold word. Follow the marks below.';
+ render();
+}
+function render(){
+ const pattern=round()[3];$('score').replaceChildren();$('rack').replaceChildren();
+ [...pattern].forEach((v,i)=>{
+ let n=line[i],box=document.createElement('div'),m=document.createElement('div'),w=document.createElement('b');
+ box.className='cell'+(n?(+v===n.long?' good':' bad'):'');
+ m.className='mark'+(+v?' long':'');m.setAttribute('aria-label',+v?'long':'short');
+ w.textContent=n?mark(n.long)+' '+n.word:'';
+ box.append(m,w);$('score').append(box);
+ });
+ for(let word of words){
+ let b=document.createElement('button');b.textContent=word;b.className='scrap'+(word===round()[2]?' key':word===carry?.word?' old':'');
+ b.disabled=busy||win||line.some(n=>n.word===word);
+ b.setAttribute('aria-pressed',word===selected);
+ b.addEventListener('pointerdown',e=>begin(e,word));
+ b.addEventListener('click',()=>{if(!b.disabled&&!drag){selected=word;render();c.focus({preventScroll:true})}});
+ $('rack').append(b);
+ }
+ let mix=document.createElement('button');mix.id='mix';mix.textContent='Shuffle';mix.disabled=busy||win;
+ mix.addEventListener('click',()=>{shuffle();render()});$('rack').append(mix);
+ $('undo').disabled=$('clear').disabled=busy||win||!line.length;
+ $('listen').disabled=busy||(!win&&!line.length);
+ $('listen').textContent=win?(level===rounds.length-1?'New voyage ↻':'Next voice →'):'Hear line ▶';
+ $('cue').textContent=win?'✦ '+round()[0]+' is drifting on':line.length===pattern.length?'Edit with Undo':selected+'   /   '+[...pattern].map((v,i)=>i===line.length?'['+mark(+v)+']':mark(+v)).join(' ');
+ paint();
+}
+function fit(){c.width=c.clientWidth*2;c.height=c.clientHeight*2;pen.setTransform(2,0,0,2,0,0);paint()}
+function paint(){
+ const w=c.clientWidth,h=c.clientHeight;pen.clearRect(0,0,w,h);
+ [...line,...(drag?.pts.length?[drag]:[])].forEach((n,i)=>{
+ pen.strokeStyle=n.word===carry?.word?'#9ff5cd':'#ffce62';pen.lineWidth=7;pen.lineCap='round';pen.lineJoin='round';
+ pen.beginPath();for(let [x,y] of n.pts)pen.lineTo(x*w,y*h);
+ let [x,y]=n.pts.at(-1);pen.lineTo(x*w+.1,y*h);pen.stroke();
+ let label=(i+1)+' '+n.word+' '+mark(n.long);pen.font='bold 15px Georgia';
+ let width=pen.measureText(label).width+12,X=Math.max(0,Math.min(w-width,x*w-width/2)),Y=Math.max(0,Math.min(h-23,y*h-30));
+ pen.fillStyle=pen.strokeStyle;pen.fillRect(X,Y,width,23);pen.fillStyle='#103942';pen.fillText(label,X+6,Y+16);
+ });
+}
+function begin(e,word){
+ if(drag||busy||win||e.button!==0||line.length>=round()[3].length)return;
+ soundOn();selected=word;drag={id:e.pointerId,word,pts:[],distance:0,long:0,pitch};
+ e.currentTarget.setPointerCapture(e.pointerId);move(e);
+}
+function move(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ let r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(x<0||x>1||y<0||y>1)return;
+ let last=drag.pts.at(-1);
+ if(last)drag.distance+=Math.hypot((x-last[0])*r.width,(y-last[1])*r.height);
+ drag.pts.push([x,y]);drag.long=Number(drag.distance>=42);drag.pitch=Math.min(4,Math.floor((1-y)*5));paint();
+}
+c.addEventListener('pointerdown',e=>begin(e,selected));
+window.addEventListener('pointermove',move);
+window.addEventListener('pointerup',e=>{
+ if(drag?.id!==e.pointerId)return;
+ move(e);let n=drag;drag=null;
+ if(n.pts.length)add(n);else{render();c.focus({preventScroll:true})}
+});
+window.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId){drag=null;render()}});
+function add(n){
+ line.push(n);tone(n);selected=words.find(w=>!line.some(a=>a.word===w));
+ $('note').textContent=n.long!==+round()[3][line.length-1]?'That stroke was too '+(n.long?'long':'short')+'. Undo to repaint.':'The whale is listening…';
+ render();
+ if(line.length===round()[3].length){busy=true;render();setTimeout(play,650)}
+}
+function play(){
+ busy=true;render();let i=0;
+ function step(){
+ document.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'));
+ if(i===line.length){busy=false;if(i===round()[3].length)check();render();return}
+ let n=line[i];$('score').children[i++].classList.add('playing');tone(n);setTimeout(step,n.long?660:330);
+ }
+ step();
+}
+function check(){
+ let [name,job,key,pattern,extra,story]=round(),error='';
+ if(line.map(n=>n.long).join('')!==pattern)error='Red beats missed. Undo back to the first red word.';
+ else if(!line.some(n=>n.word===key))error='Bring in “'+key+'” to reach '+name+'.';
+ else if(carry&&!line.some(n=>n.word===carry.word&&n.long===carry.long))error='Keep “'+carry.word+'” '+(carry.long?'long':'short')+' in the line.';
+ if(error){$('note').textContent=error;return}
+ win=true;$('sea').classList.add('awake');historyLines.push(line.map(n=>n.word).join(' '));
+ $('count').textContent='VOICES '+(level+1)+' / '+rounds.length;
+ $('note').textContent=story+(level===rounds.length-1?'  ✦  '+historyLines.join(' / '):'  Carry “'+line.at(-1).word+'” '+mark(line.at(-1).long)+' onward.');
+}
+function undo(all){
+ if(busy||win||drag||!line.length)return;
+ selected=line.pop().word;if(all)line=[];$('note').textContent='Paint the next mark in the sky.';render();
+}
+$('undo').addEventListener('click',()=>undo(false));$('clear').addEventListener('click',()=>undo(true));
+$('listen').addEventListener('click',()=>{
+ if(drag)return;soundOn();
+ if(!win){play();return}
+ carry=line.at(-1);level++;if(level===rounds.length){level=0;carry=null;historyLines=[]}start();c.focus({preventScroll:true});
+});
+c.addEventListener('keydown',e=>{
+ if(!['ArrowUp','ArrowDown',' ','Backspace'].includes(e.key))return;
+ e.preventDefault();if(e.repeat||busy||win||drag)return;
+ if(e.key==='Backspace'){undo(false);return}
+ if(e.key!==' '){pitch=Math.max(0,Math.min(4,pitch+(e.key==='ArrowUp'?1:-1)));$('pitch').textContent=['LOW','LOW MID','MID','HIGH MID','HIGH'][pitch];return}
+ if(line.length>=round()[3].length)return;
+ soundOn();let x=(line.length+.5)/round()[3].length,y=.9-pitch*.2;
+ add({word:selected,long:+e.shiftKey,pitch,pts:[[x,y],[x,y-(e.shiftKey?.2:0)]]});
+});
+window.addEventListener('resize',fit);fit();start();
+</script>
+</body>
+</html>

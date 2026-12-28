@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tinker Tilly's Wrong-Note Music Box</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#3da5f4;color:#2b1b17;font-family:"Arial Rounded MT Bold","Chalkboard SE","Marker Felt","Comic Sans MS",system-ui,sans-serif;font-weight:700;overflow-x:hidden}
+main{max-width:640px;margin:0 auto;padding:12px 12px 8px}
+h1{margin:0 0 6px;font-size:28px;line-height:1.05;color:#fff;text-shadow:3px 3px 0 #2b1b17,-2px -2px 0 #2b1b17,2px -2px 0 #2b1b17,-2px 2px 0 #2b1b17;letter-spacing:.5px}
+.intro{background:#ffd60a;border:4px solid #2b1b17;border-radius:18px;padding:8px 12px;margin:0 0 10px;font-size:16px}
+canvas{display:block;width:100%;height:auto;border:4px solid #2b1b17;border-radius:18px;background:#7ed957}
+.panel{border:4px solid #2b1b17;border-radius:18px;padding:10px;margin-top:10px}
+.tunebox{background:#ff7aa8}
+.benchbox{background:#fff}
+.slotbox{background:#ffd60a}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mt{margin-top:8px}
+.lbl{font-size:15px;margin:0 0 6px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:#2b1b17;background:#fff;border:4px solid #2b1b17;border-radius:16px;padding:8px 12px;cursor:pointer;min-height:44px;box-shadow:0 4px 0 #2b1b17}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1b17}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:4px solid #e63946;outline-offset:2px}
+.act{background:#2bb24c;color:#fff}
+.act2{background:#2f6fed;color:#fff}
+.act3{background:#e63946;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-width:0;font-size:13px;overflow:hidden}
+.item .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.item .chip{width:34px;height:34px;border:3px solid #2b1b17;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:#ddd;color:#2b1b17}
+.item.sel{background:#ffd60a;transform:translateY(-3px)}
+.item.tg::after{content:"✎";font-size:12px}
+.m-wood{border-radius:6px 16px 6px 16px}
+.m-tin{border-radius:16px 4px 16px 4px}
+.m-glass{border-radius:24px}
+.m-cloth{border-radius:10px 24px 10px 24px}
+.slot{min-height:84px}
+.slot.empty{background:#fff3b0;border-style:dashed}
+.pips{letter-spacing:3px}
+#msg{background:#fff;border:4px solid #2b1b17;border-radius:18px;padding:8px 12px;margin-top:10px;font-size:16px;min-height:46px}
+details{margin-top:10px;background:#c9f27d;border:4px solid #2b1b17;border-radius:18px;padding:8px 12px;font-size:14px}
+summary{cursor:pointer}
+footer{max-width:640px;margin:8px auto 14px;padding:0 12px;font-size:12px;color:#fff;text-shadow:1px 1px 0 #2b1b17}
+.tdot{display:inline-flex;width:38px;height:38px;border:3px solid #2b1b17;border-radius:50%;align-items:center;justify-content:center;background:#fff;font-size:20px}
+@media (max-width:420px){h1{font-size:23px}button{padding:8px 9px;font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Tinker Tilly's Wrong-Note Music Box</h1>
+<p class="intro" id="intro">Tap the odd bits to hear them. Join two to make a new sound, then fill the box with the party tune.</p>
+<canvas id="cv" width="360" height="170" aria-label="Music box and the guest leaning closer"></canvas>
+<div class="panel tunebox">
+<div class="lbl"><span>The tune (hum fades)</span><span class="pips" id="pips"></span></div>
+<div class="row"><span id="tdots" class="row"></span><button id="hear" class="act3">Hum the tune</button></div>
+</div>
+<div class="panel slotbox">
+<div class="lbl"><span>Inside the box</span><span id="guestinfo"></span></div>
+<div class="grid" id="slots"></div>
+<div class="row mt"><button id="wind" class="act">Wind the key</button></div>
+</div>
+<div class="panel benchbox">
+<div class="lbl"><span>Bench (keys 1-8)</span><span id="tagsinfo"></span></div>
+<div class="grid" id="bench"></div>
+<div class="row mt">
+<button id="join" class="act2">Join two</button>
+<button id="split">Pull apart</button>
+<button id="into">Into box</button>
+<button id="jot">Jot it down</button>
+</div>
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div class="row mt"><button id="again" hidden>New box</button></div>
+<details><summary>How it works</summary>
+<p>Each bit has a hidden note. Tap it to hear it; its colour and shape show for a few seconds, then fade back to a question mark. Your notebook holds only 3 jots.</p>
+<p>Joining two bits of different stuff makes a bit whose note is their two notes added around a ring of six. Same stuff joined makes a sour bit that never fits. Pull apart undoes any join.</p>
+<p>Hum the tune (4 times only), then fill the four slots in order and wind the key. The first wind is a free rehearsal; each wrong wind after that lets the tall guest lean closer. Five leans and it takes the box.</p>
+</details>
+</main>
+<footer>Seed TX-COSMIC-HORRO · transformation: synaesthesia · mechanic: crafting by combination</footer>
+<script>
+(function(){
+var SYM=['★','◆','▲','●','■','✚'];
+var COL=['#e63946','#ff8c1a','#ffd60a','#2bb24c','#2f6fed','#9b3dd1'];
+var FREQ=[262,294,330,392,440,524];
+var NAMES={wood:['comb','spool','peg','lolly stick'],tin:['spoon','lid','tin star','whistle'],glass:['marble','jar','bulb','bead'],cloth:['ribbon','sock','balloon','glove']};
+var MATS=['wood','tin','glass','cloth'];
+var items,sel,slots,tune,listens,step,tags,rehearsed,over,won,uid,msgText,humming,pulses,spin,hold;
+var ctx=null;
+var cv=document.getElementById('cv'),g=cv.getContext('2d');
+var $=function(i){return document.getElementById(i)};
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function audio(){
+ if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ctx=null}}
+ if(ctx&&ctx.state==='suspended')ctx.resume();
+ return ctx;
+}
+function tone(note,mat,sour,when,vol){
+ if(!audio())return;
+ var t=ctx.currentTime+(when||0),f=FREQ[note];
+ var type=mat==='wood'?'triangle':mat==='tin'?'square':'sine';
+ var dur=mat==='glass'?1.1:mat==='cloth'?0.7:mat==='wood'?0.45:0.3;
+ var v=(vol||0.18)*(mat==='tin'?0.45:1);
+ var o=ctx.createOscillator(),gn=ctx.createGain();
+ o.type=type;o.frequency.value=f;
+ gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+0.01);gn.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(gn);gn.connect(ctx.destination);o.start(t);o.stop(t+dur+0.05);
+ var o2=ctx.createOscillator(),g2=ctx.createGain();
+ o2.type='sine';o2.frequency.value=sour?f*1.06:f*2;
+ g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(v*(sour?1.1:0.4),t+0.01);g2.gain.exponentialRampToValueAtTime(0.0001,t+dur*0.8);
+ o2.connect(g2);g2.connect(ctx.destination);o2.start(t);o2.stop(t+dur);
+ var delay=Math.max(0,(when||0)*1000);
+ setTimeout(function(){pulses.push({r:8,col:COL[note],life:1,sour:sour,x:150+rnd(60),y:70+rnd(30)});spin+=0.35;},delay);
+}
+function mkItem(name,mat,note){return {id:uid++,name:name,mats:[mat],note:note,sour:false,parents:null,tag:false,shown:0}}
+function setup(){
+ uid=1;sel=[];slots=[null,null,null,null];listens=4;step=0;tags=0;rehearsed=false;over=false;won=false;pulses=[];spin=0;hold=0;
+ var base,ok=false;
+ while(!ok){
+  var notes=shuffle([0,1,2,3,4,5]).concat([rnd(6),rnd(6)]);
+  var ms=[];for(var i=0;i<8;i++)ms.push(MATS[rnd(4)]);
+  ok=ms[1]!==ms[2]&&ms[3]!==ms[4];
+  if(ok){
+   var used={};
+   base=[];
+   for(i=0;i<8;i++){
+    var list=NAMES[ms[i]],nm=list[rnd(list.length)],tries=0;
+    while(used[nm]&&tries<20){nm=list[rnd(list.length)];tries++}
+    used[nm]=1;base.push(mkItem(nm,ms[i],notes[i]));
+   }
+  }
+ }
+ items=base;
+ tune=[base[0].note,(base[1].note+base[2].note)%6,(base[3].note+base[4].note)%6,base[5].note];
+ items=shuffle(items.slice());
+ humming=-1;
+ msgText='Tap a bit to hear it. Nothing can go wrong yet.';
+ $('again').hidden=true;
+ render();
+}
+function benchItems(){return items.filter(function(it){return slots.indexOf(it)<0})}
+function chipOn(it){return it.tag||it.shown>Date.now()}
+function hearItem(it){
+ tone(it.note,it.mats[0],it.sour,0,0.2);
+ it.shown=Date.now()+3000;
+ setTimeout(render,3100);
+}
+function toggleSel(it){
+ var i=sel.indexOf(it);
+ if(i>=0)sel.splice(i,1);else{sel.push(it);if(sel.length>2)sel.shift()}
+}
+function onItem(it){
+ if(over)return;
+ hearItem(it);toggleSel(it);
+ msgText=it.sour?'Ugh. That one sounds sour.':'Heard it. Remember it, or jot it down.';
+ render();
+}
+function onSlot(i){
+ if(over)return;
+ var it=slots[i];if(!it)return;
+ hearItem(it);slots[i]=null;sel=[];
+ msgText='Taken back out to the bench.';
+ render();
+}
+function join(){
+ if(over||sel.length!==2)return;
+ var a=sel[0],b=sel[1];
+ var sour=a.sour||b.sour||a.mats.some(function(m){return b.mats.indexOf(m)>=0});
+ var n=mkItem(a.name.split(' ')[0].slice(0,5)+'+'+b.name.split(' ')[0].slice(0,5),a.mats[0],(a.note+b.note)%6);
+ n.mats=a.mats.concat(b.mats);n.sour=sour;n.parents=[a,b];
+ if(a.tag)tags--;if(b.tag)tags--;
+ a.tag=false;b.tag=false;
+ items.splice(items.indexOf(a),1);items.splice(items.indexOf(b),1);items.push(n);
+ tone(a.note,a.mats[0],a.sour,0,0.14);tone(b.note,b.mats[0],b.sour,0,0.14);
+ tone(n.note,n.mats[0],n.sour,0.45,0.22);
+ n.shown=Date.now()+3000;setTimeout(render,3100);
+ sel=[n];
+ msgText=sour?'Same stuff on same stuff: it came out sour. Pull apart to undo.':'A clean new sound. Its note is a blend of the two.';
+ render();
+}
+function split(){
+ if(over||sel.length!==1)return;
+ var n=sel[0];
+ if(!n.parents){msgText='That one is whole already.';render();return}
+ if(slots.indexOf(n)>=0)return;
+ if(n.tag)tags--;
+ items.splice(items.indexOf(n),1);
+ n.parents.forEach(function(p){items.push(p)});
+ sel=[];tone(n.parents[0].note,n.parents[0].mats[0],false,0,0.14);tone(n.parents[1].note,n.parents[1].mats[0],false,0.2,0.14);
+ msgText='Pulled apart. Both pieces are back, as good as before.';
+ render();
+}
+function into(){
+ if(over||sel.length!==1)return;
+ var i=slots.indexOf(null);if(i<0){msgText='The box is full.';render();return}
+ slots[i]=sel[0];sel=[];
+ msgText='Slot '+(i+1)+' filled.';render();
+}
+function jot(){
+ if(over||sel.length!==1)return;
+ var it=sel[0];
+ if(it.tag){it.tag=false;tags--;msgText='Rubbed out.'}
+ else if(tags>=3){msgText='The notebook is full. Tap a jotted one and rub it out first.'}
+ else{it.tag=true;tags++;msgText='Jotted. The note stays on it.'}
+ render();
+}
+function hear(){
+ if(over)return;
+ if(listens<=0){msgText='The hum is used up. Trust your head.';render();return}
+ audio();listens--;
+ for(var i=0;i<4;i++){(function(i){
+  tone(tune[i],'glass',false,i*0.55,0.22);
+  setTimeout(function(){humming=i;render()},i*550);
+ })(i)}
+ setTimeout(function(){humming=-1;render()},4*550+400);
+ msgText='Listen. Four notes, in order.';
+ render();
+}
+function wind(){
+ if(over||slots.indexOf(null)>=0)return;
+ audio();
+ var right=0;
+ slots.forEach(function(it,i){
+  tone(it.note,it.mats[0],it.sour,i*0.5,0.2);
+  if(!it.sour&&it.note===tune[i])right++;
+ });
+ if(right===4){
+  won=true;over=true;
+  setTimeout(function(){[0,2,4,5,4,2,0].forEach(function(n,k){tone(n,'glass',false,k*0.18,0.2)})},2200);
+  msgText='The tune is whole. The guest tips its tall hat and steps back out of the room. You win!';
+ }else if(!rehearsed){
+  rehearsed=true;
+  msgText='Rehearsal wind, free. '+right+' of 4 slots sang the right note.';
+ }else{
+  step++;
+  if(step>=5){over=true;msgText='The tall guest takes the box with it. Only '+right+' of 4 were right. Try a new box.'}
+  else msgText=right+' of 4 right. The tall guest leans closer ('+step+'/5).';
+ }
+ $('again').hidden=!over;
+ render();
+}
+function chipEl(it){
+ var c=document.createElement('span');c.className='chip';
+ if(chipOn(it)){c.textContent=SYM[it.note];c.style.background=COL[it.note];c.style.color=it.note===2?'#2b1b17':'#fff'}
+ else c.textContent='?';
+ return c;
+}
+function mkBtn(it,cls,fn){
+ var b=document.createElement('button');
+ b.className=cls+' m-'+it.mats[0]+(sel.indexOf(it)>=0?' sel':'')+(it.tag?' tg':'');
+ var n=document.createElement('span');n.className='nm';n.textContent=it.name;
+ b.appendChild(chipEl(it));b.appendChild(n);
+ var s=document.createElement('span');s.className='nm';s.textContent=it.mats.length>1?'mixed'+(it.sour?' (sour)':''):it.mats[0];
+ b.appendChild(s);
+ b.addEventListener('click',fn);
+ return b;
+}
+function render(){
+ var bench=$('bench');bench.textContent='';
+ var list=benchItems();
+ list.forEach(function(it,i){
+  var b=mkBtn(it,'item',function(){onItem(it)});
+  b.setAttribute('aria-label',(i+1)+': '+it.name+', '+it.mats.join(' and '));
+  bench.appendChild(b);
+ });
+ var sl=$('slots');sl.textContent='';
+ slots.forEach(function(it,i){
+  var b;
+  if(it){b=mkBtn(it,'item slot',function(){onSlot(i)})}
+  else{b=document.createElement('button');b.className='item slot empty';b.disabled=true;b.textContent='slot '+(i+1)}
+  sl.appendChild(b);
+ });
+ var td=$('tdots');td.textContent='';
+ for(var i=0;i<4;i++){
+  var d=document.createElement('span');d.className='tdot';
+  if(humming===i){d.textContent=SYM[tune[i]];d.style.background=COL[tune[i]];d.style.color=tune[i]===2?'#2b1b17':'#fff'}
+  else d.textContent='?';
+  td.appendChild(d);
+ }
+ $('pips').textContent=new Array(listens+1).join('♪')||'none';
+ $('tagsinfo').textContent='Jots '+tags+'/3';
+ $('guestinfo').textContent=rehearsed?'Leans '+step+'/5':'Free rehearsal';
+ var one=sel.length===1;
+ $('join').disabled=over||sel.length!==2;
+ $('split').disabled=over||!(one&&sel[0].parents&&slots.indexOf(sel[0])<0);
+ $('into').disabled=over||!(one&&slots.indexOf(null)>=0&&slots.indexOf(sel[0])<0);
+ $('jot').disabled=over||!one;
+ $('wind').disabled=over||slots.indexOf(null)>=0;
+ $('hear').disabled=over||listens<=0;
+ $('msg').textContent=msgText;
+ $('again').hidden=!over;
+}
+function draw(){
+ var t=performance.now()/1000;
+ g.fillStyle='#8fd3ff';g.fillRect(0,0,360,170);
+ g.fillStyle='#7ed957';g.fillRect(0,125,360,45);
+ g.strokeStyle='#2b1b17';g.lineWidth=4;g.beginPath();g.moveTo(0,125);g.lineTo(360,125);g.stroke();
+ var bc=['#e63946','#ffd60a','#2f6fed','#2bb24c'];
+ for(var i=0;i<9;i++){
+  var x=i*42+10,sw=Math.sin(t*2+i+step)*(2+step*2);
+  g.fillStyle=bc[i%4];g.beginPath();g.moveTo(x-16,0);g.lineTo(x+16,0);g.lineTo(x+sw,28+step*2);g.closePath();g.fill();g.stroke();
+ }
+ spin+=0.01;if(spin>0.04)spin*=0.96;
+ var cx=150,cy=100;
+ g.fillStyle='#ff8c1a';g.beginPath();g.rect(cx-70,cy,140,34);g.fill();g.stroke();
+ g.fillStyle='#ffd60a';g.beginPath();g.rect(cx-52,cy-34,104,38);g.fill();g.stroke();
+ for(i=0;i<8;i++){
+  var a=(spin*3+i*Math.PI/4)%(Math.PI*2),px=cx+Math.sin(a)*44;
+  if(Math.cos(a)>0){g.fillStyle=COL[i%6];g.beginPath();g.arc(px,cy-15+(i%3)*6,5,0,7);g.fill();g.stroke()}
+ }
+ g.fillStyle='#e63946';g.beginPath();g.arc(cx+82,cy+10,9,0,7);g.fill();g.stroke();
+ for(i=pulses.length-1;i>=0;i--){
+  var p=pulses[i];p.r+=2.4;p.life-=0.02;
+  if(p.life<=0){pulses.splice(i,1);continue}
+  g.globalAlpha=p.life;g.strokeStyle=p.sour?'#2b1b17':p.col;g.lineWidth=p.sour?3:8;
+  g.beginPath();
+  if(p.sour){for(var k=0;k<=12;k++){var aa=k/12*Math.PI*2,rr=p.r*(1+(k%2?0.18:-0.1));g.lineTo(p.x+Math.cos(aa)*rr,p.y+Math.sin(aa)*rr)}g.closePath()}
+  else g.arc(p.x,p.y,p.r,0,7);
+  g.stroke();g.globalAlpha=1;
+ }
+ g.strokeStyle='#2b1b17';g.lineWidth=4;
+ var gx=345-step*22+Math.sin(t)*3,gh=90+step*12;
+ if(won)gx=420;
+ g.fillStyle='#7b2fbf';g.beginPath();g.moveTo(gx-18,170);g.lineTo(gx-10,170-gh);g.lineTo(gx+10,170-gh);g.lineTo(gx+18,170);g.closePath();g.fill();g.stroke();
+ var eyes=1+step;
+ for(i=0;i<eyes&&i<6;i++){
+  var ey=170-gh+10+i*13,ex=gx+(i%2?4:-4);
+  g.fillStyle='#fff';g.beginPath();g.arc(ex,ey,5,0,7);g.fill();g.lineWidth=2;g.stroke();
+  g.fillStyle='#2b1b17';g.beginPath();g.arc(ex-1.5+Math.sin(t+i),ey,2,0,7);g.fill();g.lineWidth=4;
+ }
+ requestAnimationFrame(draw);
+}
+$('join').addEventListener('click',function(){audio();join()});
+$('split').addEventListener('click',function(){audio();split()});
+$('into').addEventListener('click',function(){audio();into()});
+$('jot').addEventListener('click',function(){audio();jot()});
+$('hear').addEventListener('click',hear);
+$('wind').addEventListener('click',wind);
+$('again').addEventListener('click',function(){audio();setup()});
+document.addEventListener('keydown',function(e){
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ var n=parseInt(e.key,10);
+ if(n>=1&&n<=8){var l=benchItems();if(l[n-1]){onItem(l[n-1]);e.preventDefault()}}
+});
+window.__tenx={
+ progress:function(){
+  if(won)return 1;
+  var r=0;
+  slots.forEach(function(it,i){if(it&&!it.sour&&it.note===tune[i])r++});
+  return Math.min(0.95,r/4*0.95);
+ },
+ ended:function(){return won?'won':(over?'lost':null)}
+};
+document.title="Tinker Tilly's Wrong-Note Music Box";
+setup();
+draw();
+})();
+</script>
+</body>
+</html>

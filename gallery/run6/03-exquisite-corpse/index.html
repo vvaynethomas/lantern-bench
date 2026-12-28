@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squall Sorries: the pass-around apology sleepover</title>
+<style>
+:root{--ink:#2a1450;--bg:#ff5fa2;--d:#3ec6ff;--l:#ff7a3d;--s:#ffe135;--f:#7be26a;--p0:#b48cff;--p1:#5ff0d0;--p2:#ff9bd0;--p3:#ffd35f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,"Trebuchet MS",Verdana,sans-serif;font-weight:700;min-height:100vh;padding:14px 12px 18px;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.stk{background:#fff;background:var(--c,#fff);border:5px solid #fff;border-radius:20px;box-shadow:0 0 0 2px rgba(42,20,80,.12),3px 6px 0 rgba(42,20,80,.35);padding:10px 14px;min-width:0}
+h1{margin:0;font-size:clamp(24px,7vw,40px);line-height:1;transform:rotate(-1.5deg);display:inline-block;--c:#ffe135}
+h2{margin:0 0 6px;font-size:18px}
+p{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>*{min-width:0}
+button{font:inherit;color:var(--ink);cursor:pointer;background:#fff;border:5px solid #fff;border-radius:16px;box-shadow:0 0 0 2px rgba(42,20,80,.12),2px 5px 0 rgba(42,20,80,.35);padding:10px 14px;background:var(--c,#fff);text-align:left}
+button:hover{transform:translate(-1px,-2px) rotate(-1deg)}
+button:active{transform:translate(2px,3px);box-shadow:0 0 0 2px rgba(42,20,80,.12),0 1px 0 rgba(42,20,80,.35)}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.big{font-size:20px;--c:#7be26a;text-align:center}
+.m-d{--c:var(--d)}.m-l{--c:var(--l)}.m-s{--c:var(--s)}.m-f{--c:var(--f)}
+.p0{--c:var(--p0)}.p1{--c:var(--p1)}.p2{--c:var(--p2)}.p3{--c:var(--p3)}
+.tag{display:inline-block;border:3px solid #fff;border-radius:999px;padding:2px 10px;font-size:13px;background:var(--c,#fff);box-shadow:1px 2px 0 rgba(42,20,80,.35)}
+.meter{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:6px}
+.seg{height:22px;border-radius:7px;background:#fff;opacity:.55}
+.seg.on{opacity:1;background:#3ec6ff}
+.seg.on.hi{background:#ffe135}
+.seg.on.top{background:#ff3b3b}
+.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{font-size:17px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.card small{font-size:13px}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.item{--c:#fff;font-size:15px}
+.item b{display:block}
+.score{display:flex;flex-wrap:wrap;gap:8px}
+.score .stk{padding:4px 10px;font-size:14px}
+.score .on{transform:rotate(-2deg) scale(1.06)}
+.msg{--c:#fff;min-height:44px}
+.shake{animation:sh .5s}
+@keyframes sh{0%,100%{transform:none}20%{transform:translateX(-9px) rotate(-1deg)}40%{transform:translateX(9px) rotate(1deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.fold{display:block;margin:6px 0}
+.fold .tag{margin-right:6px}
+details{font-size:14px}
+summary{cursor:pointer}
+footer{margin:16px auto 0;max-width:720px;font-size:12px;text-align:center;background:#fff;border-radius:12px;padding:6px 10px}
+.pills button{padding:8px 16px;text-align:center}
+.pills button.sel{--c:#ffe135;transform:rotate(-3deg)}
+.mystery{--c:#fff;font-size:18px}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}button:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<footer>Seed TX-AN-APOLOGY-F · transformation: exquisite corpse · mechanic: sacrifice for power</footer>
+<script>
+(function(){
+document.title='Squall Sorries: the pass-around apology sleepover';
+var app=document.getElementById('app');
+var MOODS={d:'Damp 💧',l:'Loud 📣',s:'Sticky 🍯',f:'Fluffy ☁️'};
+var MK=['d','l','s','f'];
+var PREF=["I'm so sorry I","It's only that","and so","To make up, I'll"];
+var F=[
+[["flooded the hat shop","d",2],["yodelled at the bins","l",1],["glued your slippers to the sky","s",3],["napped inside your washing","f",1],["drowned your sandwich","d",1],["honked at the vicar","l",2],["sat in the jam","s",2],["knitted a puddle","f",3]],
+[["the clouds were weeping on me","d",2],["thunder dared me","l",3],["the wind was thick with syrup","s",1],["a fog tucked me in like a duvet","f",2],["the drizzle whispered gossip","d",1],["hail applauded far too loudly","l",1],["humid air made me gluey","s",3],["a breeze tickled my ears","f",2]],
+[["your garden became a lake","d",2],["the cat joined a choir","l",2],["the cake went everywhere","s",1],["everyone got very woolly","f",3],["the stairs went slippery","d",3],["the walls shook with gossip","l",1],["the dog stuck to the lamppost","s",2],["the whole street yawned","f",1]],
+[["bring you a dry sock","d",1],["sing a lullaby very loudly","l",3],["bake you a honey crumpet","s",2],["knit the storm a scarf","f",2],["mop the entire sky","d",3],["shout sorry into a bucket","l",2],["deliver a jar of treacle","s",1],["tuck you in with a cloud","f",3]]
+];
+var ITEMS={
+mug:{n:'Smash the mug',e:'☕',d:'+3 points on this card',c:2},
+cushion:{n:'Rip the cushion',e:'🛋️',d:'+2 points on this card',c:1},
+slipper:{n:'Fling a slipper',e:'🥿',d:'Fresh hand of cards',c:1},
+plant:{n:'Shred the fern',e:'🌿',d:'Read the whole last card',c:1},
+lamp:{n:'Pop the lamp',e:'💡',d:'Counts as a mood match',c:2}
+};
+var NAMES=[['Nan','👵'],['Pickle the cat','🐈'],['Biscuit the dog','🐕'],['Little Gus','👶']];
+var LIMIT=12,APS=3;
+var S={n:3,phase:'setup'};
+
+function h(tag,cls,txt,par){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+function newGame(){
+  S.players=[];
+  for(var i=0;i<S.n;i++)S.players.push({name:NAMES[i][0],em:NAMES[i][1],total:0,items:shuffle(Object.keys(ITEMS)).slice(0,3)});
+  S.ap=0;S.fold=0;S.doom=0;S.folds=[];S.prev=null;S.msg='';S.history=[];
+  startTurn();S.phase='cover';render();
+}
+function startTurn(){
+  S.cur=(S.ap+S.fold)%S.n;
+  S.hand=shuffle(F[S.fold]).slice(0,3);
+  S.used=false;S.bonus=0;S.wild=false;S.peek=false;
+  S.weather=pick(MK);
+}
+function dealNew(){
+  var old=S.hand.map(function(c){return c[0]});
+  S.hand=shuffle(F[S.fold].filter(function(c){return old.indexOf(c[0])<0})).slice(0,3);
+}
+function sacrifice(key){
+  if(S.phase!=='turn'||S.used)return;
+  var P=S.players[S.cur],it=ITEMS[key];
+  var ix=P.items.indexOf(key);if(ix<0)return;
+  P.items.splice(ix,1);S.used=true;S.doom+=it.c;
+  if(key==='mug')S.bonus+=3;
+  if(key==='cushion')S.bonus+=2;
+  if(key==='slipper')dealNew();
+  if(key==='plant')S.peek=true;
+  if(key==='lamp')S.wild=true;
+  S.msg=it.e+' '+it.n+'! It cost the house '+it.c+' storm.';
+  var storm=false;
+  if(S.doom>=LIMIT){
+    storm=true;P.total=Math.max(0,P.total-5);S.doom=3;
+    S.msg='⛈️ THE STORM BREAKS. '+P.name+' takes the blame and loses 5 points. The sky calms a bit.';
+  }
+  render();
+  if(storm){app.classList.remove('shake');void app.offsetWidth;app.classList.add('shake')}
+}
+function play(i){
+  if(S.phase!=='turn'||!S.hand[i])return;
+  var c=S.hand[i],P=S.players[S.cur];
+  var gain=c[2]+S.bonus,notes=[];
+  if(S.bonus)notes.push('sacrifice +'+S.bonus);
+  var match=S.prev&&(S.wild||S.prev.mood===c[1]);
+  if(match){gain+=2;notes.push('mood match +2')}
+  if(c[1]===S.weather){gain+=1;notes.push('sky likes it +1')}
+  P.total+=gain;
+  S.folds.push({p:S.cur,text:c[0],mood:c[1],gain:gain});
+  S.prev={mood:c[1],text:c[0]};
+  S.msg=P.name+' scored +'+gain+(notes.length?' ('+notes.join(', ')+')':'')+'.';
+  S.fold++;
+  if(S.fold>=4){S.phase='reveal'}
+  else{startTurn();S.phase='cover'}
+  render();
+}
+function nextApology(){
+  S.history.push(S.folds);
+  S.ap++;S.fold=0;S.folds=[];S.prev=null;
+  S.doom=Math.max(0,S.doom-3);
+  if(S.ap>=APS){S.phase='end'}
+  else{startTurn();S.phase='cover';S.msg='The sky calms: storm −3.'}
+  render();
+}
+
+function header(){
+  var t=h('div','row',null,app);
+  h('h1','stk','Squall Sorries',t);
+}
+function meter(){
+  var b=h('div','stk',null,app);
+  var top=h('div','row',null,b);
+  h('b',null,'Storm '+S.doom+' / '+LIMIT,top);
+  h('span','tag','Apology '+Math.min(S.ap+1,APS)+' of '+APS,top);
+  var m=h('div','meter',null,b);
+  for(var i=0;i<LIMIT;i++){h('div','seg'+(i<S.doom?' on':'')+(i>=7?' hi':'')+(i>=10?' top':''),null,m)}
+}
+function board(){
+  var b=h('div','score',null,app);
+  S.players.forEach(function(p,i){
+    h('div','stk p'+i+((S.phase==='turn'||S.phase==='cover')&&i===S.cur?' on':''),p.em+' '+p.name.split(' ')[0]+': '+p.total,b);
+  });
+}
+function renderSetup(){
+  header();
+  var b=h('div','stk',null,app);
+  h('p',null,'Pass the phone around and finish one dreadful apology together, seeing only the mood of the last bit.',b);
+  h('p',null,'Smash your own stuff for a boost, but the storm is listening.',b);
+  var r=h('div','row pills',null,b);
+  h('span',null,'Players:',r);
+  [2,3,4].forEach(function(n){
+    var x=h('button',S.n===n?'sel':'',String(n),r);
+    x.addEventListener('click',function(){S.n=n;render()});
+  });
+  var go=h('button','big','Start apologising',app);
+  go.addEventListener('click',newGame);
+  go.id='focus';
+  var d=h('details','stk',null,app);
+  h('summary',null,'How it works',d);
+  h('p',null,'Each apology has 4 folds. Whoever is up picks one of 3 cards to write the next bit. You never see the earlier text, only the previous card’s mood (Damp, Loud, Sticky, Fluffy).',d);
+  h('p',null,'Points: card value, +2 if your mood matches the previous one, +1 if it matches the sky. Once per turn you may destroy one of your own household things for a perk, but each one raises the shared storm. If the storm hits 12, whoever tipped it loses 5 points. The storm drops 3 after every apology. Most points after 3 apologies wins.',d);
+}
+function renderCover(){
+  meter();board();
+  var P=S.players[S.cur];
+  var b=h('div','stk p'+S.cur,null,app);
+  if(S.msg)h('p',null,S.msg,b);
+  h('h2',null,'Pass to '+P.em+' '+P.name,b);
+  h('p',null,'Everyone else look away from the screen!',b);
+  var go=h('button','big','I’m '+P.name.split(' ')[0]+', show me',app);
+  go.id='focus';
+  go.addEventListener('click',function(){S.phase='turn';S.msg='';render()});
+}
+function renderTurn(){
+  meter();board();
+  var P=S.players[S.cur];
+  var info=h('div','stk p'+S.cur,null,app);
+  var r=h('div','row',null,info);
+  h('b',null,P.em+' '+P.name+', fold '+(S.fold+1)+' of 4',r);
+  h('span','tag m-'+S.weather,'Sky is in a '+MOODS[S.weather]+' mood',r);
+  var seen=h('div','stk mystery',null,app);
+  if(S.fold===0){h('p',null,'You open the apology. Nothing to match yet.',seen)}
+  else if(S.peek){
+    h('p',null,'Last bit (peeked): “'+S.prev.text+'”',seen);
+  }else{
+    h('span',null,'All you can see of the last bit: ',seen);
+    h('span','tag m-'+S.prev.mood,MOODS[S.prev.mood],seen);
+  }
+  h('p',null,PREF[S.fold]+' …',seen);
+  var hand=h('div','hand',null,app);
+  S.hand.forEach(function(c,i){
+    var b=h('button','card m-'+c[1],null,hand);
+    h('span',null,(i+1)+'. '+PREF[S.fold]+' '+c[0],b);
+    h('small',null,MOODS[c[1]]+' · worth '+c[2]+(S.bonus?' +'+S.bonus:''),b);
+    b.addEventListener('click',function(){play(i)});
+  });
+  var it=h('div','stk',null,app);
+  h('h2',null,S.used?'You already wrecked something this turn':'Wreck one of your own things? (optional)',it);
+  var grid=h('div','items',null,it);
+  if(!P.items.length)h('p',null,'Nothing left to sacrifice. Play it straight!',it);
+  P.items.forEach(function(k){
+    var d=ITEMS[k];
+    var b=h('button','item',null,grid);
+    h('b',null,d.e+' '+d.n,b);
+    h('span',null,d.d+' · storm +'+d.c,b);
+    b.disabled=S.used;
+    b.addEventListener('click',function(){sacrifice(k)});
+  });
+  h('div','stk msg',S.msg||'Pick a card (keys 1–3) or wreck something first.',app);
+}
+function renderReveal(){
+  meter();board();
+  var b=h('div','stk',null,app);
+  h('h2',null,'The full apology, read aloud!',b);
+  S.folds.forEach(function(f,i){
+    var l=h('span','fold',null,b);
+    h('span','tag p'+f.p,S.players[f.p].em+' +'+f.gain,l);
+    var t=h('span','tag m-'+f.mood,PREF[i]+' '+f.text+(i<3?'':'.'),l);
+  });
+  h('p',null,S.msg,b);
+  var go=h('button','big',S.ap+1>=APS?'See who’s forgiven':'Next apology',app);
+  go.id='focus';
+  go.addEventListener('click',nextApology);
+}
+function renderEnd(){
+  header();
+  var rank=S.players.map(function(p,i){return {p:p,i:i}}).sort(function(a,b){return b.p.total-a.p.total});
+  var b=h('div','stk',null,app);
+  var tie=rank.length>1&&rank[0].p.total===rank[1].p.total;
+  h('h2',null,tie?'A tie! Everyone is forgiven.':rank[0].p.em+' '+rank[0].p.name+' is the most forgiven!',b);
+  rank.forEach(function(r){h('p','stk p'+r.i,r.p.em+' '+r.p.name+': '+r.p.total+' points · '+r.p.items.length+' things left unbroken',b)});
+  h('p',null,'Tip: the winner was probably the one who read the sky and wrecked just enough.',b);
+  var go=h('button','big','Apologise again',app);
+  go.id='focus';
+  go.addEventListener('click',function(){S.phase='setup';render()});
+}
+function render(){
+  app.textContent='';
+  if(S.phase==='setup')renderSetup();
+  else if(S.phase==='cover')renderCover();
+  else if(S.phase==='turn')renderTurn();
+  else if(S.phase==='reveal')renderReveal();
+  else renderEnd();
+  var f=document.getElementById('focus');
+  if(f&&S.phase!=='setup')f.focus({preventScroll:true});
+}
+document.addEventListener('keydown',function(e){
+  if(S.phase==='turn'&&e.key>='1'&&e.key<='3'){play(+e.key-1)}
+});
+render();
+})();
+</script>
+</body>
+</html>

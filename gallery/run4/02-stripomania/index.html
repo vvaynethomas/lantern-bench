@@ -1,0 +1,140 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Watching Coast</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7efd9;color:#173d60;font-family:Georgia,serif;text-align:center}
+main{width:min(94%,660px,82vh);margin:auto;padding:clamp(14px,3vh,34px) 0 12px}
+small,footer,.status,button{font: bold 12px 'Courier New',monospace;letter-spacing:1px}
+small{color:#b53d25;letter-spacing:3px}
+h1{font-size:clamp(32px,min(7vh,8.8vw),58px);font-weight:normal;letter-spacing:-.055em;margin:5px 0 12px}
+.status{display:flex;align-items:center;justify-content:space-between;border-top:2px solid;padding:11px 0;text-transform:uppercase}
+#board{border:4px solid;background:#173d60;box-shadow:0 5px 0 #c8bda1}
+.row{display:flex;align-items:stretch;position:relative;border-bottom:1px solid #173d60;background:#f7efd9}
+.row:last-child{border:0}
+.window{position:relative;width:86%;aspect-ratio:600/80;touch-action:none;cursor:ew-resize;overflow:hidden;user-select:none}
+.window svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button{color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.row button{width:7%;padding:0;font:26px Georgia;background:#efe3c4}
+.row button:hover{background:#ffcf75}
+.done button{background:#173d60;color:#ffce78;cursor:default;font-size:16px}
+.done .window{cursor:default}
+:focus-visible{outline:3px solid #ffad28;outline-offset:-3px;z-index:1}
+#message{margin:20px auto 10px;font-size:clamp(16px,2.5vh,20px);line-height:1.35;max-width:30em}
+#next{background:#b93f29;color:white;padding:13px 22px;text-transform:uppercase}
+footer{font-weight:normal;font-size:11px;letter-spacing:0;margin:20px 0 6px}
+@media(max-width:480px){main{width:96%}.status{font-size:11px}.row button{width:9%}.window{width:82%}footer{font-size:10px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs><g id="scene"></g></defs></svg>
+<main>
+<small>THE ORACLE OF THE TIDES</small>
+<h1>The Watching Coast</h1>
+<div class="status"><span id="place"></span><span id="count" aria-live="polite"></span></div>
+<div id="board"></div>
+<div id="message" role="status"></div>
+<button hidden id="next"></button>
+<footer>Seed TX-A-LIBRARY-WH · transformation: stripomania</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),board=el('board'),next=el('next'),message=el('message');
+const plates=[
+['The Beacon','#f8dda2','#153e60','#e95532','#499a9b',360],
+['The Narrows','#ffd1ad','#482e57','#ce3f57','#9374a0',215],
+['The Last Ferry','#99c9c7','#132f4b','#ffad41','#39768a',315]
+];
+let stage=0,locked,moves,first,rows;
+function draw(){
+const [,sky,ink,fire,sea,x]=plates[stage],cream='#fff1cc';
+const path=(d,c,w)=>'<path d="'+d+'" '+(w?'fill="none" stroke="'+c+'" stroke-width="'+w+'"':'fill="'+c+'"')+'/>';
+const circle=(a,b,r,c)=>'<circle cx="'+a+'" cy="'+b+'" r="'+r+'" fill="'+c+'"/>';
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+let art='<rect width="600" height="560" fill="'+sky+'"/>';
+art+=repeat(48,i=>'<g transform="translate('+x+' 175) rotate('+i*7.5+')">'+path('M-2 -139 L0 -440 L2 -139Z',cream)+'</g>');
+art+=circle(x,175,139,fire);
+art+='<g transform="translate('+x+' 175)">'+path('M-119 0 Q0 -115 119 0 Q0 115 -119 0',ink)+path('M-109 0 Q0 -94 109 0 Q0 94 -109 0',cream)+circle(0,0,46,ink)+circle(0,0,30,sea)+circle(0,0,22,ink)+circle(-10,-12,8,cream);
+art+=repeat(11,i=>{let a=(i-5)*19,b=-57+a*a/245;return path('M'+a+' '+b+' l'+a/9+' -17',ink,4)})+'</g>';
+art+=repeat(6,i=>{let a=stage===1?430+i*24:28+i*27,b=48+(i*43)%103;return path('M'+a+' '+b+' q14 -3 19 8 q6 -14 20 -13',ink,3)});
+art+=path('M0 210 L90 265 137 235 289 345 447 243 475 256 600 160 V390 H0Z',sea);
+art+=path('M0 282 L105 311 135 295 274 367 394 327 430 338 600 232 V400 H0Z',ink);
+art+='<rect y="370" width="600" height="190" fill="'+sea+'"/>';
+art+=repeat(24,i=>path('M'+(x-95+25*Math.sin(i*4))+' '+(373+i*8)+' h'+(180-i*4+28*Math.cos(i*7)),cream,4));
+if(stage===0){
+art+=path('M0 340 L145 326 234 405 0 460Z',ink);
+art+=path('M79 348 L100 172 H140 L163 348Z',ink)+path('M90 334 L106 182 H134 L151 334Z',cream)+path('M101 227 L138 207 143 249 96 273Z',fire);
+art+=path('M87 181 V171 H97 V135 H86 L120 102 154 135 H143 V171 H153 V181Z',ink)+circle(120,151,13,fire)+circle(120,151,7,cream);
+}else if(stage===1){
+art+=path('M0 220 Q120 350 263 306 Q490 294 600 91 V465 L478 420 C476 253 279 325 274 417 L0 465Z',ink);
+art+=path('M302 290 Q398 241 504 320 L461 271 423 187 375 245Z',fire);
+}else{
+art+=path('M82 430 L187 405 206 119 222 408 492 430 445 472 129 472Z',ink);
+art+=path('M195 150 L55 401 186 378Z',cream)+path('M220 153 Q373 244 413 403 L231 378Z',fire)+path('M204 119 l-79 17 78 16Z',fire);
+}
+art+=repeat(7,i=>{let y=447+i*21;return path('M-80 '+y+repeat(9,j=>' q25 '+(-17-11*Math.sin(i+j))+' 47 0 t47 0')+' V600 H-80Z',i%2?sea:ink)});
+art+=repeat(3,i=>path('M'+(35+i*174)+' '+(490+i*21)+' q24 -20 48 0 t48 0',cream,3));
+el('scene').innerHTML=art;
+}
+function finish(){
+let reading=first<3?'You looked to the sky first. You want a sign before you set sail.':first===3?'You went straight to the horizon. You already know which way to go.':'You started with the water. You trust a current more than a map.';
+if(stage===1)reading=moves<26?'You crossed with few adjustments. You know when to leave a good thing alone.':'You tried the crossing from many angles. You like to know the way back.';
+if(stage===2)reading='The final page reads you aloud. “You came to see the far shore. All this time, it was watching for you.”';
+message.textContent=stage===0?'The atlas reads you. “'+reading+'”':stage===1?'The ink shifts. “'+reading+'”':reading;
+next.textContent=stage===2?'Sail again ↻':'Turn the page →';next.hidden=false;next.focus({preventScroll:true});
+}
+function start(){
+draw();board.replaceChildren();locked=moves=0;first=null;rows=[];next.hidden=true;
+el('place').textContent='0'+(stage+1)+' / '+plates[stage][0];
+message.textContent='Slide each strip until the coast lines up. Use the side arrows or your arrow keys.';
+function score(){el('count').textContent=locked+' / 7 aligned'}
+score();
+for(let i=0;i<7;i++){
+let row=document.createElement('div');row.className='row';
+row.innerHTML='<button aria-label="Slide strip '+(i+1)+' left">‹</button><div class="window" tabindex="0" role="group" aria-label="Strip '+(i+1)+', use arrow keys"><svg viewBox="0 '+i*80+' 600 80" preserveAspectRatio="none"><g><use href="#scene" x="-600"/><use href="#scene"/><use href="#scene" x="600"/></g></svg></div><button aria-label="Slide strip '+(i+1)+' right">›</button>';
+board.append(row);
+const [left,win,right]=row.children,g=win.querySelector('g');
+rows.push(win);
+let shift=[[100,-50,150,-100,50,-150,100],[-200,100,-150,250,-100,150,-50],[250,-200,150,-250,200,-100,150]][stage][i],done=false,pointer=null,origin,delta;
+function paint(v){g.setAttribute('transform','translate('+v%600+' 0)')}
+paint(shift);
+function slide(amount){
+if(done||pointer!==null||!amount)return;
+if(first===null)first=i;moves++;
+shift=(shift+amount)%600;paint(shift);
+if(!shift){
+done=true;locked++;score();row.classList.add('done');
+left.textContent=right.textContent='•';left.disabled=right.disabled=true;win.tabIndex=-1;
+win.setAttribute('aria-label','Strip aligned');
+if(locked===7)finish();
+else{
+message.textContent=locked===1?'One in place. The atlas is watching where you look.':'Keep sliding. The ink holds each match.';
+for(let j=1;j<8;j++){let target=rows[(i+j)%7];if(target.tabIndex===0){target.focus({preventScroll:true});break}}
+}
+}
+}
+left.onclick=()=>slide(-50);right.onclick=()=>slide(50);
+row.onkeydown=e=>{
+if(!e.key.startsWith('Arrow'))return;
+e.preventDefault();
+if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+for(let j=1;j<=7;j++){let target=rows[(i+(e.key==='ArrowUp'?-j:j)+7)%7];if(target.tabIndex===0){target.focus();break}}
+}else slide(e.key==='ArrowLeft'?-50:50)
+};
+win.onpointerdown=e=>{
+if(done||pointer!==null||e.button!==0)return;
+pointer=e.pointerId;origin=e.clientX;delta=0;win.setPointerCapture(pointer)
+};
+win.onpointermove=e=>{if(e.pointerId===pointer){delta=(e.clientX-origin)*600/win.clientWidth;paint(shift+delta)}};
+win.onpointerup=e=>{if(e.pointerId!==pointer)return;pointer=null;paint(shift);slide(Math.round(delta/50)*50)};
+win.onlostpointercapture=e=>{if(pointer===e.pointerId){pointer=null;paint(shift)}};
+}
+}
+next.onclick=()=>{stage=(stage+1)%3;start();rows[0].focus()};
+document.addEventListener('keydown',e=>{if(e.target===document.body&&e.key.startsWith('Arrow')){let w=rows.find(r=>r.tabIndex===0);if(w){w.focus();w.parentElement.onkeydown(e)}}});
+start();
+</script>
+</body>
+</html>

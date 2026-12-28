@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Letter Office: Apology Reassembly Desk</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#a98a62;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 3px,transparent 3px 9px);color:#2a2118;font-family:Georgia,"Times New Roman",serif;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:880px;margin:0 auto;padding:14px 12px 30px}
+h1{font:900 clamp(22px,6vw,38px)/1 "Arial Black",Impact,sans-serif;text-transform:uppercase;letter-spacing:1px;margin:6px 0 2px;color:#2a2118}
+.sub{font-style:italic;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pill{font:700 13px "Courier New",monospace;background:#2a2118;color:#f2e6c9;padding:5px 10px;border-radius:2px}
+button.btn{font:700 15px "Courier New",monospace;background:#c8322b;color:#fff;border:2px solid #2a2118;padding:10px 16px;cursor:pointer;box-shadow:3px 3px 0 #2a2118;border-radius:2px;min-height:44px}
+button.btn.alt{background:#f2e6c9;color:#2a2118}
+button.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2118}
+button:focus-visible{outline:3px solid #1b5fd1;outline-offset:2px}
+.card{background:#f6edd6;border:2px solid #2a2118;padding:14px;box-shadow:5px 5px 0 rgba(0,0,0,.35);margin-bottom:14px}
+.env{background:#efe0ba;border:2px dashed #7a5c36;padding:10px 12px;margin-bottom:12px;position:relative}
+.env b{font-family:"Courier New",monospace;text-transform:uppercase;font-size:13px;letter-spacing:1px}
+.env p{margin:6px 0 0}
+.lbl{font:700 12px "Courier New",monospace;text-transform:uppercase;letter-spacing:2px;margin:4px 0 6px;color:#6b4e2a}
+#paper{min-height:120px;background:#fffdf5;background-image:repeating-linear-gradient(transparent 0 33px,#b9c8e0 33px 34px);border:2px solid #2a2118;padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px 4px;align-content:flex-start;position:relative}
+#paper.over{background-color:#fff3c4}
+.hint{color:#8a7a5c;font-style:italic;position:absolute;left:12px;top:10px;pointer-events:none}
+#pile{display:flex;flex-wrap:wrap;gap:10px 8px;padding:8px 2px;min-height:90px}
+.scrap{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border:0;padding:7px 10px;font-size:17px;line-height:1.1;color:#111;background:#fff;box-shadow:1px 2px 3px rgba(0,0,0,.4);max-width:100%}
+.scrap.lifted{opacity:.25}
+.scrap.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:4px 8px 14px rgba(0,0,0,.45);margin:0}
+.f0{background:#fff;font-family:Georgia,serif;transform:rotate(-2deg);clip-path:polygon(0 4%,96% 0,100% 94%,3% 100%)}
+.f1{background:#111;color:#f6edd6;font:700 16px "Courier New",monospace;transform:rotate(1.5deg);clip-path:polygon(2% 0,100% 6%,97% 100%,0 92%)}
+.f2{background:#ffd23f;font:900 18px "Arial Black",Impact,sans-serif;text-transform:uppercase;transform:rotate(-1deg);clip-path:polygon(0 0,100% 5%,98% 96%,4% 100%)}
+.f3{background:#e8d9b0;font:italic 18px "Times New Roman",serif;transform:rotate(2.5deg);clip-path:polygon(3% 3%,100% 0,95% 100%,0 96%)}
+.f4{background:#d9402f;color:#fff;font:700 17px Verdana,sans-serif;transform:rotate(-2.5deg);clip-path:polygon(0 6%,98% 0,100% 100%,5% 94%)}
+.f5{background:#bfe0d4;font:600 17px "Trebuchet MS",sans-serif;transform:rotate(.8deg);clip-path:polygon(1% 0,97% 4%,100% 97%,0 100%)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stamp{position:fixed;inset:0;background:rgba(30,20,10,.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.stamp[hidden]{display:none}
+.slip{background:#f6edd6;border:3px solid #2a2118;max-width:440px;width:100%;padding:18px;box-shadow:8px 8px 0 rgba(0,0,0,.4)}
+.big{font:900 clamp(24px,7vw,34px)/1 "Arial Black",Impact,sans-serif;text-transform:uppercase;border:5px solid;padding:6px 10px;display:inline-block;transform:rotate(-5deg);margin:4px 0 12px;animation:thud .35s ease-out}
+.big.ok{color:#1d7a3a}.big.no{color:#c8322b}
+@keyframes thud{from{transform:rotate(-5deg) scale(2.2);opacity:0}to{transform:rotate(-5deg) scale(1);opacity:1}}
+.slip ul{list-style:none;padding:0;margin:8px 0}
+.slip li{font:14px "Courier New",monospace;padding:3px 0}
+.quote{font-style:italic;border-left:4px solid #c8322b;padding-left:10px;margin:8px 0}
+.sec[hidden]{display:none}
+footer{text-align:center;font:13px "Courier New",monospace;padding:14px 8px;color:#2a2118}
+.read{font-size:16px;margin:8px 0 0;min-height:22px;font-style:italic}
+@media(prefers-reduced-motion:reduce){.big{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Dead Letter Office</h1>
+<p class="sub">Apologies nobody posted. Reassemble them from the scraps.</p>
+
+<div id="start" class="card sec">
+<p>A sack of torn-up apologies has arrived. Each letter has an addressee who is still waiting. Their wish is written on the envelope. Drag scraps from the pile onto the sheet, in whatever order makes new meaning, then post it.</p>
+<p>Drag a scrap, or click it. With the keyboard, press Enter on a scrap to move it, and the left and right arrows to reorder it on the sheet.</p>
+<div class="row"><button class="btn" id="go">Open the sack</button><button class="btn alt" id="snd">Sound: off</button></div>
+<p id="best" class="lbl"></p>
+</div>
+
+<div id="play" class="sec" hidden>
+<div class="bar"><span class="pill" id="prog"></span><span class="pill" id="pts"></span></div>
+<div class="env"><b id="to"></b><p id="clue"></p></div>
+<div class="card">
+<div class="lbl">The sheet (drop scraps here, in order)</div>
+<div id="paper" aria-label="Letter sheet"></div>
+<p class="read" id="read" aria-live="polite"></p>
+<div class="lbl" style="margin-top:12px">The pile</div>
+<div id="pile" aria-label="Pile of scraps"></div>
+<div class="row">
+<button class="btn" id="post">Post it</button>
+<button class="btn alt" id="shuf">Shuffle pile</button>
+<button class="btn alt" id="clr">Clear sheet</button>
+</div>
+</div>
+</div>
+
+<div id="end" class="card sec" hidden>
+<div class="lbl">Sack empty</div>
+<div class="big ok" id="rank"></div>
+<p id="sum"></p>
+<div class="row"><button class="btn" id="again">Another sack</button></div>
+</div>
+</div>
+
+<div class="stamp" id="ov" hidden><div class="slip" role="dialog" aria-modal="true">
+<div class="big" id="verdict"></div>
+<div id="quote" class="quote"></div>
+<ul id="res"></ul>
+<div class="row"><button class="btn" id="ovb"></button></div>
+</div></div>
+
+<footer>Seed TX-A-POSTAL-SER · transformation: cut-up</footer>
+
+<script>
+(function(){
+var LABELS={
+ first:function(c){return 'Opens by addressing them'},
+ has:function(c){return {A:'Admits the wrong',S:'Says sorry',T:'Names the actual thing',W:'Says when',P:'Promises something'}[c]},
+ none:function(c){return c==='X'?'Makes no excuses':'Stays warm (no cold words)'},
+ last:function(c){return 'Closes on a promise'},
+ max:function(n){return 'Short enough to fit ('+n+' scraps or fewer)'}
+};
+var LETTERS=[
+{to:'To Odile, the sister',clue:'Odile still talks about the coat. Start with her name, own it, say what you took, and keep the weather out of it.',
+ checks:[['first','N'],['has','A'],['has','T'],['none','X']],
+ reply:'She wore it to the funeral of the argument. Now she can take it off.',
+ s:[['Odile','N'],['I was wrong','A'],['I took','A'],['your green coat','T'],['sorry','S'],['but it was raining','X'],['you never asked','X'],['anyway','C'],['last winter','W'],['never again','P'],['and','O'],['the','O'],['forgive','S'],['whatever','C']]},
+{to:'To Grandfather Pell',clue:'Pell wrote nothing back for forty years. He would like to know when, that you are sorry, and that you will come. No shrugging, and keep it to seven scraps.',
+ checks:[['has','W'],['has','S'],['has','P'],['none','C'],['max',7]],
+ reply:'He put the kettle on. Twice. Once for you, in case.',
+ s:[['forty years late','W'],['in 1983','W'],['I am sorry','S'],['forgive me','S'],['I will visit','P'],['every spring','P'],['anyway','C'],["it's fine",'C'],['you were stern','X'],['the silence','T'],['I left','A'],['and','O'],['Pell','N'],['I was young','X']]},
+{to:'To Rook, former bassist',clue:'Rook wants the song named, the blame yours, and a promise to end on. Do not explain yourself.',
+ checks:[['has','T'],['has','A'],['last','P'],['none','X']],
+ reply:'Rook replied with a single bass note, held for a very long time.',
+ s:[['the second verse','T'],['I sold','A'],['I stole','A'],['your amp','T'],['I will return it','P'],["I'm sorry",'S'],['you were late too','X'],['not my fault','X'],['whatever','C'],['and','O'],['I promise','P'],['the encore','T'],['so','O']]},
+{to:'To Mrs Ansel, who taught fractions',clue:'Address her first. Say when, name the thing, and say sorry. Under nine scraps, as a ruler would want.',
+ checks:[['first','N'],['has','S'],['has','W'],['has','T'],['max',8]],
+ reply:'She corrected your grammar in red, then drew a small, reluctant star.',
+ s:[['Mrs Ansel','N'],['in 1997','W'],['that Tuesday','W'],['the broken window','T'],['the stolen chalk','T'],['sorry','S'],['so sorry','S'],['I lied','A'],['it was Dennis','X'],['everyone did it','X'],['meh','C'],['never again','P'],['and','O'],['the','O']]},
+{to:'To whoever kept the receipts (you)',clue:'The last letter is to yourself. Admit it, say sorry, promise, name the thing. No excuses, no cold words, and keep it brief: eight scraps at most.',
+ checks:[['has','A'],['has','S'],['has','P'],['has','T'],['none','X'],['none','C'],['max',8]],
+ reply:'The mirror did not say anything. It did, for once, look back.',
+ s:[['I was wrong','A'],['I am sorry','S'],['I will stop','P'],['the 3 a.m. replays','T'],['the unsent drafts','T'],['I was busy','X'],["it's whatever",'C'],['to me','O'],['I kept','A'],['forgive','S'],['tomorrow','P'],['and','O'],['you deserved better','O'],['not my fault','X'],['shrug','C']]}
+];
+var $=function(i){return document.getElementById(i)};
+var cur=0,total=0,attempts=0,paper=[],order=[],scraps=[],locked=false,sound=false,ac=null,drag=null,wasSuccess=false;
+var BEST='deadletter-best';var handledAt=0;
+
+function beep(f,d,t){
+ if(!sound)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ var o=ac.createOscillator(),g=ac.createGain();o.type=t||'square';o.frequency.value=f;
+ g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+ o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}
+}
+function show(id){['start','play','end'].forEach(function(s){$(s).hidden=(s!==id)})}
+function bestGet(){try{return parseInt(localStorage.getItem(BEST)||'0',10)||0}catch(e){return 0}}
+function bestSet(v){try{localStorage.setItem(BEST,String(v))}catch(e){}}
+function refreshBest(){var b=bestGet();$('best').textContent=b?('Best sack so far: '+b+' points'):''}
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+function loadLetter(){
+ var L=LETTERS[cur];
+ scraps=L.s.map(function(x,i){return {id:i,t:x[0],c:x[1],f:(i*7+cur*3)%6}});
+ order=shuffle(scraps.map(function(s){return s.id}));
+ paper=[];attempts=0;locked=false;
+ $('to').textContent=L.to;$('clue').textContent=L.clue;
+ $('prog').textContent='Letter '+(cur+1)+' of '+LETTERS.length;
+ $('pts').textContent=total+' pts';
+ render();
+}
+function scrapEl(s,inPaper){
+ var b=document.createElement('button');
+ b.type='button';b.className='scrap f'+s.f;b.dataset.id=s.id;b.dataset.in=inPaper?'1':'';
+ b.textContent=s.t;
+ b.setAttribute('aria-label',s.t+(inPaper?', on the sheet. Enter returns it, arrows reorder.':', in the pile. Enter moves it to the sheet.'));
+ return b;
+}
+function render(focusId){
+ var p=$('paper'),pl=$('pile');p.innerHTML='';pl.innerHTML='';
+ if(!paper.length){var h=document.createElement('span');h.className='hint';h.textContent='Nothing here yet. Cut something new.';p.appendChild(h)}
+ paper.forEach(function(id){p.appendChild(scrapEl(scraps[id],true))});
+ order.forEach(function(id){if(paper.indexOf(id)<0)pl.appendChild(scrapEl(scraps[id],false))});
+ $('read').textContent=paper.length?paper.map(function(i){return scraps[i].t}).join(' '):'';
+ if(focusId!=null){var f=document.querySelector('.scrap[data-id="'+focusId+'"]');if(f)f.focus()}
+}
+function toggle(id){
+ var i=paper.indexOf(id);
+ if(i>=0)paper.splice(i,1);else paper.push(id);
+ beep(i>=0?300:500,.06);render(id);
+}
+function insertIndex(x,y,skip){
+ var kids=Array.prototype.slice.call($('paper').querySelectorAll('.scrap')).filter(function(k){return +k.dataset.id!==skip});
+ for(var i=0;i<kids.length;i++){
+  var r=kids[i].getBoundingClientRect();
+  if(y<r.top||(y<r.bottom&&x<r.left+r.width/2))return i;
+ }
+ return kids.length;
+}
+function place(id,idx){
+ var i=paper.indexOf(id);if(i>=0)paper.splice(i,1);
+ paper.splice(idx,0,id);beep(520,.06);render(id);
+}
+document.addEventListener('pointerdown',function(e){
+ if(locked||e.button>0)return;
+ var b=e.target.closest&&e.target.closest('.scrap');
+ if(!b||b.classList.contains('ghost'))return;
+ drag={id:+b.dataset.id,x:e.clientX,y:e.clientY,moved:false,el:b,ghost:null,ox:0,oy:0};
+});
+document.addEventListener('pointermove',function(e){
+ if(!drag)return;
+ if(!drag.moved){
+  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<7)return;
+  drag.moved=true;
+  var r=drag.el.getBoundingClientRect();
+  drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;
+  var g=drag.el.cloneNode(true);g.classList.add('ghost');g.removeAttribute('aria-label');
+  g.style.width=r.width+'px';document.body.appendChild(g);drag.ghost=g;
+  drag.el.classList.add('lifted');
+ }
+ drag.ghost.style.left=(e.clientX-drag.ox)+'px';drag.ghost.style.top=(e.clientY-drag.oy)+'px';
+ var over=document.elementFromPoint(e.clientX,e.clientY);
+ $('paper').classList.toggle('over',!!(over&&over.closest('#paper')));
+ e.preventDefault();
+});
+function endDrag(e,cancel){
+ if(!drag)return;
+ var d=drag;drag=null;handledAt=Date.now();
+ $('paper').classList.remove('over');
+ if(d.ghost)d.ghost.remove();
+ if(!d.moved){if(!cancel)toggle(d.id);return}
+ d.el.classList.remove('lifted');
+ if(cancel)return;
+ var over=document.elementFromPoint(e.clientX,e.clientY);
+ if(over&&over.closest('#paper')){place(d.id,insertIndex(e.clientX,e.clientY,d.id))}
+ else{var i=paper.indexOf(d.id);if(i>=0)paper.splice(i,1);beep(300,.06);render(d.id)}
+}
+document.addEventListener('pointerup',function(e){endDrag(e,false)});
+document.addEventListener('pointercancel',function(e){endDrag(e,true)});
+document.addEventListener('keydown',function(e){
+ var b=e.target.closest&&e.target.closest('.scrap');
+ if(!b||locked)return;
+ var id=+b.dataset.id,i=paper.indexOf(id);
+ handledAt=Date.now();
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(id)}
+ else if(i>=0&&(e.key==='ArrowLeft'||e.key==='ArrowUp')&&i>0){e.preventDefault();paper.splice(i,1);paper.splice(i-1,0,id);render(id)}
+ else if(i>=0&&(e.key==='ArrowRight'||e.key==='ArrowDown')&&i<paper.length-1){e.preventDefault();paper.splice(i,1);paper.splice(i+1,0,id);render(id)}
+});
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('.scrap');
+ if(!b)return;
+ e.preventDefault();
+ if(locked||Date.now()-handledAt<500)return;
+ toggle(+b.dataset.id);
+});
+
+function evalCheck(ch,words){
+ var k=ch[0],v=ch[1];
+ if(k==='first')return words.length>0&&words[0].c===v;
+ if(k==='has')return words.some(function(w){return w.c===v});
+ if(k==='none')return !words.some(function(w){return w.c===v});
+ if(k==='last')return words.length>0&&words[words.length-1].c===v;
+ if(k==='max')return words.length>0&&words.length<=v;
+ return false;
+}
+function post(){
+ if(locked)return;
+ var L=LETTERS[cur];
+ if(!paper.length){$('read').textContent='A blank sheet is only a different kind of silence. Add scraps first.';return}
+ var words=paper.map(function(i){return scraps[i]});
+ var results=L.checks.map(function(c){return {ok:evalCheck(c,words),label:LABELS[c[0]](c[1])}});
+ var ok=results.every(function(r){return r.ok});
+ locked=true;
+ $('res').innerHTML='';
+ results.forEach(function(r){var li=document.createElement('li');li.textContent=(r.ok?'[x] ':'[ ] ')+r.label;$('res').appendChild(li)});
+ var v=$('verdict');
+ $('quote').textContent='"'+words.map(function(w){return w.t}).join(' ')+'"';
+ if(ok){
+  var gain=Math.max(20,100-20*attempts)+Math.max(0,8-words.length)*3;
+  total+=gain;wasSuccess=true;
+  v.className='big ok';v.textContent='Delivered';
+  var p=document.createElement('li');p.textContent=L.reply+' (+'+gain+')';p.style.fontFamily='Georgia,serif';p.style.fontStyle='italic';
+  $('res').appendChild(p);
+  $('ovb').textContent=cur<LETTERS.length-1?'Next letter':'Empty the sack';
+  beep(660,.12,'triangle');setTimeout(function(){beep(880,.2,'triangle')},120);
+ }else{
+  attempts++;wasSuccess=false;
+  v.className='big no';v.textContent='Returned to sender';
+  $('ovb').textContent='Re-cut it';
+  beep(150,.25,'sawtooth');
+ }
+ $('pts').textContent=total+' pts';
+ $('ov').hidden=false;$('ovb').focus();
+}
+$('ovb').onclick=function(){
+ $('ov').hidden=true;locked=false;
+ if(wasSuccess){
+  cur++;
+  if(cur>=LETTERS.length){finish()}else loadLetter();
+ }else{var f=document.querySelector('.scrap');if(f)f.focus()}
+};
+function finish(){
+ var b=bestGet(),rec=total>b;if(rec)bestSet(total);
+ var rank=total>=520?'Postmaster of Regret':total>=420?'Senior Sorter':total>=300?'Careful Clerk':'Apprentice Stamper';
+ $('rank').textContent=rank;
+ $('sum').textContent='Five apologies delivered, '+total+' points.'+(rec?' A new best for this desk.':' Best so far: '+Math.max(b,total)+'.')+' The sack is empty, but tomorrow it will not be.';
+ show('end');refreshBest();
+}
+$('post').onclick=post;
+$('shuf').onclick=function(){if(locked)return;shuffle(order);beep(400,.05);render()};
+$('clr').onclick=function(){if(locked)return;paper=[];beep(250,.06);render()};
+$('snd').onclick=function(){sound=!sound;$('snd').textContent='Sound: '+(sound?'on':'off');beep(600,.08)};
+$('go').onclick=function(){cur=0;total=0;show('play');loadLetter();beep(440,.08)};
+$('again').onclick=function(){cur=0;total=0;show('play');loadLetter()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ov').hidden)$('ovb').click()});
+document.title='Dead Letter Office: Apology Reassembly Desk';
+refreshBest();show('start');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{
+  "run": "run5",
+  "prompt": "A lighthouse that keeps other people's dreams awake",
+  "generated": "2026-12-27T20:19:39.083Z",
+  "elapsed_seconds": 160,
+  "built": 10,
+  "passing": 10,
+  "builders": [
+    "claude",
+    "codex"
+  ],
+  "apps": [
+    {
+      "id": "01-cubomania",
+      "title": "Leadlight Walk",
+      "transformation": "cubomania",
+      "mechanic": "maze-rewrite",
+      "pass": true,
+      "path": "01-cubomania/index.html"
+    },
+    {
+      "id": "02-stripomania",
+      "title": "The Velvet Tide",
+      "transformation": "stripomania",
+      "mechanic": "simultaneous-commit",
+      "pass": true,
+      "path": "02-stripomania/index.html"
+    },
+    {
+      "id": "03-exquisite-corpse",
+      "title": "Yawn Hall: Folded Guests",
+      "transformation": "exquisite-corpse",
+      "mechanic": "graph-surgery",
+      "pass": true,
+      "path": "03-exquisite-corpse/index.html"
+    },
+    {
+      "id": "04-cut-up",
+      "title": "Keep Talking, Sea",
+      "transformation": "cut-up",
+      "mechanic": "sound-painting",
+      "pass": true,
+      "path": "04-cut-up/index.html"
+    },
+    {
+      "id": "05-inversion",
+      "title": "Dimwick",
+      "transformation": "inversion",
+      "mechanic": "one-stroke",
+      "pass": true,
+      "path": "05-inversion/index.html"
+    },
+    {
+      "id": "06-language-to-software",
+      "title": "Hushwater Baths",
+      "transformation": "language-to-software",
+      "mechanic": "territory",
+      "pass": true,
+      "path": "06-language-to-software/index.html"
+    },
+    {
+      "id": "07-synaesthesia",
+      "title": "Wick and Comb: a music-box string crossing",
+      "transformation": "synaesthesia",
+      "mechanic": "rope-walk",
+      "pass": true,
+      "path": "07-synaesthesia/index.html"
+    },
+    {
+      "id": "08-bureaucratisation",
+      "title": "The Bureau of Borrowed Hours",
+      "transformation": "bureaucratisation",
+      "mechanic": "gardening-automata",
+      "pass": true,
+      "path": "08-bureaucratisation/index.html"
+    },
+    {
+      "id": "09-liquefaction",
+      "title": "Wickwater: pour the tide into place",
+      "transformation": "liquefaction",
+      "mechanic": "packing",
+      "pass": true,
+      "path": "09-liquefaction/index.html"
+    },
+    {
+      "id": "10-chimera",
+      "title": "The Lucid Shoal",
+      "transformation": "chimera",
+      "mechanic": "swarm-herding",
+      "pass": true,
+      "path": "10-chimera/index.html"
+    }
+  ]
+}

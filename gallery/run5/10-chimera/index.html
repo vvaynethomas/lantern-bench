@@ -1,0 +1,255 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lucid Shoal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7eed8;color:#192f46;font:16px Georgia,serif}
+main{width:min(1060px,95%);margin:auto;padding:20px 0}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:clamp(31px,5vw,60px);margin:0;letter-spacing:-.05em;font-weight:normal}
+small,button,summary,.tag{font:bold 11px/1.4 monospace;letter-spacing:.09em;text-transform:uppercase}
+button{background:transparent;color:inherit;border:1px solid;border-radius:20px;padding:8px 14px;cursor:pointer}
+button:hover,button:focus-visible{background:#ffd18a}
+p{line-height:1.4;margin:9px 0 14px}
+section{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px}
+#sea{width:100%;display:block;aspect-ratio:1;touch-action:none;border-radius:48% 48% 8px 8px / 17% 17% 8px 8px;background:#122748;cursor:crosshair}
+#sea:focus-visible{outline:3px solid #da6846}
+aside{border-top:2px solid;padding-top:12px}
+h2{font-weight:normal;font-size:28px;margin:6px 0}
+#note{color:#984227;min-height:42px;font-style:italic}
+article{display:flex;align-items:center;gap:8px;border-top:1px solid #bcb29c;padding:9px 0;font-size:14px;line-height:1.3}
+article canvas{width:64px;height:64px;background:#193455;border-radius:50%;flex:none}
+strong{display:block;font-size:18px}
+details{border-block:1px solid;margin-top:15px;padding:10px 0}
+summary{cursor:pointer}
+footer{text-align:center;font:11px/1.5 monospace;margin-top:18px}
+#meter{height:6px;background:#ded2b7;margin-top:10px}
+#fill{height:100%;background:#dc6b43;width:0}
+@media(max-width:760px){section{display:block}aside{margin-top:12px}main{max-width:550px;padding-top:9px}p{font-size:15px}#note{min-height:0}h2{font-size:23px}button{padding:7px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>The Lucid Shoal</h1><button id="pause">Pause</button></header>
+<p>Hold to lure the shoal. Follow the sweeping light with two different colors together to hatch a chimera.</p>
+<section>
+<div><canvas id="sea" width="1200" height="1200" tabindex="0" aria-label="Steer with arrow keys, hold space to attract, P to pause"></canvas></div>
+<aside>
+<div class="line"><small id="watch">Watch 01</small><small id="score">0 / 5 hatched</small></div>
+<div id="meter"><div id="fill"></div></div>
+<h2 id="goal">Raise five young</h2>
+<p id="note" aria-live="polite">Each color carries a stranger’s sleeping wish.</p>
+<div class="line"><small>Field notes</small><small id="count">0 forms</small></div>
+<div id="book"></div>
+<details><summary>Keeper’s guide · controls</summary>
+<p>Hold a finger or mouse down, or move with arrows and hold Space. P pauses. Lead the sweep a little. The tower blocks swimmers.</p>
+<p>A bright ring means a wish is awake. A dotted bond grows while two unlike wishes swim close together clockwise in the beam. Stop or leave the light and the bond slowly fades. Resting parents drift away and recover.</p>
+<p>Young join the shoal and can breed. Their borrowed wishes reshape the next sweep. Follow the new light or split the shoal across both rays. Discover six forms.</p>
+</details>
+</aside>
+</section>
+<footer>Seed TX-A-LIGHTHOUSE · transformation: chimera · mechanic: steering a crowd</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),sea=$('sea'),c=sea.getContext('2d'),tau=Math.PI*2,
+cos=Math.cos,sin=Math.sin,dist=Math.hypot,rand=Math.random;
+const types=[
+['Kitefin','Mara wants to fly above her old street.','#ff9277'],
+['Cloverbun','Ivo wants his garden back.','#85e4bc'],
+['Bellwing','Sol hears the lost bells of home.','#c3acff'],
+['Orchard ray','Mara flies through Ivo’s pear trees.','#ffe084'],
+['Chiming comet','Sol’s bells trail a streak of coral.','#ffafd2'],
+['Belfry hare','A garden grows inside each chime.','#91dbff']
+];
+let flock=[],seen=new Set(),angle=-.5,time=0,started=false,paused=false,done=false,held=false,keys=new Set(),x=490,y=220,watch=1,born=0,mode=0,bonds=new Map(),sparks=[],hint=0;
+function oval(g,x,y,w,h,color,a=0){
+g.beginPath();g.ellipse(x,y,w,h,a,0,tau);g.fillStyle=color;g.fill()
+}
+function line(g,pts,color,w=1){
+g.beginPath();for(let i=0;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.strokeStyle=color;g.lineWidth=w;g.stroke()
+}
+function beast(g,k,t,s){
+const col=types[k][2],ink='#142846',cream='#fff3d2';
+g.save();g.scale(s,s);g.lineCap='round';
+for(let side of [-1,1]){
+g.save();g.scale(1,side);
+let flap=.25*sin(t*5+k);
+if([0,3,4].includes(k)){
+oval(g,-11,5,10,4,col,-.6+flap);
+oval(g,-3,8,10,5,cream,-.9+flap);
+oval(g,-4,9,6,3,types[0][2],-.9+flap)
+}
+if([1,3,5].includes(k)){
+oval(g,3,9,11,3.7,types[1][2],-.95+flap);
+oval(g,3,9,7,1,ink,-.95+flap)
+}
+if([2,4,5].includes(k)){
+line(g,[-4,3,-14,7+flap*8,-21,6],cream,1.4);
+oval(g,-21,6,3,3,types[2][2]);
+oval(g,-6,4,6,6,types[2][2])
+}
+g.restore()
+}
+oval(g,0,0,13,8.7,ink);oval(g,1,0,12,7.6,col);
+oval(g,7,-2,2.5,2.5,ink);oval(g,8,-3,.8,.8,cream);
+for(let i=0;i<3;i++)oval(g,-7+i*3,1+sin(i*3+t),1,2,cream);
+g.restore()
+}
+function record(k){
+if(seen.has(k))return;
+seen.add(k);
+let a=document.createElement('article'),pic=document.createElement('canvas'),g=pic.getContext('2d');
+pic.width=pic.height=144;g.translate(80,72);beast(g,k,0,2.8);
+a.append(pic);let d=document.createElement('div');d.innerHTML='<strong>'+types[k][0]+'</strong>'+types[k][1];a.append(d);$('book').prepend(a);
+$('count').textContent=seen.size+' / 6 forms'
+}
+function add(k,a,r){
+flock.push({k,x:r*cos(a),y:r*sin(a),vx:0,vy:0,rest:0,glow:0,id:flock.length,phase:rand()*tau});record(k)
+}
+function reset(){
+flock=[];bonds.clear();sparks=[];mode=born=0;done=paused=held=started=false;keys.clear();angle=-.5;hint=0;
+for(let i=0;i<15;i++)add(i%3,i*tau/15-.7,125+rand()*112);
+$('watch').textContent='Watch '+String(watch).padStart(2,'0');$('pause').textContent='Pause';$('goal').textContent='Raise five young';$('note').textContent='Each color carries a stranger’s sleeping wish.';score(0)
+}
+function score(v){
+$('score').textContent=born+' / 5 hatched';$('fill').style.width=100*v+'%'
+}
+function toggle(){
+if(done){watch++;reset();return}
+paused=!paused;held=false;keys.clear();$('pause').textContent=paused?'Resume':'Pause'
+}
+$('pause').addEventListener('click',toggle);
+function point(e){
+let b=sea.getBoundingClientRect();x=(e.clientX-b.left)*600/b.width;y=(e.clientY-b.top)*600/b.height
+}
+sea.addEventListener('pointerdown',e=>{
+if(paused||done)return;
+sea.setPointerCapture(e.pointerId);sea.focus({preventScroll:true});held=started=true;point(e)
+});
+sea.addEventListener('pointermove',e=>{if(held)point(e)});
+for(let name of ['pointerup','pointercancel','lostpointercapture'])sea.addEventListener(name,()=>held=false);
+window.addEventListener('keydown',e=>{
+if(e.target!==sea&&['BUTTON','SUMMARY'].includes(e.target.tagName)&&e.code==='Space')return;
+if(e.code==='KeyP'&&!e.repeat)toggle();
+if(e.code.startsWith('Arrow')||e.code==='Space'){
+e.preventDefault();if(!paused&&!done){started=true;keys.add(e.code)}
+}
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>{held=false;keys.clear()});
+const pull=()=>held||keys.has('Space'),width=()=>mode===3?.59:.39;
+function lit(p){
+let v=cos(Math.atan2(p.y,p.x)-angle);
+return (mode===4?Math.abs(v):v)>cos(width())
+}
+function hatch(a,b){
+let u=a.k,v=b.k,k=u<3&&v<3?u+v+2:(u+v)%3+3;
+a.rest=b.rest=6;mode=k;born++;bonds.clear();
+let h=Math.atan2(a.y,a.x);add(k,h,dist(a.x,a.y));flock.at(-1).rest=1;
+for(let i=0;i<35;i++)sparks.push({x:a.x,y:a.y,a:rand()*tau,r:40+rand()*90,t:1});
+angle+=Math.PI*.68;
+$('note').textContent=types[k][0]+'! '+['A wider sweep.','Twin rays.','A slower sweep.'][k-3]+' Find the new light.';
+if(born===5){
+done=true;$('goal').textContent='Five wishes awake';$('pause').textContent='Next watch';$('note').textContent=seen.size===6?'All six forms found. The shoal sings till dawn.':'Dawn breaks. Seek the missing forms next watch.'
+}
+}
+function update(dt){
+time+=dt;
+if(!started)return;
+hint+=dt;
+if(hint>8&&!born)$('note').textContent='Aim halfway out along the ray and follow its turn.';
+const move=(n,m)=>210*dt*(Number(keys.has(n))-Number(keys.has(m)));
+x=Math.max(0,Math.min(600,x+move('ArrowRight','ArrowLeft')));y=Math.max(0,Math.min(600,y+move('ArrowDown','ArrowUp')));
+angle+=dt*(mode===5?.18:.31);
+for(let p of flock){
+p.rest=Math.max(0,p.rest-dt);
+let ax=35*cos(time+p.phase),ay=35*sin(time+p.phase);
+for(let q of flock){
+let dx=q.x-p.x,dy=q.y-p.y,d=dist(dx,dy);
+if(d>0&&d<95){
+let f=d<36?-12*(36-d)/d:.19;
+ax+=dx*f;ay+=dy*f
+}}
+let dx=x-300-p.x,dy=y-300-p.y,d=dist(dx,dy)||1;
+if(pull()&&!p.rest){
+let f=Math.min(4,330/d);ax+=dx*f;ay+=dy*f
+}else{
+ax-=p.y*.38;ay+=p.x*.38;
+if(p.rest){ax+=p.x*.7;ay+=p.y*.7}
+}
+p.vx+=(ax-2.35*p.vx)*dt;p.vy+=(ay-2.35*p.vy)*dt;
+p.x+=p.vx*dt;p.y+=p.vy*dt;
+let r=dist(p.x,p.y)||1,limit=Math.max(60,Math.min(268,r));
+if(r!==limit){
+p.x*=limit/r;p.y*=limit/r;
+if(r<60){p.vx-=p.y*dt*3;p.vy+=p.x*dt*3}
+}
+p.glow=Math.min(1,Math.max(0,p.glow+dt*(lit(p)&&!p.rest?1.6:-.9)))
+}
+let best=0;
+outer:for(let a of flock)for(let b of flock){
+if(a.id>=b.id||a.k===b.k||a.rest||b.rest)continue;
+let key=a.id*100+b.id,good=lit(a)&&lit(b)&&(a.x*a.vy-a.y*a.vx+b.x*b.vy-b.y*b.vx)>0.12*(a.x*a.x+a.y*a.y+b.x*b.x+b.y*b.y)&&dist(a.x-b.x,a.y-b.y)<66;
+let v=Math.max(0,(bonds.get(key)||0)+dt*(good?1:-.65));
+if(v>=3.1){hatch(a,b);best=0;break outer}
+if(v)bonds.set(key,v);else bonds.delete(key);
+best=Math.max(best,v)
+}
+score(best/3.1);
+for(let s of sparks){s.t-=dt;s.x+=dt*s.r*cos(s.a);s.y+=dt*s.r*sin(s.a)}
+sparks=sparks.filter(s=>s.t>0)
+}
+const sky=c.createRadialGradient(0,0,10,0,0,320);
+sky.addColorStop(0,'#28586b');sky.addColorStop(1,'#101d40');
+function draw(){
+c.setTransform(2,0,0,2,600,600);c.fillStyle=sky;c.fillRect(-300,-300,600,600);
+for(let i=0;i<290;i++){
+let a=i*78.54,r=50+i*47%344;
+oval(c,r*cos(a),r*sin(a),i%5===0?3:1,.85,'rgba(180,233,229,'+(.28+.16*sin(time+i))+')',a+1.57)
+}
+for(let i=0;i<120;i++){
+let a=i*tau/120,r=i%5?285:278;
+line(c,[r*cos(a),r*sin(a),289*cos(a),289*sin(a)],'#84a5ad',1)
+}
+for(let a of mode===4?[angle,angle+Math.PI]:[angle]){
+c.save();c.rotate(a);let w=width();
+let l=c.createLinearGradient(0,0,300,0);l.addColorStop(0,'#ffec98ed');l.addColorStop(1,'#ffd98840');
+c.fillStyle=l;c.beginPath();c.moveTo(0,0);c.arc(0,0,293,-w,w);c.closePath();c.fill();
+for(let f of [-w,w])line(c,[0,0,293*cos(f),293*sin(f)],'#ffe19a99',1.5);
+c.restore()
+}
+for(let [r,col] of [[49,'#142743'],[42,'#87a4aa'],[37,'#213953'],[31,'#e3694c'],[23,'#fff2c5'],[17,'#243654'],[12,'#ffdb76'],[7,'#fffce1']])oval(c,0,0,r,r,col);
+c.setLineDash([3,5]);
+for(let [key,v] of bonds){
+let a=flock[Math.floor(key/100)],b=flock[key%100];
+line(c,[a.x,a.y,b.x,b.y],'#fff8c6',1+v*2)
+}
+c.setLineDash([]);
+for(let p of flock){
+c.save();c.translate(p.x,p.y);
+if(p.rest)c.globalAlpha=.42;
+else if(p.glow){c.strokeStyle='#fff2ab';c.lineWidth=2;c.beginPath();c.arc(0,0,21,0,tau*p.glow);c.stroke()}
+c.rotate(Math.atan2(p.vy,p.vx));if(p.vx<0)c.scale(1,-1);
+beast(c,p.k,time+p.phase,p.k<3?.91:1.13);c.restore()
+}
+for(let s of sparks)oval(c,s.x,s.y,s.t*3,s.t*3,'#fff3a5');
+if(pull()||keys.size||!started){
+c.beginPath();c.arc(x-300,y-300,18+5*sin(time*5),0,tau);c.strokeStyle='#fff6d3';c.lineWidth=2;c.stroke();oval(c,x-300,y-300,4,4,'#fff6d3')
+}
+if(paused||done){
+c.fillStyle='#112544dc';c.fillRect(-300,-52,600,104);c.fillStyle='#fff1c9';c.textAlign='center';c.font='32px Georgia';c.fillText(done?'Five wishes awake':'Paused',0,-4);c.font='17px monospace';c.fillText(done?'Next watch ↗':'Press P or Resume',0,27)
+}
+}
+reset();
+let last=performance.now();
+function frame(now){
+let dt=Math.min(.04,(now-last)/1000);last=now;
+if(!paused&&!done)update(dt);draw();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guilt Works!</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(#0003 1px,transparent 1.6px) 0 0/7px 7px,#ffdc23;font:bold 16px Arial}
+main{width:min(940px,94%);margin:3vh auto}
+header,.bar,.actions{display:flex;align-items:center;justify-content:space-between}
+h1{font:italic 1000 clamp(34px,9vw,88px)/1 Arial;letter-spacing:-.07em;margin:0 0 14px;transform:rotate(-2deg);color:white;-webkit-text-stroke:.045em black;text-shadow:4px 5px black}
+.counter,#queue{background:black;color:white;padding:10px;text-align:center;font:bold 15px monospace}
+.counter{transform:rotate(3deg);color:#ffdc23}
+article{display:grid;grid-template-columns:36% 1fr;border:5px solid;background:white;box-shadow:6px 6px black}
+aside{position:relative;background:radial-gradient(#002a9477 1.5px,transparent 2px) 0 0/8px 8px,#1469e7;border-right:5px solid;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+#claim{margin:18px 12px 0;background:white;padding:22px 13px;border:4px solid;border-radius:50%;text-align:center;position:relative;transform:rotate(-3deg);font-size:19px;z-index:1}
+#claim:after{content:"";position:absolute;bottom:-13px;right:36%;width:18px;height:22px;background:white;border:solid;border-width:0 4px 4px 0;transform:skewY(40deg)}
+svg{width:100%;display:block}
+section{padding:20px;min-width:0}
+.bar,.label,footer,summary{font:bold 14px monospace;text-transform:uppercase}
+.bar{border-bottom:3px solid;padding-bottom:9px}
+#goal{background:#ffdc23;padding:5px;font-size:18px}
+.press{margin:14px 0;border:4px solid;background:radial-gradient(#0002 1px,transparent 1px) 0 0/5px 5px,#eee;display:flex;justify-content:center;align-items:center;height:88px;position:relative;font:italic 1000 clamp(26px,4vw,42px) Arial;letter-spacing:-.06em}
+#tail{color:#c42123}
+#seal{position:absolute;right:4px;bottom:-9px;border:5px double;color:#bd1111;padding:3px;background:white;transform:rotate(-10deg);font:900 19px monospace}
+#hint{min-height:38px;font-size:15px}
+.label{margin:10px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{cursor:pointer;font:900 17px Arial;color:black;background:white;border:3px solid black;padding:10px 0;box-shadow:3px 3px black;touch-action:manipulation}
+small{display:block;font:bold 13px monospace;margin-top:4px}
+button:hover{background:#fff3a0}
+button:active,button[aria-pressed=true]{transform:translate(3px,3px);box-shadow:none;background:#ffdc23}
+:focus-visible{outline:4px dashed purple;outline-offset:3px}
+button:disabled{background:#ddd;color:#555;text-decoration:line-through;cursor:default}
+.actions{margin-top:21px;gap:12px}
+#stamp{background:#ef322c;color:white;text-shadow:2px 2px black;font:italic 1000 22px Arial;padding:12px;flex:1}
+#stamp.ready{background:#125bcd}
+#meter{font:900 19px monospace}
+details{background:white;border:3px solid;margin-top:17px;padding:10px;line-height:1.45}
+summary{cursor:pointer}
+footer{text-transform:none;text-align:center;margin:16px auto;font-size:12px}
+@media(max-width:740px){
+main{margin:10px auto}
+article{display:block;border-width:4px}
+aside{height:158px;border:0;border-bottom:4px solid;display:block}
+svg{position:absolute;right:-4px;bottom:-27px;width:min(48%,185px)}
+#claim{width:53%;margin:9px 0 0 6px;padding:13px 8px;font-size:14px;border-width:3px}
+#claim:after{right:2%;bottom:8px;width:14px;height:14px;transform:skewX(42deg)}
+#queue{position:absolute;bottom:0;padding:6px;font-size:11px}
+section{padding:11px}
+.counter{font-size:12px;padding:6px}
+.bar,.label{font-size:12px}
+#goal{font-size:15px}
+.press{height:60px;margin:10px 0}
+#hint{font-size:14px;min-height:32px}
+button{font-size:14px;padding:8px 0}
+small{font-size:11px}
+.tiles{gap:6px}
+#meter{font-size:16px}
+#stamp{font-size:18px;padding:9px 0}
+.actions{margin-top:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>GUILT WORKS!</h1><div class="counter">SHIFT <b id="count"></b><br><span id="score"></span> PTS</div></header>
+<article>
+<aside>
+<div id="claim"></div>
+<svg viewBox="0 0 320 330" role="img" aria-label="Sweating cloud foreman in a hard hat at a hydraulic press">
+<defs><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" opacity=".35"/></pattern></defs>
+<g stroke="black" stroke-width="5" stroke-linejoin="round">
+<path fill="#ffdc22" d="M0 185L54 147 8 110 86 117 51 34 124 84 168 4 188 80 279 19 246 102 320 79 264 142 317 188 239 184 255 259 179 214 90 267 98 201 5 242 41 187Z"/>
+<path fill="white" d="M80 202C5 202 9 112 69 112Q74 70 123 84Q178 38 226 102C298 86 305 192 248 195Q223 230 171 204Q115 240 80 202Z"/>
+<path fill="url(#dots)" stroke="none" d="M35 168Q68 197 100 177Q137 213 184 184Q257 200 279 148Q272 192 248 194Q219 227 171 202Q114 238 80 201Q45 199 35 168"/>
+<path fill="#f53632" d="M76 91Q85 28 155 30Q223 29 234 94L248 102Q240 115 68 104L63 95Z M131 82L141 25H173L180 84M77 91H232"/>
+<path d="M89 120L138 133M210 118L165 133M130 180Q147 151 177 178" fill="none" stroke-width="8"/>
+<path d="M115 133v14M184 132v14" stroke-width="13" stroke-linecap="round"/>
+<path fill="#36caff" d="M228 124Q198 163 229 164Q250 161 228 124Z"/>
+<path fill="#aaa" d="M-5 265H325V340H-5Z M38 265L21 207H38L60 265"/>
+<circle cx="28" cy="208" r="17" fill="#f53632"/>
+<path fill="#f53632" d="M99 265V240H146V204H180V240H226V265Z"/>
+<path fill="#ffdc22" d="M0 279H320V311H0Z"/>
+<path stroke-width="17" d="M0 311l25-32m20 32 25-32m20 32 25-32m20 32 25-32m20 32 25-32m20 32 25-32m20 32 25-32m20 32 25-32"/>
+</g></svg>
+<div id="queue"></div>
+</aside>
+<section>
+<div class="bar"><span id="form"></span><span id="carry"></span><span id="goal"></span></div>
+<div class="press"><span id="root"></span><span id="tail"></span><span hidden id="seal">FILED!</span></div>
+<div id="hint" aria-live="polite"></div>
+<div class="label">01 / Cause · dew carries forward</div>
+<div class="tiles" id="causes"></div>
+<div class="label">02 / Remorse · no consecutive repeats</div>
+<div class="tiles" id="ends"></div>
+<div class="actions"><span id="meter"></span><button id="stamp">STAMP IT!</button></div>
+</section>
+</article>
+<details><summary>Shop manual · keys &amp; bonuses</summary>
+Coin eight apologies per shift. Add both fragment values and incoming dew to meet the quota. New dew replaces old dew. Each filing pays 10 points plus 5 per new drop. Changing cause earns 8 extra points. Repeating an ending is legally insincere. A rejected stamp costs 3 points after 20 seconds. Use 1–4 for causes, Q W E R for endings and Enter to stamp or advance.
+</details>
+<footer>Seed TX-AN-APOLOGY-F · transformation: bureaucratisation · mechanic: word forging</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const causes=['SUN','MIST','RAIN','HAIL'],dew=[0,1,2,0],ends=['OOPS','PARD','RUE','SOB'];
+const cases=['flooded the municipal trampoline','sunburned a snowman','fogged up the mirror maze','hailed on the brass band','shrunk the county flag','blew the stripes off a zebra crossing','misted the powdered donuts','rained inside the umbrella museum'];
+const dues=[4,4,6,5,4,6,4,5];
+let n,points,wet,lastA,lastB,a,b,filed,start;
+const buttons=[];
+[...causes,...ends].forEach((s,i)=>{
+ const btn=document.createElement('button');
+ btn.innerHTML=s+' +'+(i<4?i:i-3)+'<small>'+(i<4?'dew +'+dew[i]:'QWER'[i-4])+'</small>';
+ btn.addEventListener('click',()=>choose(i));
+ el(i<4?'causes':'ends').append(btn);buttons.push(btn);
+});
+function reset(){
+ n=points=wet=0;lastA=lastB=-1;start=Date.now();begin();
+}
+function begin(){
+ filed=false;a=b=-1;
+ el('count').textContent=(n+1)+'/8';
+ el('form').textContent='FORM 0'+(n+1);
+ el('claim').textContent='“I '+cases[n]+'!”';
+ el('queue').textContent=n===7?'QUEUE CLOSED':'NEXT CLAIM • '+dues[n+1]+' TEARS';
+ el('carry').textContent='Dew +'+wet;
+ el('goal').textContent=dues[n]+' tears due';
+ el('seal').hidden=true;
+ el('stamp').textContent='STAMP IT!';
+ render();
+}
+function choose(i){
+ if(filed||buttons[i].disabled)return;
+ if(i<4)a=i;else b=i-4;
+ render();
+}
+function total(){return wet+Math.max(a,0)+b+1}
+function reward(){return 10+5*dew[a]+(lastA>=0&&a!==lastA?8:0)}
+function render(){
+ buttons.forEach((btn,i)=>{
+ btn.disabled=filed||(lastB>=0&&i===lastB+4);
+ btn.setAttribute('aria-pressed',String(i<4?i===a:i===b+4));
+ });
+ el('score').textContent=points;
+ el('root').textContent=causes[a]||'____';
+ el('tail').textContent=ends[b]||'____';
+ el('meter').textContent=total()+' / '+dues[n]+' tears';
+ const diff=dues[n]-total(),complete=a>=0&&b>=0;
+ el('stamp').classList.toggle('ready',complete&&!diff);
+ el('hint').textContent=complete?(diff?Math.abs(diff)+(diff>0?' short. Increase':' over. Reduce')+' either fragment.':'Exact! Stamp for '+reward()+' pts • '+dew[a]+' dew produced.') :
+ a<0&&b<0?(n?'Incoming dew counts toward your quota. Change cause for +8 pts.':'Fuse two fragments to pay exactly 4 tears. Rain leaves dew on the next form.') :
+ (diff<0?'Already over quota. Revise the fragment.':'Need +'+diff+' from '+(a<0?'a cause':'remorse')+' or revise.');
+}
+function stamp(){
+ if(filed){if(n===7)reset();else{n++;begin()}return}
+ if(a<0||b<0||total()!==dues[n]){
+ const fee=Date.now()-start>=20000?Math.min(points,3):0;
+ points-=fee;render();
+ el('hint').textContent='REJECTED'+(fee?' −'+fee+' pts':'')+' • '+(a<0||b<0?'Both halves required.':'Revise to exactly '+dues[n]+' tears.');
+ return;
+ }
+ const gain=reward();points+=gain;filed=true;render();
+ lastA=a;lastB=b;wet=dew[a];
+ el('seal').hidden=false;
+ el('stamp').textContent=n===7?'NEW SHIFT':'NEXT FORM →';
+ el('hint').textContent=n===7?'Shift closed • '+points+' pts. All eight grievances officially damp.':'Filed! +'+gain+' pts. Next form inherits '+wet+' dew and bans '+ends[b]+'.';
+ if(n===7)el('claim').textContent='“I regret to report full compliance.”';
+}
+el('stamp').addEventListener('click',stamp);
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ const i='1234qwer'.indexOf(e.key.toLowerCase());
+ if(i>=0){choose(i);el('stamp').focus()}
+ if(e.key==='Enter'&&!e.target.matches('summary,button')){e.preventDefault();stamp()}
+});
+reset();
+</script>
+</body>
+</html>

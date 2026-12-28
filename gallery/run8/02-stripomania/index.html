@@ -1,0 +1,189 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raincheck Bay</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e2f6ff;color:#282545;font: bold 17px "Comic Sans MS","Segoe Print",Arial,sans-serif}
+main{width:min(680px,100%);margin:auto;background:white;padding:14px clamp(12px,4vw,30px);box-shadow:0 0 22px #29599420;min-height:100vh}
+h1,button,.caps,summary{font-family:"Comic Sans MS","Segoe Print",Arial,sans-serif;text-transform:uppercase;font-weight:1000}
+h1{font-size:clamp(30px,7vw,49px);letter-spacing:-2px;text-align:center;margin:0;color:#ec385f;transform:rotate(-2deg);text-shadow:2px 2px #ffda35}
+h1 span{display:inline-block}
+p{margin:7px 0;line-height:1.35}
+.intro{text-align:center;font-size:15px}
+.stats,.row,.actions,.quote{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.stats{margin-top:12px;font-size:19px}
+meter{width:100%;height:18px;accent-color:#14ae72}
+.quote{font-size:15px;margin:3px 0 10px}
+.blue{color:#1858bf}.red{color:#bf4011}
+.row{font-size:16px;margin:8px 2px 3px}
+.choice{font-size:14px}
+.strip{position:relative;height:clamp(78px,12vh,113px);transform:rotate(-.35deg)}
+section:nth-child(2) .strip{transform:rotate(.45deg)}
+canvas{width:100%;height:100%;display:block}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;appearance:none;background:transparent}
+input::-webkit-slider-thumb{appearance:none;width:42px;height:54px}
+input::-moz-range-thumb{width:42px;height:54px;border:none}
+.strip:focus-within{outline:3px dashed #8348cd;outline-offset:1px}
+#bill{font-size:15px;text-align:center;margin-top:13px}
+button{background:white;color:inherit;font-size:15px;padding:10px 9px;border:3px solid;border-radius:7px 12px 5px 10px;cursor:pointer;box-shadow:2px 3px #292443}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.48;cursor:default}
+#go{flex:1;color:white;background:#196d58;border-color:#282545;font-size:18px;transform:rotate(-1deg)}
+#hint{color:#673594;font-size:15px;text-align:center;min-height:2.7em;margin:11px 0 0}
+details,footer{font-size:14px;line-height:1.45}
+summary{cursor:pointer}
+footer{text-align:center;color:#505972;margin-top:15px;font:12px/1.4 Arial,sans-serif}
+@media(max-width:450px){.row,.quote,.choice,#bill{font-size:13px}.stats{font-size:16px}button{font-size:12px;padding:10px 6px}#go{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Raincheck Bay</h1>
+<p class="intro">Slide the blinds to sell each crowd the skies you owe them. Earn 100 coins in 8 days!</p>
+<div class="stats caps"><span id="day"></span><span id="cash"></span></div>
+<meter min="0" max="100" aria-label="Coins toward goal"></meter>
+<div class="quote caps"><span class="blue" id="rain"></span><span>Cost 1 each</span><span class="red" id="sun"></span></div>
+<div id="town"></div>
+<p id="bill"></p>
+<div class="actions"><button id="undo">Undo</button><button id="go">Run day</button><button id="reset">Clear</button></div>
+<p id="hint" role="status"></p>
+<details><summary>How the bay works</summary>
+<p>You run a seaside mill that turns bad days into second chances. Buy up to three hours per blind. Left brings rain, right brings sun. The middle rests that district.</p>
+<p>Each hour that meets a request sells immediately at the posted price. Extra hours cost money too. Every hour of sun dries out the gardens, creating one request for rain. Each wet hour spoils a picnic, creating one request for sun. New requests arrive tomorrow. Unfilled requests stay, capped at three of each kind per district.</p>
+<p>Sell four or more hours of one kind across town and locals tire of that offer. Tomorrow it sells for just 1 coin. Otherwise it pays 4. Try alternating districts or giving the whole bay the same sky.</p>
+<p>Use arrow keys on each blind. Undo can rewind every day, even after the season ends.</p></details>
+<footer>Seed TX-AN-APOLOGY-F · transformation: stripomania · mechanic: tiny economy</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), names=['Funfair','Boat club','Hilltop'], colors=['#205bc8','#d44b15'];
+let state,historyDays=[],plan=[0,0,0],result=null;
+const title=$('h1');
+title.innerHTML=[...title.textContent].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');
+Array.from(title.children).forEach((el,i)=>el.style.transform='rotate('+[4,-5,1,-3,6][i%5]+'deg)');
+const safeUntil=Date.now()+20000;
+const rows=names.map((name,i)=>{
+ const el=document.createElement('section');
+ el.innerHTML='<div class="row caps"><span>'+name+'</span><span class="need"></span><span class="choice"></span></div><div class="strip"><canvas></canvas><input type="range" min="-3" max="3" value="0" aria-label="'+name+'"></div>';
+ $('#town').append(el);
+ const input=el.querySelector('input');
+ input.addEventListener('input',()=>{plan[i]=+input.value;render()});
+ return {input,canvas:el.querySelector('canvas'),need:el.querySelector('.need'),choice:el.querySelector('.choice')};
+});
+function paint(canvas,i,v){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ const key=[w,h,v].join('/');
+ if(canvas.paintKey===key)return;
+ canvas.paintKey=key;
+ canvas.width=w*2;canvas.height=h*2;
+ const c=canvas.getContext('2d');c.scale(2,2);
+ let seed=235+i;
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ function line(x,y,X,Y,col,b=2){
+ c.strokeStyle=col;c.lineWidth=b;c.lineCap='round';
+ c.beginPath();c.moveTo(x,y);c.lineTo((x+X)/2+rand()*2-1,(y+Y)/2+rand()*2-1);c.lineTo(X,Y);c.stroke()
+ }
+ function fill(col,shape){
+ c.save();c.beginPath();shape();c.closePath();c.clip();
+ c.globalAlpha=.56;c.fillStyle=col;c.fillRect(0,0,w,h);
+ for(let x=-h;x<w+h;x+=2.4){c.globalAlpha=.25+rand()*.65;line(x,0,x-h*.35+rand()*6,h,col,1+rand()*3)}
+ c.restore()
+ }
+ function disk(x,y,r,col){fill(col,()=>c.arc(x,y,r,0,7))}
+ const ink='#332d54',yellow='#ffcf15',pink='#f33c63',sea='#0aa5bf';
+ const pos=21+(w-42)*(v+3)/6;
+ fill('#87def9',()=>c.rect(0,0,w,h));
+ fill('#8796e2',()=>c.rect(0,0,pos, h));
+ fill('#ffe07a',()=>c.rect(pos,0,w-pos,h));
+ for(let x=7;x<pos;x+=14)for(let y=7;y<h*.67;y+=20)line(x,y,x-5,y+9,'#356cd7');
+ for(let j=0;j<5;j++)disk(14+j*9,19-Math.sin(j*.8)*7,10,'#5862ab');
+ for(let j=0;j<12;j++){let a=j*Math.PI/6;line(w-25+15*Math.cos(a),23+15*Math.sin(a),w-25+20*Math.cos(a),23+20*Math.sin(a),'#ff8519',3)}
+ disk(w-25,23,13,yellow);
+ fill(i===1?sea:'#68c542',()=>{c.moveTo(0,h*.68);c.quadraticCurveTo(w*.45,h*.49,w,h*.69);c.lineTo(w,h);c.lineTo(0,h)});
+ for(let k=0;k<60;k++){let x=rand()*w,y=h*(.69+rand()*.3);line(x,y,x+8,y+(i===1?0:-4),i===1?'#a1f7ff':'#23984d')}
+ if(i===0){
+ let x=w*.26,y=h*.39,r=h*.32;
+ for(let d of [-1,1])line(x,y,x+d*r*.62,h*.78,ink,4);
+ c.beginPath();c.arc(x,y,r,0,7);c.strokeStyle=pink;c.lineWidth=3;c.stroke();
+ for(let j=0;j<10;j++){let a=j*Math.PI/5,X=x+r*Math.cos(a),Y=y+r*Math.sin(a);line(x,y,X,Y,ink,1);disk(X,Y,5,j%2?pink:yellow)}
+ for(let j=0;j<7;j++){let X=w*.62+j*12;fill(j%2?'white':pink,()=>{c.moveTo(w*.62+42,h*.19);c.lineTo(X,h*.5);c.lineTo(X+12,h*.5);c.lineTo(X+12,h*.74);c.lineTo(X,h*.74);c.lineTo(X,h*.5)})}
+ }else for(let j=0;j<4;j++){
+ let x=w*[.17,.35,.65,.82][j],y=h*(j%2?.67:.77),a=Math.min(w*.065,37),col=[pink,yellow,'#9345bb','#ff722d'][j];
+ if(i===1){
+ line(x,y,x,y-44,ink);
+ fill('white',()=>{c.moveTo(x-3,y-43);c.lineTo(x-3,y-9);c.lineTo(x-a,y-9)});
+ fill(col,()=>{c.moveTo(x-a,y-6);c.lineTo(x+a,y-6);c.lineTo(x+a*.6,y+5);c.lineTo(x-a*.6,y+5)})
+ }else{
+ fill(col,()=>c.rect(x-a*.7,y-28,a*1.4,28));
+ fill('#58428d',()=>{c.moveTo(x-a,y-26);c.lineTo(x,y-44);c.lineTo(x+a,y-26)});
+ fill('white',()=>c.rect(x-6,y-17,12,17))
+ }}
+ c.fillStyle='white';c.globalAlpha=.45;for(let j=0;j<w*h/23;j++)c.fillRect(rand()*w,rand()*h,rand()*3,1);c.globalAlpha=1;
+ for(let y of [2,h-2])line(1,y,w-1,y,ink,3);
+ for(let j=0;j<7;j++){let x=21+(w-42)*j/6;line(x,h-4,x,h-(j===3?18:11),ink,3)}
+ c.fillStyle='white';c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.roundRect(pos-19,5,38,h-10,6);c.fill();c.stroke();
+ for(let d of [-1,1])for(let t of [-1,1])line(pos+d*13,h/2,pos+d*5,h/2+t*8,ink,3)
+}
+function trade(){
+ let cost=0,sold=[0,0],next=state.needs.map((pair,i)=>{
+ let p=plan[i],a=Math.abs(p),k=+(p>0),n=pair.slice(),m=Math.min(n[k],a);
+ sold[k]+=m;cost+=a;n[k]-=m;n[1-k]=Math.min(3,n[1-k]+a);return n
+ });
+ let income=sold.reduce((sum,n,k)=>sum+n*state.prices[k],0);
+ return {cost,income,sold,next,net:income-cost}
+}
+function render(){
+ const t=trade();
+ $('#day').textContent='Day '+Math.min(8,state.day)+' / 8';
+ $('#cash').textContent=state.cash+' / 100 coins';
+ $('meter').value=state.cash;
+ $('#rain').textContent='← Rain ×'+state.prices[0];
+ $('#sun').textContent='Sun ×'+state.prices[1]+' →';
+ rows.forEach(({input,canvas,need,choice},i)=>{
+ let p=plan[i],n=state.needs[i];
+ input.value=p;input.disabled=!!result;
+ need.innerHTML='Owe <b class="blue">'+n[0]+' rain</b> · <b class="red">'+n[1]+' sun</b>';
+ choice.textContent=p===0?'Rest':Math.abs(p)+(p<0?' rain':' sun');
+ choice.style.color=p?colors[+(p>0)]:'inherit';
+ input.setAttribute('aria-valuetext',choice.textContent+', '+need.textContent);
+ paint(canvas,i,p)
+ });
+ $('#bill').textContent=result?'Season total · '+state.cash+' coins':'Buy '+t.cost+'  /  Sell '+t.income+'  /  Profit '+(t.net>=0?'+':'')+t.net;
+ $('#undo').disabled=!historyDays.length;
+ $('#reset').disabled=!!result||!t.cost;
+ $('#go').disabled=!result&&(!t.cost||t.cost>state.cash);
+ $('#go').textContent=result?'Play again':'Run day '+state.day;
+ $('#hint').textContent=result?(result==='won'?'The bay forgives you! You hit 100 in '+(state.day-1)+' days.':'Season over. Undo a day to try for 100.') :
+ t.cost>state.cash?'Too expensive. Slide closer to the middle.':
+ t.cost>t.sold[0]+t.sold[1]?'Unrequested hours earn nothing, but create opposite requests.':
+ t.sold.some(x=>x>=4)?'Selling 4+ drops '+(t.sold.every(x=>x>=4)?'both prices':t.sold[0]>=4?'rain':'sun')+' to 1 tomorrow.':
+ state.prices.includes(1)?'Yesterday’s big seller pays just 1 today. Try the other sky.':
+ 'Rain spoils picnics. Sun dries gardens. Each hour creates a request for the opposite tomorrow.'
+}
+function start(){
+ state={cash:10,day:1,prices:[4,4],needs:[[0,3],[3,0],[0,2]]};historyDays=[];result=null;plan.fill(0);render()
+}
+$('#go').addEventListener('click',()=>{
+ if(result){start();return}
+ const t=trade();if(!t.cost||t.cost>state.cash)return;
+ if(Date.now()<safeUntil&&(t.net<0||(state.day===8&&state.cash+t.net<100))){
+  $('#hint').textContent='Practice protection! Try a profitable plan or undo a day.';
+  return
+ }
+ historyDays.push({state,plan:plan.slice()});
+ state={cash:state.cash+t.net,day:state.day+1,needs:t.next,prices:t.sold.map(x=>x>=4?1:4)};
+ result=state.cash>=100?'won':state.day>8||!state.cash?'lost':null;
+ plan.fill(0);render()
+});
+$('#undo').addEventListener('click',()=>{
+ const prev=historyDays.pop();if(prev){state=prev.state;plan=prev.plan;result=null;render()}
+});
+$('#reset').addEventListener('click',()=>{plan.fill(0);render()});
+window.addEventListener('resize',render);
+window.__tenx={progress:()=>Math.min(1,state.cash/100),ended:()=>result};
+start()
+</script>
+</body>
+</html>

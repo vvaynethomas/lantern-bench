@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grout Gates: a tile-laying duel</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:#ffd400;color:#111;font-family:Helvetica,Arial,"Liberation Sans",sans-serif;font-weight:700;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:600px;margin:0 auto;padding:12px 12px 20px}
+.bar{background:#111;color:#ffd400;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:0}
+.bar h1{font-size:1.25rem;margin:0;letter-spacing:.02em;text-transform:uppercase;flex:1;min-width:0}
+.arrow{width:34px;height:34px;background:#ffd400;color:#111;display:grid;place-items:center;font-size:1.4rem;flex:none}
+.sub{background:#fff;color:#111;border:3px solid #111;padding:8px 12px;margin-top:8px;font-size:.95rem;line-height:1.3}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.score div{background:#111;color:#fff;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;min-width:0}
+.score b{font-size:1.6rem;color:#ffd400}
+.score .rv b{color:#fff}
+.grid{display:grid;grid-template-columns:1.6rem repeat(5,1fr);gap:4px;margin-top:8px}
+.gh{background:#111;color:#ffd400;text-align:center;padding:4px 0;line-height:1.1}
+.gh .l{font-size:1.3rem;display:block}
+.gh .v{font-size:.72rem;color:#fff;display:block}
+.gh .a{font-size:.8rem;display:block}
+.rn{background:#111;color:#fff;display:grid;place-items:center;font-size:.85rem}
+.cell{min-height:52px;border:3px solid #111;background:#fff;color:#111;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;min-width:0;border-radius:0}
+.cell.empty{background:#e8c600;border-style:dashed;border-color:#8a7500}
+.cell.win{background:#111;color:#ffd400}
+.cell.lose{background:#fff;color:#111;background-image:repeating-linear-gradient(45deg,#fff 0 6px,#ddd 6px 12px)}
+.cell.tie{background:#ffd400;color:#111;border-style:dotted}
+.cell small{font-size:.65rem;font-weight:700}
+.cell .n{font-size:1.1rem}
+button.cell{cursor:pointer}
+button.cell:hover{outline:3px solid #111;outline-offset:1px}
+button:focus-visible{outline:4px solid #e4002b;outline-offset:2px}
+.stack{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:100%}
+.t{width:11px;height:11px;background:#111;display:block}
+.t.x{background:#e4002b}
+.panel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tray{background:#111;padding:6px 8px;display:flex;gap:3px;flex:1;min-width:150px;min-height:34px;align-items:center;flex-wrap:wrap}
+.tray .t{background:#ffd400;width:15px;height:15px}
+.btn{background:#111;color:#ffd400;border:0;font:inherit;padding:11px 14px;cursor:pointer;text-transform:uppercase;border-radius:0}
+.btn:disabled{background:#8a8a8a;color:#ddd;cursor:not-allowed}
+.btn.alt{background:#fff;color:#111;border:3px solid #111;padding:8px 11px}
+.minus{display:grid;grid-template-columns:1.6rem repeat(5,1fr);gap:4px;margin-top:4px}
+.minus button{background:#fff;border:3px solid #111;font:inherit;padding:5px 0;cursor:pointer;border-radius:0}
+.msg{background:#111;color:#fff;padding:10px 12px;margin-top:8px;line-height:1.35;font-size:.95rem}
+.msg strong{color:#ffd400}
+details{background:#fff;border:3px solid #111;margin-top:10px;padding:6px 10px;font-weight:400;font-size:.9rem;line-height:1.4}
+summary{font-weight:700;cursor:pointer}
+footer{margin-top:14px;font-size:.72rem;background:#111;color:#ffd400;padding:8px 10px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><span class="arrow">&#8595;</span><h1>Grout Gates</h1><span id="rival"></span></div>
+  <div class="sub" id="intro">Tap a gate to lay a tile on it. Place all 7, lock in, and the rival's tiles are revealed. More tiles on a gate wins its points.</div>
+  <div class="score"><div>YOU <b id="sm">0</b></div><div class="rv"><span id="rname">RIVAL</span> <b id="st">0</b></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="minus" id="minus"></div>
+  <div class="panel">
+    <div class="tray" id="tray" aria-label="tiles left"></div>
+    <button class="btn alt" id="clear">Clear</button>
+    <button class="btn" id="lock">Lock in</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <details>
+    <summary>Full rules and keys</summary>
+    <p>Each round you get 7 tiles to split over five gates (A to E). The rival has already set its split. Gate points are 1, 3, 2, 3, 1. Higher count takes the points; a tie scores nothing for either side. Cracking: a gate holds 4 tiles, any beyond that crack and count for nothing. A match is 5 rounds; higher total wins. Beat three rivals.</p>
+    <p>Every rival has a habit. Past rounds stay on the board, showing what they laid. Read the pattern, then spend your tiles where it will not be.</p>
+    <p>Keys: 1 to 5 add a tile to that gate, Shift+1 to 5 take one back, Enter locks in or goes on, Backspace clears.</p>
+  </details>
+  <footer>Seed TX-COSMIC-HORRO · transformation: cubomania · mechanic: simultaneous commitment</footer>
+</div>
+<script>
+(function(){
+var VAL=[1,3,2,3,1],N=7,CAP=4,ROUNDS=5,LET="ABCDE";
+var RIVALS=[
+ {name:"Mason Pim",habit:"He steps one gate along every round, heavy on one and a smaller pile two gates over."},
+ {name:"Candle Setter",habit:"She copies your last split, shifted one gate to the right."},
+ {name:"The Grout",habit:"It piles on the 3-point gates, and doubles down on whatever gate it lost last."}
+];
+var $=function(i){return document.getElementById(i)};
+var S={lvl:0,round:0,mine:[0,0,0,0,0],rows:[],sm:0,st:0,phase:"plan"};
+try{var sv=parseInt(localStorage.getItem("grout-lvl"),10);if(sv>=0&&sv<3)S.lvl=sv}catch(e){}
+function eff(a){return a.map(function(x){return Math.min(x,CAP)})}
+function left(){return N-S.mine.reduce(function(a,b){return a+b},0)}
+function fixSum(a){
+  var s=a.reduce(function(x,y){return x+y},0),i=1;
+  while(s<N){if(a[i]<CAP){a[i]++;s++}i=(i+1)%5}
+  while(s>N){if(a[i]>0){a[i]--;s--}i=(i+1)%5}
+  return a;
+}
+function rivalSplit(){
+  var r=S.round,a=[0,0,0,0,0];
+  if(S.lvl===0){var h=r%5;a[h]=4;a[(h+2)%5]=3;return a}
+  if(S.lvl===1){
+    if(r===0)return [2,1,1,2,1];
+    var l=eff(S.rows[r-1].me);
+    for(var i=0;i<5;i++)a[(i+1)%5]=l[i];
+    return fixSum(a);
+  }
+  a=[0,3,1,3,0];
+  if(r>0){
+    var p=S.rows[r-1],best=-1,bv=0;
+    for(var j=0;j<5;j++){if(p.res[j]==="w"&&VAL[j]>=bv){bv=VAL[j];best=j}}
+    if(best<0)for(var k=0;k<5;k++){if(p.res[k]==="w"&&VAL[k]>=bv){bv=VAL[k];best=k}}
+    if(best>=0){
+      var mv=2;
+      while(mv>0){
+        var mi=-1;
+        for(var q=0;q<5;q++){if(q!==best&&a[q]>0&&(mi<0||a[q]>a[mi]))mi=q}
+        if(mi<0)break;a[mi]--;a[best]++;mv--;
+      }
+    }
+  }
+  return fixSum(a);
+}
+function draw(){
+  var g=$("grid");g.textContent="";
+  var c0=document.createElement("div");g.appendChild(c0);
+  for(var i=0;i<5;i++){
+    var h=document.createElement("div");h.className="gh";
+    h.innerHTML='<span class="l">'+LET[i]+'</span><span class="v">'+VAL[i]+' pt</span><span class="a">&#9660;</span>';
+    g.appendChild(h);
+  }
+  for(var r=0;r<ROUNDS;r++){
+    var n=document.createElement("div");n.className="rn";n.textContent=r+1;g.appendChild(n);
+    for(var j=0;j<5;j++){
+      var done=r<S.rows.length,cur=(r===S.round&&S.phase==="plan");
+      var el=document.createElement(cur?"button":"div");
+      el.className="cell";
+      if(done){
+        var row=S.rows[r],res=row.res[j];
+        el.className+=res==="w"?" win":res==="l"?" lose":" tie";
+        var a=row.me[j],b=row.them[j];
+        el.innerHTML='<span class="n">'+a+' : '+b+'</span><small>'+(res==="w"?"YOURS":res==="l"?"THEIRS":"TIE")+'</small>';
+      }else if(cur){
+        el.setAttribute("data-g",j);el.setAttribute("aria-label","Gate "+LET[j]+", "+S.mine[j]+" tiles, "+VAL[j]+" points");
+        var st=document.createElement("span");st.className="stack";
+        for(var k=0;k<S.mine[j];k++){var t=document.createElement("i");t.className="t"+(k>=CAP?" x":"");st.appendChild(t)}
+        el.appendChild(st);
+        if(!S.mine[j]){el.className+=" empty";el.insertAdjacentHTML("beforeend","<small>+</small>")}
+      }else el.className+=" empty";
+      g.appendChild(el);
+    }
+  }
+  var m=$("minus");m.textContent="";
+  m.appendChild(document.createElement("span"));
+  for(var x=0;x<5;x++){
+    var b2=document.createElement("button");b2.textContent="−"+LET[x];b2.setAttribute("data-m",x);
+    b2.setAttribute("aria-label","Remove tile from gate "+LET[x]);m.appendChild(b2);
+  }
+  var tr=$("tray");tr.textContent="";
+  for(var y=0;y<left();y++){var tt=document.createElement("i");tt.className="t";tr.appendChild(tt)}
+  if(left()===0)tr.textContent="All laid";
+  $("sm").textContent=S.sm;$("st").textContent=S.st;
+  $("rname").textContent=RIVALS[S.lvl].name.toUpperCase();
+  $("rival").textContent="Rival "+(S.lvl+1)+"/3";
+  var lk=$("lock");
+  if(S.phase==="plan"){lk.textContent="Lock in";lk.disabled=left()!==0;$("clear").disabled=false}
+  else{lk.disabled=false;$("clear").disabled=true;
+    lk.textContent=S.phase==="between"?"Next round":(S.sm>S.st?(S.lvl===2?"Play again":"Next rival"):"Retry match")}
+  m.hidden=S.phase!=="plan";
+}
+function say(h){$("msg").innerHTML=h}
+function add(j,d){
+  if(S.phase!=="plan")return;
+  if(d>0){if(left()<=0)return;S.mine[j]++}
+  else if(S.mine[j]>0)S.mine[j]--;
+  draw();
+  if(S.mine[j]>CAP)say("Gate "+LET[j]+" is full. Tiles past "+CAP+" crack and count for nothing.");
+  else if(left()===0)say("All laid. Lock in when you are sure.");
+}
+function lock(){
+  if(S.phase==="plan"){
+    if(left()!==0)return;
+    var th=rivalSplit(),me=S.mine.slice(),e=eff(me),res=[],pm=0,pt=0;
+    for(var i=0;i<5;i++){
+      if(e[i]>th[i]){res.push("w");pm+=VAL[i]}
+      else if(e[i]<th[i]){res.push("l");pt+=VAL[i]}
+      else res.push("t");
+    }
+    S.rows.push({me:me,them:th,res:res});S.sm+=pm;S.st+=pt;
+    S.round++;
+    var last=S.round>=ROUNDS;
+    S.phase=last?"done":"between";
+    var txt="Revealed. You took <strong>"+pm+"</strong>, they took <strong>"+pt+"</strong>.";
+    if(last){
+      if(S.sm>S.st){
+        txt+=S.lvl===2?" <strong>The floor is whole.</strong> Something below hums approval. You win the hall.":" Match won. The pattern holds, for now.";
+        try{localStorage.setItem("grout-lvl",String(S.lvl===2?0:S.lvl+1))}catch(e){}
+      }else if(S.sm===S.st)txt+=" A dead heat: the floor will not settle. Retry.";
+      else txt+=" The floor shifts against you. Retry; nothing is lost.";
+      txt+="<br>Habit: "+RIVALS[S.lvl].habit;
+    }else txt+=" Study the board for their habit.";
+    say(txt);
+    $("intro").hidden=true;
+  }else if(S.phase==="between"){
+    S.phase="plan";S.mine=[0,0,0,0,0];say("Round "+(S.round+1)+". Lay your tiles.");
+  }else{
+    var won=S.sm>S.st;
+    if(won)S.lvl=S.lvl===2?0:S.lvl+1;
+    S.round=0;S.rows=[];S.sm=0;S.st=0;S.mine=[0,0,0,0,0];S.phase="plan";
+    say(won?"New rival: <strong>"+RIVALS[S.lvl].name+"</strong>. Learn their habit.":"Same rival, fresh floor.");
+  }
+  draw();
+}
+$("grid").addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-g]");if(b)add(parseInt(b.getAttribute("data-g"),10),1);
+});
+$("minus").addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-m]");if(b)add(parseInt(b.getAttribute("data-m"),10),-1);
+});
+$("clear").addEventListener("click",function(){if(S.phase==="plan"){S.mine=[0,0,0,0,0];draw()}});
+$("lock").addEventListener("click",lock);
+document.addEventListener("keydown",function(ev){
+  var n=parseInt(ev.key,10),k=ev.code||"";
+  var m=/^Digit([1-5])$/.exec(k);
+  if(m){add(parseInt(m[1],10)-1,ev.shiftKey?-1:1);ev.preventDefault();return}
+  if(ev.key==="Backspace"&&S.phase==="plan"){S.mine=[0,0,0,0,0];draw();ev.preventDefault()}
+  else if(ev.key==="Enter"&&ev.target.tagName!=="BUTTON"){lock()}
+});
+document.title="Grout Gates: a tile-laying duel";
+say("Rival: <strong>"+RIVALS[S.lvl].name+"</strong>. Five rounds. Highest total wins.");
+draw();
+})();
+</script>
+</body>
+</html>

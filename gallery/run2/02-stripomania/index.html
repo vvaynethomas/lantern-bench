@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Louvre Line: Apology Shutters</title>
+<style>
+:root{--paper:#efe4cb;--ink:#2a1d17;--brass:#b8862b;--ox:#7d2a22;--board:#1f2b26;--flap:#f4ead2;--ok:#3e8a52}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:repeating-linear-gradient(90deg,#e6d8b8 0 22px,#ecdfc3 22px 44px);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh;padding:14px 12px 24px;overflow-x:hidden}
+main{max-width:680px;margin:0 auto}
+h1{font-size:clamp(20px,5.5vw,30px);margin:0 0 2px;letter-spacing:.02em;color:var(--ox);font-style:italic}
+.sub{margin:0 0 10px;font-size:14px;opacity:.8}
+.board{background:var(--board);border:3px solid var(--brass);border-radius:6px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.flaps{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+.fl{background:var(--flap);color:#111;font:700 15px/1.5 "Courier New",monospace;width:1.2em;text-align:center;border-radius:2px;box-shadow:inset 0 -1px 0 #0003,0 1px 0 #000;position:relative}
+.fl.sp{background:transparent;box-shadow:none;width:.6em}
+.stat{font:13px "Courier New",monospace;color:#e9d9a8;text-align:right}
+.frame{background:#3b2a20;padding:8px;border-radius:4px;box-shadow:0 6px 0 #0002}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:ns-resize;background:#222;outline:none;border-radius:2px}
+canvas:focus-visible{box-shadow:0 0 0 3px var(--brass)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:inherit;font-size:14px;padding:8px 12px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:3px;cursor:pointer}
+button:hover{background:#fff6dc}
+button:focus-visible{outline:3px solid var(--brass)}
+button.go{background:var(--ox);color:#fff;border-color:var(--ox)}
+.help{font-size:13px;margin:10px 0 0;line-height:1.4;opacity:.85}
+#msg{margin-top:12px;padding:12px 14px;border:2px dashed var(--ox);background:#fbf3de;display:none}
+#msg.on{display:block}
+#msg q{display:block;font-style:italic;font-size:17px;margin:4px 0}
+#msg .st{color:var(--brass);font-size:22px;letter-spacing:.1em}
+.stamp{display:inline-block;border:3px solid var(--ox);color:var(--ox);padding:2px 8px;transform:rotate(-4deg);font:700 14px "Courier New",monospace;letter-spacing:.1em;margin-bottom:6px}
+footer{margin-top:18px;font-size:12px;text-align:center;opacity:.8;font-family:"Courier New",monospace}
+</style>
+</head>
+<body>
+<main>
+<h1>The Louvre Line</h1>
+<p class="sub">Apologies that missed their train, seen through the station shutters.</p>
+<div class="board">
+<div class="flaps" id="flaps" aria-live="polite"></div>
+<div class="stat" id="stat"></div>
+</div>
+<div class="frame"><canvas id="c" width="640" height="400" tabindex="0" aria-label="Shutter strips. Left and right choose a strip, up and down slide it."></canvas></div>
+<div class="bar">
+<button id="hint">Hint (+3 moves)</button>
+<button id="shuf">Reshuffle</button>
+<button id="snd">Sound: off</button>
+<button id="prev">&laquo; Prev</button>
+<button id="next">Next &raquo;</button>
+</div>
+<p class="help">Drag a strip up or down (it wraps round) until the sky, the rails and the words line up. Keyboard: &larr; &rarr; pick a strip, &uarr; &darr; slide it. A brass lamp lights under each strip that sits right.</p>
+<div id="msg" role="status"></div>
+<footer>Seed TX-A-POSTAL-SER · transformation: stripomania</footer>
+</main>
+<script>
+(function(){
+var W=640,H=400,R=10,CELL=H/R;
+var LEVELS=[
+{to:"MARA 2009",n:5,lines:["I should have","called you back."],reply:"She kept the porch light on for a year. She would have forgiven you by Tuesday."},
+{to:"FATHER 1998",n:6,lines:["I am sorry about","the car, the lie,","and the silence."],reply:"He never learned to say it either. He fixed your bicycle instead."},
+{to:"JUNE AND ELI",n:8,lines:["I missed your","wedding for","a stupid reason."],reply:"There was an empty chair kept for you, with a slice of cake on it."},
+{to:"OLD COACH 2014",n:10,lines:["You were right","about me. I was","too proud to say."],reply:"He retired believing you had heard him all along."},
+{to:"THE NEIGHBOUR",n:12,lines:["The fence was","never worth","a lost friend."],reply:"The gate between your gardens has been left unlatched ever since."}
+];
+var c=document.getElementById('c'),ctx=c.getContext('2d');
+var src=document.createElement('canvas');src.width=W;src.height=H;
+var li=0,n=5,offs=[],sel=0,moves=0,hints=0,solved=false,drag=null,audio=null,soundOn=false;
+var save={};try{save=JSON.parse(localStorage.getItem('louvreLine')||'{}')}catch(e){save={}}
+function persist(){try{localStorage.setItem('louvreLine',JSON.stringify(save))}catch(e){}}
+
+function buildSrc(L){
+var g=src.getContext('2d');
+var sk=g.createLinearGradient(0,0,0,H);
+sk.addColorStop(0,'#27355a');sk.addColorStop(.25,'#8a4f6e');sk.addColorStop(.5,'#e59a5a');sk.addColorStop(.62,'#f3d089');sk.addColorStop(.62,'#2d3a2e');sk.addColorStop(1,'#141c16');
+g.fillStyle=sk;g.fillRect(0,0,W,H);
+g.fillStyle='#fbe9b4';g.beginPath();g.arc(W*.78,H*.3,34,0,7);g.fill();
+g.fillStyle='#4a3a4e';g.beginPath();g.moveTo(0,H*.62);
+for(var x=0;x<=W;x+=40){g.lineTo(x,H*.62-18-Math.abs(Math.sin(x*.021))*40)}
+g.lineTo(W,H*.62);g.fill();
+g.strokeStyle='#c9b27a';g.lineWidth=3;
+for(var k=0;k<2;k++){g.beginPath();g.moveTo(0,H*.72+k*40);g.lineTo(W,H*.72+k*40);g.stroke()}
+g.lineWidth=5;g.strokeStyle='#6b4a2e';
+for(var t=-20;t<W+40;t+=36){g.beginPath();g.moveTo(t,H*.70);g.lineTo(t-14,H*.70+50);g.stroke()}
+g.fillStyle='#e8d9a6';for(var s=0;s<20;s++){g.fillRect((s*97)%W,(s*53)%(H*.3),2,2)}
+g.textAlign='center';g.textBaseline='middle';
+var size=46;g.font='italic bold '+size+'px Georgia,serif';
+var wmax=0;L.lines.forEach(function(s){wmax=Math.max(wmax,g.measureText(s).width)});
+while(wmax>W-60&&size>20){size-=2;g.font='italic bold '+size+'px Georgia,serif';wmax=0;L.lines.forEach(function(s){wmax=Math.max(wmax,g.measureText(s).width)})}
+var lh=size*1.25,y0=H*.34-(L.lines.length-1)*lh/2+10;
+L.lines.forEach(function(s,i){g.fillStyle='#000a';g.fillText(s,W/2+2,y0+i*lh+2);g.fillStyle='#fff6dc';g.fillText(s,W/2,y0+i*lh)});
+g.font='bold 22px "Courier New",monospace';g.fillStyle='#e9d9a8';g.fillText('— never sent —',W/2,H*.92);
+g.font='bold 16px "Courier New",monospace';g.fillStyle='#e9d9a8';g.fillText('to '+L.to,W/2,H*.82);
+}
+
+function wrapOff(v){v=v%H;return v<0?v+H:v}
+function aligned(i){var o=wrapOff(offs[i]);return o<1||H-o<1}
+function countOk(){var k=0;for(var i=0;i<n;i++)if(aligned(i))k++;return k}
+
+function draw(){
+ctx.fillStyle='#2b1d15';ctx.fillRect(0,0,W,H);
+var sw=W/n,gap=solved?0:3;
+for(var i=0;i<n;i++){
+var x=i*sw,o=wrapOff(offs[i]);
+ctx.save();ctx.beginPath();ctx.rect(x+gap/2,0,sw-gap,H);ctx.clip();
+ctx.drawImage(src,x,0,sw,H,x,o,sw,H);
+ctx.drawImage(src,x,0,sw,H,x,o-H,sw,H);
+if(!solved){
+var sh=ctx.createLinearGradient(x,0,x+sw,0);
+sh.addColorStop(0,'rgba(0,0,0,.28)');sh.addColorStop(.15,'rgba(255,255,255,.07)');sh.addColorStop(.85,'rgba(0,0,0,.05)');sh.addColorStop(1,'rgba(0,0,0,.3)');
+ctx.fillStyle=sh;ctx.fillRect(x,0,sw,H);
+}
+ctx.restore();
+if(!solved){
+var ok=aligned(i);
+ctx.fillStyle=ok?'#ffd96a':'#3a2a20';ctx.beginPath();ctx.arc(x+sw/2,H-12,5,0,7);ctx.fill();
+if(ok){ctx.strokeStyle='#ffd96a55';ctx.lineWidth=6;ctx.stroke()}
+if(i===sel){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(x+gap/2+1.5,1.5,sw-gap-3,H-3)}
+}
+}
+}
+
+function flaps(text){
+var f=document.getElementById('flaps');f.innerHTML='';
+text.split('').forEach(function(ch){var d=document.createElement('span');d.className='fl'+(ch===' '?' sp':'');d.textContent=ch===' '?'':ch;f.appendChild(d)});
+}
+function status(){
+document.getElementById('stat').innerHTML='Lamps '+countOk()+'/'+n+'<br>Moves '+moves+(hints?' (hints '+hints+')':'')+'<br>Strip '+(sel+1)+'/'+n+' at row '+(Math.round(wrapOff(offs[sel])/CELL)%R)+'<br>Letter '+(li+1)+'/'+LEVELS.length+(save['s'+li]?' · best '+'★'.repeat(save['s'+li]):'');
+}
+
+function load(i,keepShuffle){
+li=i;var L=LEVELS[li];n=L.n;buildSrc(L);
+moves=0;hints=0;solved=false;sel=0;
+document.getElementById('msg').className='';document.getElementById('msg').innerHTML='';
+shuffle();
+flaps('TO '+L.to);status();draw();
+}
+function shuffle(){
+var tries=0;
+do{offs=[];for(var i=0;i<n;i++){offs.push(Math.random()<.88?(1+Math.floor(Math.random()*(R-1)))*CELL:0)}tries++}while(countOk()>n-2&&tries<50);
+moves=0;hints=0;status();
+}
+
+function tick(){
+if(!soundOn)return;
+try{
+if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+var o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=520+Math.random()*80;
+g.gain.value=.04;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.06);
+o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.07);
+}catch(e){}
+}
+
+function snap(i){
+var before=countOk();
+offs[i]=Math.round(wrapOff(offs[i])/CELL)*CELL;offs[i]=wrapOff(offs[i]);if(H-offs[i]<1)offs[i]=0;
+tick();
+}
+function after(){status();draw();if(!solved&&countOk()===n)win()}
+
+function win(){
+solved=true;
+var par=n,stars=(moves+hints*3)<=par+2?3:((moves+hints*3)<=par*2?2:1);
+if(!save['s'+li]||save['s'+li]<stars)save['s'+li]=stars;persist();
+var L=LEVELS[li],m=document.getElementById('msg');
+m.innerHTML='<span class="stamp">DELIVERED — YEARS LATE</span><q>'+L.lines.join(' ')+'</q><div>'+L.reply+'</div><div class="st">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div><div>'+moves+' moves'+(hints?', '+hints+' hints':'')+'.</div>'+(li<LEVELS.length-1?'<button class="go" id="gn">Next letter &raquo;</button>':'<div>That was the last of the sack. The line is quiet now.</div>');
+m.className='on';
+var gn=document.getElementById('gn');if(gn)gn.onclick=function(){load(li+1)};
+status();draw();
+}
+
+function pos(e){var r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+c.addEventListener('pointerdown',function(e){
+if(solved)return;
+var p=pos(e);var i=Math.max(0,Math.min(n-1,Math.floor(p.x/(W/n))));
+sel=i;drag={i:i,y:p.y,o:offs[i],id:e.pointerId};
+try{c.setPointerCapture(e.pointerId)}catch(x){}
+c.focus({preventScroll:true});status();draw();e.preventDefault();
+});
+c.addEventListener('pointermove',function(e){
+if(!drag)return;var p=pos(e);offs[drag.i]=drag.o+(p.y-drag.y);status();draw();
+});
+function end(){
+if(!drag)return;var i=drag.i,startO=drag.o;drag=null;
+snap(i);
+if(Math.abs(wrapOff(offs[i])-wrapOff(startO))>.5)moves++;
+after();
+}
+c.addEventListener('pointerup',end);
+c.addEventListener('pointercancel',end);
+window.addEventListener('keydown',function(e){
+if(solved)return;
+var t=e.target&&e.target.tagName;if(t==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;
+var k=e.key;
+if(k==='ArrowLeft'){sel=(sel+n-1)%n}
+else if(k==='ArrowRight'){sel=(sel+1)%n}
+else if(k==='ArrowUp'||k==='ArrowDown'){
+offs[sel]=wrapOff(offs[sel]+(k==='ArrowUp'?-CELL:CELL));snap(sel);moves++;after();e.preventDefault();return;
+}else return;
+e.preventDefault();status();draw();
+});
+
+document.getElementById('hint').onclick=function(){
+if(solved)return;
+for(var i=0;i<n;i++){if(!aligned(i)){offs[i]=0;hints++;sel=i;tick();after();return}}
+};
+document.getElementById('shuf').onclick=function(){if(solved)return;shuffle();draw()};
+document.getElementById('prev').onclick=function(){load((li+LEVELS.length-1)%LEVELS.length)};
+document.getElementById('next').onclick=function(){load((li+1)%LEVELS.length)};
+document.getElementById('snd').onclick=function(){
+soundOn=!soundOn;this.textContent='Sound: '+(soundOn?'on':'off');
+if(soundOn)tick();
+};
+document.title='The Louvre Line: Apology Shutters';
+load(0);
+})();
+</script>
+</body>
+</html>

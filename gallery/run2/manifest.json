@@ -1,0 +1,93 @@
+{
+  "run": "run2",
+  "prompt": "A postal service for apologies that were never sent",
+  "generated": "2026-12-26T22:30:18.687Z",
+  "elapsed_seconds": 11.6,
+  "built": 10,
+  "passing": 9,
+  "builders": [
+    "claude"
+  ],
+  "apps": [
+    {
+      "id": "01-cubomania",
+      "title": "Grout & Regret: the Tessera Guild of Unsent Apologies",
+      "transformation": "cubomania",
+      "mechanic": null,
+      "pass": true,
+      "path": "01-cubomania/index.html"
+    },
+    {
+      "id": "02-stripomania",
+      "title": "The Louvre Line: Apology Shutters",
+      "transformation": "stripomania",
+      "mechanic": null,
+      "pass": true,
+      "path": "02-stripomania/index.html"
+    },
+    {
+      "id": "03-exquisite-corpse",
+      "title": "The Biscuit Tin of Unsent Sorries",
+      "transformation": "exquisite-corpse",
+      "mechanic": null,
+      "pass": true,
+      "path": "03-exquisite-corpse/index.html"
+    },
+    {
+      "id": "04-cut-up",
+      "title": "Last Tannoy — announcements for the unsaid",
+      "transformation": "cut-up",
+      "mechanic": null,
+      "pass": true,
+      "path": "04-cut-up/index.html"
+    },
+    {
+      "id": "05-inversion",
+      "title": "Unsent: Hide From the Ones You Wronged",
+      "transformation": "inversion",
+      "mechanic": null,
+      "pass": true,
+      "path": "05-inversion/index.html"
+    },
+    {
+      "id": "06-language-to-software",
+      "title": "Telling the Bees: an apology hive",
+      "transformation": "language-to-software",
+      "mechanic": null,
+      "pass": true,
+      "path": "06-language-to-software/index.html"
+    },
+    {
+      "id": "07-synaesthesia",
+      "title": "Tines of Regret — a music box for unsent apologies",
+      "transformation": "synaesthesia",
+      "mechanic": null,
+      "pass": true,
+      "path": "07-synaesthesia/index.html"
+    },
+    {
+      "id": "08-bureaucratisation",
+      "title": "Bureau of Unsent Contrition: Form 27-B Processing Desk",
+      "transformation": "bureaucratisation",
+      "mechanic": null,
+      "pass": true,
+      "path": "08-bureaucratisation/index.html"
+    },
+    {
+      "id": "09-liquefaction",
+      "title": "Inkwash Tide — bottling unsent apologies",
+      "transformation": "liquefaction",
+      "mechanic": null,
+      "pass": true,
+      "path": "09-liquefaction/index.html"
+    },
+    {
+      "id": "10-chimera",
+      "title": "The Sorry Menagerie – Breeding Apologies Nobody Sent",
+      "transformation": "chimera",
+      "mechanic": null,
+      "pass": false,
+      "path": "10-chimera/index.html"
+    }
+  ]
+}

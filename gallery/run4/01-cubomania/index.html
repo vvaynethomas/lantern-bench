@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Tessera Floor That Watches</title>
+<style>
+:root{--plaster:#efe3cc;--ink:#3a2418;--terra:#b5532f;--lapis:#1f3f78;--ochre:#d9a233;--grout:#d8c7a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plaster);background-image:radial-gradient(#e3d3b3 1px,transparent 1.5px);background-size:14px 14px;color:var(--ink);font-family:Georgia,"Palatino Linotype",serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px;overflow-x:hidden}
+h1{font-size:1.7rem;margin:4px 0;font-style:italic;color:var(--terra);text-align:center;letter-spacing:.5px}
+p{margin:4px 0;text-align:center;max-width:440px;line-height:1.35}
+#bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0;align-items:center;font-size:.95rem}
+button{font:inherit;background:var(--lapis);color:#fbf1d8;border:2px solid var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:none}
+button:focus-visible,.t:focus-visible{outline:3px solid var(--ochre)}
+#board{--g:3px;position:relative;width:min(92vw,440px);aspect-ratio:1;display:grid;gap:var(--g);background:var(--grout);padding:var(--g);border:6px solid var(--ink);border-radius:4px;touch-action:manipulation;transition:gap .8s,padding .8s}
+#board.done{--g:0px}
+.t{border:0;padding:0;border-radius:2px;background-repeat:no-repeat;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);position:relative;transition:transform .15s,filter .3s}
+.t.sel{transform:scale(.88);box-shadow:0 0 0 3px var(--ochre),0 4px 8px rgba(0,0,0,.4);z-index:2}
+.t.cur{outline:3px dashed var(--terra);outline-offset:-3px;z-index:1}
+.t.ok{filter:brightness(1.12) saturate(1.1)}
+.t.ok::after{content:"";position:absolute;right:4px;top:4px;width:7px;height:7px;background:var(--ochre);border-radius:50%;border:1px solid var(--ink)}
+#board.done .t::after{display:none}
+#board.peek .t{background-size:cover!important;background-position:center!important}
+#msg{min-height:3.6em;font-style:italic}
+details{max-width:440px;font-size:.9rem;margin-top:8px}
+summary{cursor:pointer}
+footer{margin-top:auto;padding-top:16px;font-size:.78rem;opacity:.8;text-align:center}
+</style></head><body>
+<h1>The Tessera Floor</h1>
+<p>The stones were laid wrong overnight. Tap one, then another, to swap them.</p>
+<div id="bar"><span id="lv"></span><span id="mv"></span><button id="peek">Hold to peek</button><button id="again">Re-scatter</button></div>
+<div id="board" role="grid" aria-label="mosaic"></div>
+<p id="msg" aria-live="polite"></p>
+<button id="next" hidden>Lay the next floor</button>
+<details><summary>How it works</summary><p>Each stone belongs in exactly one spot. Gold dots show stones already home. Keys: arrows move, Enter or Space picks and swaps, P peeks. Nothing breaks if you swap wrongly; swap back. When the floor is whole, it reads how you worked.</p></details>
+<footer>Seed TX-A-LIBRARY-WH · transformation: cubomania</footer>
+<script>
+const S=480;
+const draw=[
+function(c,w){let g=c.createLinearGradient(0,0,w,w);g.addColorStop(0,'#1f3f78');g.addColorStop(1,'#0e1c3d');c.fillStyle=g;c.fillRect(0,0,w,w);
+ c.strokeStyle='#d9a233';c.lineWidth=5;for(let i=0;i<14;i++){let a=Math.PI*(1.1+i*.06);c.beginPath();c.moveTo(w/2+Math.cos(a)*w*.3,w*.5+Math.sin(a)*w*.2);c.lineTo(w/2+Math.cos(a)*w*.46,w*.5+Math.sin(a)*w*.42);c.stroke()}
+ c.fillStyle='#efe3cc';c.beginPath();c.moveTo(w*.05,w*.5);c.quadraticCurveTo(w*.5,w*.1,w*.95,w*.5);c.quadraticCurveTo(w*.5,w*.9,w*.05,w*.5);c.fill();
+ g=c.createRadialGradient(w*.55,w*.45,5,w*.5,w*.5,w*.2);g.addColorStop(0,'#e8b64a');g.addColorStop(.6,'#b5532f');g.addColorStop(1,'#5b1f10');c.fillStyle=g;c.beginPath();c.arc(w*.5,w*.5,w*.2,0,7);c.fill();
+ c.fillStyle='#111';c.beginPath();c.arc(w*.5,w*.5,w*.085,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(w*.55,w*.44,w*.03,0,7);c.fill();
+ c.fillStyle='#b5532f';c.fillRect(0,w*.93,w*.4,w*.07);c.fillRect(w*.8,0,w*.2,w*.06)},
+function(c,w){c.fillStyle='#b5532f';c.fillRect(0,0,w,w);c.fillStyle='#d9a233';for(let i=0;i<9;i++){c.beginPath();c.moveTo(w*.5,w*.62);c.arc(w*.5,w*.62,w*.9,Math.PI*(1+i/9*1)+.04,Math.PI*(1+(i+.5)/9)+.04);c.fill()}
+ c.fillStyle='#efe3cc';c.strokeStyle='#3a2418';c.lineWidth=6;c.beginPath();c.moveTo(w*.5,w*.5);c.quadraticCurveTo(w*.3,w*.4,w*.08,w*.5);c.lineTo(w*.08,w*.82);c.quadraticCurveTo(w*.3,w*.72,w*.5,w*.84);c.fill();c.stroke();
+ c.fillStyle='#e6d6b4';c.beginPath();c.moveTo(w*.5,w*.5);c.quadraticCurveTo(w*.7,w*.4,w*.92,w*.5);c.lineTo(w*.92,w*.82);c.quadraticCurveTo(w*.7,w*.72,w*.5,w*.84);c.fill();c.stroke();
+ c.strokeStyle='#1f3f78';c.lineWidth=4;for(let i=0;i<5;i++){c.beginPath();c.moveTo(w*.15,w*(.55+i*.045));c.lineTo(w*(.4-i*.01),w*(.58+i*.04));c.stroke();c.beginPath();c.moveTo(w*.6,w*(.58+i*.04));c.lineTo(w*(.85-i*.02),w*(.55+i*.045));c.stroke()}
+ c.fillStyle='#1f3f78';c.beginPath();c.arc(w*.5,w*.2,w*.07,0,7);c.fill();c.fillStyle='#3a2418';c.fillRect(0,0,w*.12,w*.3);c.fillRect(w*.7,w*.9,w*.3,w*.1)},
+function(c,w){let g=c.createLinearGradient(0,0,0,w);g.addColorStop(0,'#14234a');g.addColorStop(1,'#7a3b4d');c.fillStyle=g;c.fillRect(0,0,w,w);
+ c.fillStyle='#efe3cc';c.beginPath();c.arc(w*.4,w*.38,w*.22,0,7);c.fill();c.fillStyle='#1c2c58';c.beginPath();c.arc(w*.5,w*.33,w*.2,0,7);c.fill();
+ c.fillStyle='#d9a233';[[.8,.15],[.2,.15],[.85,.5],[.12,.55],[.65,.1],[.3,.62]].forEach(([x,y],i)=>{c.beginPath();for(let k=0;k<10;k++){let r=k%2?w*.02:w*.05,a=k*Math.PI/5-Math.PI/2;c.lineTo(x*w+Math.cos(a)*r*(1+i%3*.3),y*w+Math.sin(a)*r*(1+i%3*.3))}c.fill()});
+ c.fillStyle='#3a2418';c.fillRect(0,w*.72,w,w*.28);for(let i=0;i<7;i++){c.fillStyle=['#b5532f','#d9a233','#1f3f78'][i%3];c.fillRect(i*w/7+3,w*(.74+(i*37%5)*.03),w/7-6,w*.26)}
+ c.fillStyle='#efe3cc';c.beginPath();c.arc(w*.72,w*.55,w*.09,Math.PI,0);c.fillRect(w*.63,w*.55,w*.18,w*.1);c.fill()}
+];
+const sizes=[3,4,5],names=['The Watching Stone','The Open Leaf','The Night Shelf'];
+let L=0,n=3,ord=[],sel=-1,cur=0,moves=0,done=false,times=[],t0=0,firstCorner=null,wrongBack=0,imgs=[];
+const B=document.getElementById('board'),$=id=>document.getElementById(id);
+draw.forEach(f=>{let c=document.createElement('canvas');c.width=c.height=S;f(c.getContext('2d'),S);imgs.push(c.toDataURL())});
+function start(){n=sizes[L%3];done=false;sel=-1;cur=0;moves=0;times=[];firstCorner=null;wrongBack=0;t0=0;
+ ord=[...Array(n*n).keys()];let k=L==0?4:n*n;
+ do{for(let i=0;i<k;i++){let a=Math.random()*ord.length|0,b=Math.random()*ord.length|0;[ord[a],ord[b]]=[ord[b],ord[a]]}}while(ord.every((v,i)=>v==i));
+ B.className='';B.style.gridTemplate=`repeat(${n},1fr)/repeat(${n},1fr)`;$('next').hidden=true;
+ $('msg').textContent=L==0?'A few stones are out of place. Find them.':'A new floor, '+names[L%3].toLowerCase()+'. Same rule.';render()}
+function render(){B.innerHTML='';let ok=0;
+ ord.forEach((p,i)=>{let b=document.createElement('button');b.className='t'+(i==sel?' sel':'')+(i==cur&&!done?' cur':'')+(p==i?' ok':'');if(p==i)ok++;
+  let px=p%n,py=p/n|0;b.style.backgroundImage=`url(${imgs[L%3]})`;b.style.backgroundSize=`${n*100}% ${n*100}%`;
+  b.style.backgroundPosition=`${n>1?px/(n-1)*100:0}% ${n>1?py/(n-1)*100:0}%`;
+  b.setAttribute('aria-label','stone '+(i+1)+(p==i?' home':''));b.tabIndex=i==cur?0:-1;
+  b.onclick=()=>{cur=i;pick(i)};B.appendChild(b)});
+ $('lv').textContent=names[L%3]+' · ';$('mv').textContent=moves+' swaps · '+ok+'/'+n*n+' home'}
+function pick(i){if(done)return;
+ if(sel<0){sel=i;render();return}
+ if(sel==i){sel=-1;render();return}
+ let now=performance.now();if(t0)times.push(now-t0);t0=now;
+ if(firstCorner===null)firstCorner=[0,n-1,n*n-n,n*n-1].includes(sel)||[0,n-1,n*n-n,n*n-1].includes(i);
+ [ord[sel],ord[i]]=[ord[i],ord[sel]];moves++;sel=-1;
+ if(ord.every((v,j)=>v==j)){done=true;render();win();beep(1)}else{render();beep(0)}}
+function win(){B.classList.add('done');let avg=times.length?times.reduce((a,b)=>a+b,0)/times.length/1000:0,r;
+ if(moves<=Math.ceil(n*n*.6))r='You moved sparingly and never doubted. The floor notes that you read ahead.';
+ else if(avg<1.6)r='You swapped fast and mended later. The floor says you trust your hands before your eyes.';
+ else r='You paused long over each stone. The floor says you read slowly, and keep what you read.';
+ if(firstCorner)r+=' You went for the corners first, as people who like edges do.';
+ $('msg').textContent='Whole! '+moves+' swaps. '+r;$('next').hidden=false;$('next').textContent='Lay the next floor';
+ try{localStorage.setItem('tessera-lv',L+1)}catch(e){}}
+let ac;function beep(w){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=w?660:300;o.type='triangle';g.gain.value=.06;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(w?.5:.12));o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch(e){}}
+$('next').onclick=()=>{L++;start()};$('again').onclick=start;
+const pk=v=>()=>B.classList.toggle('peek',v);
+$('peek').onmousedown=$('peek').ontouchstart=pk(true);['onmouseup','onmouseleave','ontouchend'].forEach(e=>$('peek')[e]=pk(false));
+document.addEventListener('keydown',e=>{if(e.key=='p'||e.key=='P'){B.classList.add('peek');return}
+ let d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n}[e.key];
+ if(d!==undefined&&!done){e.preventDefault();let x=cur%n+(Math.abs(d)==1?d:0),y=(cur/n|0)+(Math.abs(d)==n?d/n:0);if(x>=0&&x<n&&y>=0&&y<n){cur=y*n+x;render();B.children[cur].focus()}}
+ else if((e.key=='Enter'||e.key==' ')&&document.activeElement.classList.contains('t')){e.preventDefault();pick(cur);B.children[cur]&&B.children[cur].focus()}});
+document.addEventListener('keyup',e=>{if(e.key=='p'||e.key=='P')B.classList.remove('peek')});
+document.title='The Tessera Floor That Watches';
+start();
+</script></body></html>

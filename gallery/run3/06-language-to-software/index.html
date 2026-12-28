@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slackwater Syntax</title>
+<style>
+:root{--paper:#efe6d0;--ink:#1f2f33;--sea:#2f6b6e;--deep:#18383c;--rust:#b4532a;--pale:#d9ccaa;--gold:#b8892b;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:16px;line-height:1.4;min-height:100vh;
+background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(47,107,110,.12) 27px 28px)}
+.wrap{max-width:860px;margin:0 auto;padding:14px 16px 28px}
+h1{font-size:1.9rem;margin:0;letter-spacing:.04em;font-variant:small-caps;color:var(--deep)}
+.sub{margin:2px 0 10px;font-style:italic;color:var(--sea)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;border-top:3px double var(--deep);border-bottom:3px double var(--deep);padding:6px 0;font-family:"Courier New",monospace;font-size:.9rem}
+.stats b{color:var(--rust)}
+.bar{display:inline-block;width:90px;height:10px;border:1px solid var(--deep);vertical-align:middle;background:var(--pale)}
+.bar i{display:block;height:100%;background:var(--sea)}
+.pip{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--deep);margin-left:3px;vertical-align:middle}
+.pip.on{background:var(--rust)}
+h2{font-size:1rem;letter-spacing:.12em;text-transform:uppercase;margin:16px 0 6px;color:var(--deep)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-family:"Courier New",monospace;font-size:.85rem}
+th,td{border:1px solid var(--sea);padding:4px 3px;text-align:center;min-width:44px}
+th{background:var(--deep);color:var(--paper);font-weight:normal}
+td.cur,th.cur{outline:3px solid var(--rust);outline-offset:-3px}
+td.past{opacity:.4}
+td:first-child{text-align:left;font-weight:bold;background:var(--pale)}
+.tide{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:4px}
+.tide span{flex:1;background:var(--sea);opacity:.55;min-width:0}
+.tide span.cur{background:var(--rust);opacity:1}
+.dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.d{border:2px solid var(--deep);background:#f6efdd;padding:6px 8px;min-height:92px}
+.d h3{margin:0 0 4px;font-size:1rem;border-bottom:1px dashed var(--sea)}
+.m{display:inline-block;margin:2px 3px 2px 0;padding:1px 7px;border-radius:12px;font-size:.85rem;border:1px solid;font-family:"Courier New",monospace}
+.k-grief{background:#cfd9e0;border-color:#3d5a73}
+.k-shame{background:#efd0c4;border-color:var(--rust)}
+.k-joy{background:#f2e2a4;border-color:var(--gold)}
+.k-lullaby{background:#d9d2ea;border-color:#6a5a99}
+.none{color:#8a8a70;font-style:italic;font-size:.85rem}
+.log{background:var(--deep);color:#e8e0c8;padding:8px 10px;height:150px;overflow-y:auto;font-size:.92rem}
+.log p{margin:0 0 3px}.log .bad{color:#ffb08c}.log .good{color:#a9e3b8}.log .day{color:#f2d27a}
+form{display:flex;gap:6px;margin-top:8px}
+input[type=text]{flex:1;min-width:0;font:inherit;font-family:"Courier New",monospace;padding:9px;border:2px solid var(--deep);background:#fffaf0;color:var(--ink)}
+button{font:inherit;border:2px solid var(--deep);background:var(--sea);color:#fff;padding:6px 11px;cursor:pointer}
+button:hover,button:focus-visible{background:var(--deep)}
+button.alt{background:var(--pale);color:var(--ink)}
+button.alt:hover{background:var(--gold);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chips button{padding:3px 9px;font-size:.88rem}
+.parse{font-family:"Courier New",monospace;font-size:.85rem;color:var(--sea);min-height:1.3em;margin-top:4px}
+details{margin-top:10px;font-size:.92rem}
+summary{cursor:pointer;color:var(--deep);font-weight:bold}
+details code{background:var(--pale);padding:0 4px}
+#end{display:none;border:3px double var(--rust);padding:10px;margin-top:10px;background:#fff6e0}
+footer{margin-top:22px;border-top:1px solid var(--sea);padding-top:6px;font-size:.8rem;color:var(--sea)}
+</style></head><body><div class="wrap">
+<h1>Slackwater Syntax</h1>
+<p class="sub">You are the tide-clerk of Mirrow Quay, a city that floods with memories. Read the table. Speak the grammar. Keep the people calm.</p>
+<div class="stats" id="stats"></div>
+<h2>Tide table &mdash; arrivals this day</h2>
+<div class="tw"><table id="tbl"></table></div>
+<div class="tide" id="tide"></div>
+<h2>The quay, now</h2>
+<div class="dist" id="dist"></div>
+<h2>Clerk's ledger</h2>
+<div class="log" id="log" aria-live="polite"></div>
+<form id="f" autocomplete="off"><input type="text" id="in" aria-label="Command" placeholder="e.g. hush grief in stairs then rinse shame in canal" autofocus><button type="submit">Speak</button><button type="button" class="alt" id="wait">Next hour</button></form>
+<div class="parse" id="parse"></div>
+<div class="chips" id="chips"></div>
+<div id="end"></div>
+<details open><summary>The grammar</summary>
+<p><code>VERB [all] KIND [in PLACE]</code> &middot; join clauses with <code>then</code>. Each clause costs 1 breath; <code>all</code> costs 2. You have 3 breaths an hour. Places and kinds may be shortened to 3 letters.</p>
+<p><b>hush</b> a grief &middot; <b>rinse</b> a shame &middot; <b>moor</b> a joy (keeps it: +1 calm) &middot; <b>sing</b> a lullaby (turns it into a joy) &middot; <b>bail</b> anything (forgets it: -1 calm each). The wrong verb makes a memory age faster. Grief and shame cost 1 calm each hour they sit; shame spreads; unsung lullabies sour into grief; unmoored joys evaporate. If a command is ambiguous, name a place. Survive 5 days.</p></details>
+<footer>Seed TX-A-TIDE-TABLE · transformation: language to software</footer>
+</div>
+<script>
+(function(){
+document.title="Slackwater Syntax";
+var PLACES=["stairs","market","chapel","canal"],KINDS=["grief","shame","joy","lullaby"];
+var RIGHT={hush:"grief",rinse:"shame",moor:"joy",sing:"lullaby"};
+var GL={grief:"~",shame:"!",joy:"*",lullaby:"&"};
+var S;
+function $(i){return document.getElementById(i)}
+function rngMaker(seed){var s=seed*9301+49297;return function(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}}
+function makeDay(d){
+ var r=rngMaker(d*77+5),n=3+d*2,arr=[];
+ for(var i=0;i<n;i++){var k=KINDS[Math.floor(r()*4)];if(d<2&&k==="shame"&&r()<.5)k="grief";
+  arr.push({h:1+Math.floor(r()*6),p:Math.floor(r()*4),k:k})}
+ return arr}
+function newGame(){
+ S={day:1,hour:1,breath:3,calm:10,kept:0,over:false,mem:[],plan:makeDay(1),id:1};
+ $("log").innerHTML="";$("end").style.display="none";
+ say("Day 1 begins. The water is listening.","day");arrive();render();$("in").focus()}
+function say(t,c){var p=document.createElement("p");if(c)p.className=c;p.textContent=t;var l=$("log");l.appendChild(p);l.scrollTop=l.scrollHeight}
+function arrive(){
+ S.plan.forEach(function(a){if(a.h===S.hour){S.mem.push({k:a.k,p:a.p,age:0,id:S.id++});say("Hour "+S.hour+": a "+a.k+" washes up at the "+PLACES[a.p]+".")}})}
+function nextHour(){
+ if(S.over)return;
+ var hurt=0,add=[];
+ S.mem.forEach(function(m){
+  if(m.k==="grief"||m.k==="shame")hurt++;
+  m.age++;
+  if(m.k==="shame"&&m.age%2===0){var q=(m.p+1)%4;if(!S.mem.some(function(x){return x.k==="shame"&&x.p===q})&&!add.some(function(x){return x.p===q})){add.push({k:"shame",p:q,age:0,id:S.id++});say("A shame seeps into the "+PLACES[q]+".","bad")}}
+  if(m.k==="lullaby"&&m.age>=2){m.k="grief";m.age=0;say("An unsung lullaby sours into grief at the "+PLACES[m.p]+".","bad")}
+ });
+ S.mem=S.mem.filter(function(m){if(m.k==="joy"&&m.age>=1){say("A joy evaporates at the "+PLACES[m.p]+".");return false}return true}).concat(add);
+ if(hurt){S.calm-=hurt;say("The quay aches: -"+hurt+" calm.","bad")}
+ if(S.calm<=0){S.calm=0;return finish(false)}
+ S.hour++;S.breath=3;
+ if(S.hour>6){
+  S.mem=[];S.calm=Math.min(10,S.calm+2);
+  say("Ebb. The water takes what is left. +2 calm.","good");
+  if(S.day>=5){render();return finish(true)}
+  S.day++;S.hour=1;S.plan=makeDay(S.day);say("Day "+S.day+" begins. The table is longer.","day")}
+ arrive();render()}
+function finish(win){
+ S.over=true;render();
+ var e=$("end");e.style.display="block";
+ var best=0;try{best=+localStorage.getItem("slack_best")||0;if(win&&S.kept>best){best=S.kept;localStorage.setItem("slack_best",best)}}catch(x){}
+ e.innerHTML="<b>"+(win?"Five days kept. The city sleeps dry.":"The quay goes under, and no one remembers whose it was.")+"</b><br>Day "+S.day+" · joys moored: "+S.kept+" · best clean run: "+best+"<br><button id='again'>Read the table again</button>";
+ $("again").onclick=newGame;$("again").focus()}
+function pl(s){s=s.slice(0,3);for(var i=0;i<4;i++)if(PLACES[i].indexOf(s)===0)return i;return -1}
+function kd(s){s=s.replace(/s$/,"");if(s.length<3)return null;for(var i=0;i<4;i++)if(KINDS[i].indexOf(s)===0)return KINDS[i];return null}
+function parseClause(t){
+ var o={verb:null,all:false,kind:null,place:-1,err:null},i,w;
+ for(i=0;i<t.length;i++){w=t[i];
+  if(!o.verb&&(RIGHT[w]||w==="bail")){o.verb=w;continue}
+  if(w==="all"||w==="every"){o.all=true;continue}
+  if(w==="in"||w==="at"||w==="on"||w==="the"||w==="a"||w==="it"||w==="memory"||w==="memories"||w==="of")continue;
+  var k=kd(w);if(k){o.kind=k;continue}
+  var p=pl(w);if(p>=0&&w.length>=3){o.place=p;continue}
+  o.err="I do not know the word \""+w+"\".";return o}
+ if(!o.verb)o.err="Begin with a verb: hush, rinse, moor, sing, bail.";
+ return o}
+function run(line){
+ if(S.over)return;
+ line=line.toLowerCase().replace(/[^a-z; ,]/g," ");
+ if(/^\s*(wait|end|next|w)\s*$/.test(line)){say("You let the hour pass.");return nextHour()}
+ var cl=line.split(/\s*(?:\bthen\b|;|,)\s*/).map(function(c){return c.trim().split(/\s+/).filter(Boolean)}).filter(function(c){return c.length});
+ if(!cl.length)return;
+ for(var c=0;c<cl.length;c++){
+  var o=parseClause(cl[c]);
+  if(o.err){say(o.err,"bad");break}
+  var cost=o.all?2:1;
+  if(S.breath<cost){say("Not enough breath for \""+cl[c].join(" ")+"\". Say 'next hour'.","bad");break}
+  var ms=S.mem.filter(function(m){return(!o.kind||m.k===o.kind)&&(o.place<0||m.p===o.place)});
+  if(!ms.length){say("Nothing like that floats there.","bad");break}
+  if(!o.all&&ms.length>1){say("Which one? "+ms.length+" match. Name a place or say 'all'.","bad");break}
+  S.breath-=cost;
+  ms.forEach(function(m){apply(o.verb,m)});
+  if(S.calm<=0){S.calm=0;return finish(false)}
+ }
+ render();
+ if(!S.over&&S.breath<=0){say("Out of breath. The hour turns.");nextHour()}
+}
+function apply(v,m){
+ var w=PLACES[m.p];
+ if(v==="bail"){S.mem=S.mem.filter(function(x){return x!==m});S.calm--;say("You bail the "+m.k+" at the "+w+". It is forgotten. -1 calm.","bad");return}
+ if(RIGHT[v]===m.k){
+  S.mem=S.mem.filter(function(x){return x!==m});
+  if(v==="sing"){S.mem.push({k:"joy",p:m.p,age:0,id:S.id++});say("The lullaby at the "+w+" is sung into a joy.","good")}
+  else if(v==="moor"){S.kept++;S.calm=Math.min(10,S.calm+1);say("Joy moored at the "+w+". +1 calm.","good")}
+  else say("The "+m.k+" at the "+w+" is "+(v==="hush"?"hushed":"rinsed")+" away.","good")}
+ else{m.age++;say("\""+v+"\" is wrong for a "+m.k+". It worsens at the "+w+".","bad")}
+}
+var chipsBuilt=false;
+function buildChips(){
+ var c=$("chips"),words=["hush","rinse","moor","sing","bail","all","grief","shame","joy","lullaby","stairs","market","chapel","canal","then"];
+ words.forEach(function(w){var b=document.createElement("button");b.type="button";b.className="alt";b.textContent=w;b.onclick=function(){var i=$("in");i.value=(i.value?i.value.replace(/\s*$/," "):"")+w+" ";i.focus();showParse()};c.appendChild(b)})}
+function showParse(){
+ var v=$("in").value.toLowerCase().trim();if(!v){$("parse").textContent="";return}
+ var out=v.split(/\s*(?:\bthen\b|;|,)\s*/).filter(Boolean).map(function(c){var o=parseClause(c.replace(/[^a-z ]/g," ").trim().split(/\s+/));
+  return o.err?"? "+o.err:"["+o.verb+(o.all?" ALL":"")+" · "+(o.kind||"any")+" · "+(o.place>=0?PLACES[o.place]:"anywhere")+"]"});
+ $("parse").textContent=out.join("  →  ")}
+function render(){
+ var pips="";for(var i=0;i<3;i++)pips+='<span class="pip'+(i<S.breath?" on":"")+'"></span>';
+ $("stats").innerHTML="<span>Day <b>"+S.day+"</b>/5</span><span>Hour <b>"+Math.min(S.hour,6)+"</b>/6</span><span>Calm <b>"+S.calm+"</b> <span class='bar'><i style='width:"+S.calm*10+"%'></i></span></span><span>Breath "+pips+"</span><span>Moored <b>"+S.kept+"</b></span>";
+ var t="<tr><th>Place</th>";for(var h=1;h<=6;h++)t+="<th"+(h===S.hour?" class='cur'":"")+">"+h+"h</th>";t+="</tr>";
+ for(var p=0;p<4;p++){t+="<tr><td>"+PLACES[p]+"</td>";
+  for(h=1;h<=6;h++){var s=S.plan.filter(function(a){return a.p===p&&a.h===h}).map(function(a){return GL[a.k]+a.k.slice(0,2)}).join(" ");
+   t+="<td class='"+(h===S.hour?"cur ":"")+(h<S.hour?"past":"")+"'>"+(s||"·")+"</td>"}
+  t+="</tr>"}
+ $("tbl").innerHTML=t;
+ var td="";for(h=1;h<=6;h++){var lv=Math.round(8+26*(0.5+0.5*Math.sin((h-1)/6*Math.PI*2-0.6)));td+="<span class='"+(h===S.hour?"cur":"")+"' style='height:"+lv+"px' title='hour "+h+"'></span>"}
+ $("tide").innerHTML=td;
+ var d="";for(p=0;p<4;p++){var ms=S.mem.filter(function(m){return m.p===p});
+  d+="<div class='d'><h3>"+PLACES[p]+"</h3>"+(ms.length?ms.map(function(m){return "<span class='m k-"+m.k+"'>"+GL[m.k]+" "+m.k+(m.age?" ·"+m.age:"")+"</span>"}).join(""):"<span class='none'>dry</span>")+"</div>"}
+ $("dist").innerHTML=d}
+$("f").addEventListener("submit",function(e){e.preventDefault();var v=$("in").value;$("in").value="";$("parse").textContent="";if(v.trim())run(v)});
+$("in").addEventListener("input",showParse);
+$("wait").onclick=function(){run("wait");$("in").focus()};
+buildChips();newGame();
+})();
+</script></body></html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lowmere Shutters: Tide Table of Floating Memories</title>
+<style>
+:root{--paper:#efe6d2;--ink:#1d2b3a;--brass:#c9a24a;--sea:#2f7f8f;--rust:#b4472f;--card:#f8f1e0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 10px;overflow-x:hidden;
+background:repeating-linear-gradient(90deg,transparent 0 38px,rgba(29,43,58,.045) 38px 40px),var(--paper)}
+main{width:100%;max-width:560px}
+h1{margin:0;font-size:clamp(20px,6vw,30px);letter-spacing:.14em;text-transform:uppercase;text-align:center;font-weight:700}
+.sub{margin:2px 0 10px;text-align:center;font-style:italic;font-size:14px;color:#4a5a68}
+.board{background:var(--ink);color:#f3e9cf;border-radius:4px;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;font-family:"Courier New",monospace;font-size:13px;letter-spacing:.06em;flex-wrap:wrap}
+.board b{color:var(--brass)}
+.gauge{height:10px;background:#12202c;border:1px solid var(--ink);margin:6px 0;position:relative;overflow:hidden}
+.gauge i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#3c9aa8,#2f7f8f)}
+.wrap{position:relative;border:6px solid var(--ink);border-radius:3px;background:var(--ink);line-height:0}
+canvas{width:100%;height:auto;display:block;touch-action:none;cursor:ns-resize;outline:none}
+canvas:focus-visible{box-shadow:0 0 0 3px var(--brass)}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(239,230,210,.88);line-height:1.4;padding:16px;text-align:center}
+.ov.on{display:flex}
+.ov div{max-width:300px}
+.ov h2{margin:0 0 6px;font-size:22px}
+.ov p{margin:0 0 12px;font-size:15px}
+button{font:inherit;font-family:"Courier New",monospace;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px;background:var(--brass);color:var(--ink);border:2px solid var(--ink);padding:9px 14px;border-radius:3px;cursor:pointer;min-height:40px}
+button:hover{background:#dbb85d}
+button:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.row span{font-size:13px;color:#4a5a68;flex:1;min-width:150px;line-height:1.35}
+footer{margin-top:14px;font-family:"Courier New",monospace;font-size:12px;color:#4a5a68;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Lowmere Shutters</h1>
+<p class="sub">Tide table of a city that floods with memories</p>
+<div class="board"><span>MEMORY <b id="lv">1</b></span><span>SAVED <b id="sv">0</b></span><span>BEST <b id="bs">0</b></span><span>SCORE <b id="sc">0</b></span></div>
+<div class="gauge" title="Tide gauge"><i id="g"></i></div>
+<div class="wrap">
+<canvas id="c" width="720" height="656" tabindex="0" aria-label="Shutter strips. Drag a strip up or down, or use arrow keys."></canvas>
+<div class="ov on" id="ov"><div><h2 id="ot">Lowmere Shutters</h2><p id="op">Every memory is cut into shutters and the tide is coming in. Slide each strip up or down until the picture is whole.</p><button id="ob">Open the shutters</button></div></div>
+</div>
+<div class="row"><button id="pk">Peek (+6s tide)</button><span>Drag a strip, or Left/Right to pick and Up/Down to slide. Brass headers mean a strip sits true.</span></div>
+</main>
+<footer>Seed TX-A-TIDE-TABLE · transformation: stripomania</footer>
+<script>
+(function(){
+var W=360,H=300,HH=28,N=10,RH=H/N;
+var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+ctx.scale(2,2);
+var sceneCv=document.createElement('canvas');sceneCv.width=W*2;sceneCv.height=H*2;
+var sx=sceneCv.getContext('2d');
+var $=function(i){return document.getElementById(i)};
+var names=["The Tuesday Tram","Grandmother's Washing Line","The Lamp on Skerry Rock","Lantern Market, Last Night of Spring","The Clock That Stopped at 4:10"];
+var notes=["Nobody remembers the destination, only the bell.","Every sheet was a flag for some small country.","It swept the bay twice a minute, like a patient hand.","Paper moons, hot chestnuts, and a borrowed coat.","The pigeons kept the hour after the hands gave up."];
+var level=0,saved=0,score=0,best=0,strips=6,offs=[],sel=0,state='intro',elapsed=0,T=60,shown=0,peekUntil=0,flash=0,labels=[];
+try{best=+localStorage.getItem('lowmereBest')||0}catch(e){}
+$('bs').textContent=best;
+
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rect(c,x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function grad(c,y0,y1,a,b){var g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+
+var scenes=[
+function(c,r){
+ rect(c,0,0,W,H,grad(c,0,H,'#f4cf9f','#8fb7c4'));
+ c.fillStyle='#fbe9b8';c.beginPath();c.arc(290,70,30,0,7);c.fill();
+ for(var x=0;x<W;){var w=28+r()*30,h=60+r()*90;rect(c,x,215-h,w,h,r()<.5?'#5b4a5e':'#4a3d54');
+  for(var yy=215-h+8;yy<205;yy+=14)for(var xx=x+5;xx<x+w-6;xx+=10)rect(c,xx,yy,5,7,r()<.4?'#ffd97a':'#2c2438');x+=w}
+ rect(c,0,215,W,85,'#2d2a34');
+ rect(c,0,266,W,3,'#8a8a92');rect(c,0,284,W,3,'#8a8a92');
+ for(var t=0;t<W;t+=18)rect(c,t,262,6,30,'rgba(80,60,40,.5)');
+ rect(c,50,160,250,72,'#b4472f');rect(c,50,196,250,8,'#f3e9cf');rect(c,50,160,250,6,'#7c2c1c');
+ for(var k=0;k<6;k++){rect(c,64+k*40,172,28,22,'#fbe9b8');rect(c,64+k*40,172,28,3,'#7c2c1c')}
+ c.fillStyle='#222';[80,130,220,270].forEach(function(x){c.beginPath();c.arc(x,236,10,0,7);c.fill()});
+ c.strokeStyle='#222';c.lineWidth=2;c.beginPath();c.moveTo(0,36);c.lineTo(W,36);c.moveTo(175,160);c.lineTo(195,36);c.stroke();
+ rect(c,150,150,50,10,'#222');
+},
+function(c,r){
+ rect(c,0,0,W,H,grad(c,0,H,'#2f6f7a','#7ec0b0'));
+ c.fillStyle='#f5efd8';c.beginPath();c.arc(285,50,24,0,7);c.fill();c.fillStyle='#2f6f7a';c.beginPath();c.arc(295,44,22,0,7);c.fill();
+ rect(c,0,236,W,64,'#7d3b2e');
+ for(var y=240;y<300;y+=10)for(var x=(y%20?0:-12);x<W;x+=24){rect(c,x,y,22,8,'#9c4b3a')}
+ rect(c,40,190,34,50,'#5a2a22');rect(c,36,184,42,8,'#3d1c17');
+ var cols=['#e8c35a','#d8553f','#f3e9cf','#3b5ba0','#e88aa0','#6fae6a'];
+ [[20,80,16],[100,86,0]].forEach(function(l,li){});
+ [[70,92],[160,168]].forEach(function(l){
+  c.strokeStyle='#e8dcc0';c.lineWidth=2;c.beginPath();c.moveTo(0,l[0]);c.lineTo(W,l[1]);c.stroke();
+  for(var x=8;x<W-30;){var w=20+r()*18,h=28+r()*30,yy=l[0]+(l[1]-l[0])*x/W;rect(c,x,yy,w,h,cols[Math.floor(r()*6)]);rect(c,x,yy,w,3,'rgba(0,0,0,.25)');x+=w+8+r()*8}
+ });
+ c.strokeStyle='#e8dcc0';c.beginPath();c.moveTo(0,240);c.lineTo(W,215);c.stroke();
+ for(var x=6;x<W-30;){var w=14+r()*10,h=22+r()*24,yy=240-(25*x/W);rect(c,x,yy,w,h,cols[Math.floor(r()*6)]);x+=w+16}
+},
+function(c,r){
+ rect(c,0,0,W,H,grad(c,0,H,'#0d1a30','#2e5a78'));
+ for(var i=0;i<40;i++){rect(c,r()*W,r()*150,2,2,'#fbf3d0')}
+ c.fillStyle='rgba(255,236,150,.22)';c.beginPath();c.moveTo(180,70);c.lineTo(0,40);c.lineTo(0,110);c.fill();
+ c.beginPath();c.moveTo(180,70);c.lineTo(360,95);c.lineTo(360,45);c.fill();
+ rect(c,0,230,W,70,'#1b3f58');
+ c.strokeStyle='rgba(180,220,230,.5)';c.lineWidth=2;
+ for(var y=238;y<300;y+=11){c.beginPath();for(var x=0;x<=W;x+=6)c.lineTo(x,y+Math.sin(x/14+y)*3);c.stroke()}
+ c.fillStyle='#3a3a42';c.beginPath();c.moveTo(60,300);c.lineTo(110,235);c.lineTo(300,235);c.lineTo(330,300);c.fill();
+ for(var s=0;s<5;s++){var y0=100+s*26,y1=y0+26,t0=(y0-100)/130,t1=(y1-100)/130;
+  var xl0=160-t0*-20-0,xr0=200+t0*-20;
+  c.fillStyle=s%2?'#f3e9cf':'#b4472f';c.beginPath();c.moveTo(165-t0*-12,y0);c.lineTo(195+t0*-12,y0);c.lineTo(195-(-12)*t1*0+12*t1,y1);c.lineTo(165-12*t1,y1);c.fill()}
+ rect(c,150,86,60,14,'#222');rect(c,160,66,40,20,'#ffe58a');rect(c,154,60,52,8,'#222');
+ c.fillStyle='#fffbe0';c.beginPath();c.arc(180,76,7,0,7);c.fill();
+ rect(c,172,250,16,0,'#000');
+},
+function(c,r){
+ rect(c,0,0,W,H,grad(c,0,H,'#3a2a5c','#c26a6a'));
+ c.strokeStyle='#2a2036';c.lineWidth=1.5;c.beginPath();c.moveTo(0,40);c.quadraticCurveTo(180,80,W,34);c.stroke();
+ var lc=['#ffd05a','#ff7a5a','#fff0b0','#8ad0e0','#ff9ac0'];
+ for(var i=0;i<12;i++){var x=14+i*30,y=48+Math.sin(i*.55)*14+ (i%2)*28;
+  c.strokeStyle='#2a2036';c.beginPath();c.moveTo(x,45+Math.sin(i*.55)*10);c.lineTo(x,y);c.stroke();
+  c.fillStyle=lc[i%5];c.beginPath();c.ellipse(x,y+10,10,13,0,0,7);c.fill();rect(c,x-4,y-2,8,3,'#2a2036');
+  c.fillStyle='rgba(255,220,120,.18)';c.beginPath();c.arc(x,y+10,22,0,7);c.fill()}
+ for(var s=0;s<4;s++){var x=s*90+6;for(var k=0;k<5;k++)rect(c,x+k*16,150,16,26,k%2?'#f3e9cf':lc[(s+1)%5]);
+  rect(c,x+2,176,76,6,'#4a3322');rect(c,x+6,182,6,60,'#4a3322');rect(c,x+68,182,6,60,'#4a3322');
+  rect(c,x+14,214,52,26,'#7a5636');for(var q=0;q<3;q++){c.fillStyle=lc[(s+q)%5];c.beginPath();c.arc(x+26+q*14,208,6,0,7);c.fill()}}
+ rect(c,0,244,W,56,'#2a2036');
+ for(var y=248;y<300;y+=13)for(var x=(y%26?0:10);x<W;x+=20){c.fillStyle='#4a3d5e';c.fillRect(x,y,17,10)}
+},
+function(c,r){
+ rect(c,0,0,W,H,grad(c,0,H,'#f0d9a6','#d99a6c'));
+ rect(c,0,236,W,64,'#5d3a2a');
+ [[0,150,100],[250,170,110]].forEach(function(b){rect(c,b[0],b[1],b[2],H-b[1],'#9a5a46');for(var y=b[1]+10;y<236;y+=22)for(var x=b[0]+8;x<b[0]+b[2]-14;x+=22)rect(c,x,y,10,14,'#3d2420')});
+ rect(c,120,26,120,274,'#b86e52');
+ for(var y=32;y<300;y+=12){c.fillStyle='rgba(60,25,20,.25)';c.fillRect(120,y,120,1)}
+ c.fillStyle='#8a4a38';c.beginPath();c.moveTo(112,26);c.lineTo(180,-6);c.lineTo(248,26);c.fill();
+ c.fillStyle='#fbf3d8';c.beginPath();c.arc(180,92,44,0,7);c.fill();c.strokeStyle='#1d2b3a';c.lineWidth=4;c.stroke();
+ c.lineWidth=2;for(var h=0;h<12;h++){var a=h*Math.PI/6;c.beginPath();c.moveTo(180+Math.sin(a)*36,92-Math.cos(a)*36);c.lineTo(180+Math.sin(a)*41,92-Math.cos(a)*41);c.stroke()}
+ c.lineWidth=4;c.beginPath();c.moveTo(180,92);c.lineTo(180+Math.sin(4.17*Math.PI/6)*22,92-Math.cos(4.17*Math.PI/6)*22);c.stroke();
+ c.lineWidth=2.5;c.beginPath();c.moveTo(180,92);c.lineTo(180+Math.sin(Math.PI/3)*34,92-Math.cos(Math.PI/3)*34);c.stroke();
+ rect(c,160,160,40,40,'#3d2420');rect(c,166,214,28,86,'#2a1712');
+ c.fillStyle='#3d2420';c.beginPath();c.arc(180,160,20,Math.PI,0);c.fill();
+ c.strokeStyle='#1d2b3a';c.lineWidth=2;for(var i=0;i<7;i++){var bx=20+r()*320,by=20+r()*70;c.beginPath();c.moveTo(bx-6,by-3);c.lineTo(bx,by+2);c.lineTo(bx+6,by-3);c.stroke()}
+}];
+
+function buildScene(){
+ var c=sx;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,W,H);
+ c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
+ scenes[level%5](c,rng(level*97+13));
+ c.restore();
+}
+function mod(a,n){return((a%n)+n)%n}
+function newLevel(){
+ strips=Math.min(12,[6,6,8,8,10,10,12][Math.min(level,6)]||12);
+ T=Math.max(40,50+strips*5-level*1.5);
+ buildScene();
+ var r=rng(level*31+5);labels=[];
+ for(var i=0;i<strips;i++){var h=(2+i*(24/strips)+r()*1.5)|0;labels.push([('0'+(h%24)).slice(-2)+':'+('0'+((r()*60)|0)).slice(-2),(1+r()*5).toFixed(1)])}
+ do{offs=[];for(var j=0;j<strips;j++)offs.push(r()<.85?1+((r()*(N-1))|0):0)}while(solved());
+ sel=0;elapsed=0;shown=0;drag=0;dragI=-1;state='play';
+ $('lv').textContent=level+1;
+ $('ov').classList.remove('on');
+}
+function solved(){for(var i=0;i<offs.length;i++)if(offs[i]!==0)return false;return true}
+var drag=0,dragI=-1,startY=0;
+
+function draw(now){
+ var sw=W/strips,i;
+ ctx.fillStyle='#1d2b3a';ctx.fillRect(0,0,W,HH+H);
+ var peek=now<peekUntil;
+ if(state!=='intro'){
+  if(peek){ctx.drawImage(sceneCv,0,HH,W,H)}
+  else for(i=0;i<strips;i++){
+   var x=i*sw,d=(i===dragI)?drag:0,y=mod(offs[i]*RH+d,H);
+   ctx.save();ctx.beginPath();ctx.rect(x+.75,HH,sw-1.5,H);ctx.clip();
+   ctx.drawImage(sceneCv,x*2,0,sw*2,H*2,x,HH+y,sw,H);
+   ctx.drawImage(sceneCv,x*2,0,sw*2,H*2,x,HH+y-H,sw,H);
+   var g=ctx.createLinearGradient(x,0,x+sw,0);g.addColorStop(0,'rgba(0,0,0,.28)');g.addColorStop(.18,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.22)');
+   ctx.fillStyle=g;ctx.fillRect(x,HH,sw,H);
+   if(i===sel){ctx.fillStyle='rgba(255,230,150,.12)';ctx.fillRect(x,HH,sw,H)}
+   ctx.restore();
+  }
+  for(i=0;i<strips;i++){
+   var xx=i*sw,ok=offs[i]===0&&!(i===dragI&&Math.abs(drag)>RH/2);
+   ctx.fillStyle=ok?'#c9a24a':'#26394b';ctx.fillRect(xx+.75,1,sw-1.5,HH-3);
+   ctx.fillStyle=ok?'#1d2b3a':'#f3e9cf';ctx.font='bold 8px "Courier New",monospace';ctx.textAlign='center';
+   ctx.fillText(labels[i][0],xx+sw/2,12);ctx.fillText(labels[i][1]+'m',xx+sw/2,22);
+   if(i===sel){ctx.fillStyle='#d8553f';ctx.fillRect(xx+2,HH-3,sw-4,3)}
+  }
+  var lvl=Math.min(1,shown),wy=HH+H*(1-lvl);
+  if(lvl>0.003){
+   ctx.fillStyle='rgba(47,127,143,.5)';ctx.beginPath();ctx.moveTo(0,HH+H);
+   for(var px=0;px<=W;px+=6)ctx.lineTo(px,wy+Math.sin(px/22+now/400)*3);
+   ctx.lineTo(W,HH+H);ctx.fill();
+   ctx.fillStyle='rgba(20,70,90,.3)';ctx.fillRect(0,Math.min(HH+H,wy+10),W,HH+H);
+   ctx.fillStyle='rgba(20,70,90,.0)';
+  }
+  if(flash>0){ctx.fillStyle='rgba(255,240,180,'+(flash*.6)+')';ctx.fillRect(0,HH,W,H);flash-=.03}
+ }else{
+  for(i=0;i<8;i++){ctx.fillStyle=i%2?'#26394b':'#c9a24a';ctx.fillRect(i*W/8+1,0,W/8-2,HH+H)}
+ }
+}
+var last=0;
+function loop(now){
+ var dt=Math.min(.1,(now-last)/1000);last=now;
+ if(state==='play'){
+  elapsed+=dt;var tgt=elapsed/T;shown+=(tgt-shown)*.15;
+  $('g').style.width=Math.min(100,shown*100)+'%';
+  if(elapsed>=T)lose();
+ }else if(state==='won'){shown+=(0-shown)*.08;$('g').style.width=Math.max(0,shown*100)+'%'}
+ draw(now);requestAnimationFrame(loop);
+}
+function check(){
+ if(state==='play'&&solved()){
+  state='won';flash=1;
+  var bonus=Math.round((T-elapsed)*10);score+=100+bonus;saved++;
+  $('sv').textContent=saved;$('sc').textContent=score;
+  if(saved>best){best=saved;$('bs').textContent=best;try{localStorage.setItem('lowmereBest',best)}catch(e){}}
+  $('ot').textContent=names[level%5];
+  $('op').textContent=notes[level%5]+' Recovered with '+Math.round(T-elapsed)+'s of tide to spare (+'+(100+bonus)+').';
+  $('ob').textContent='Next tide';
+  setTimeout(function(){if(state==='won'){$('ov').classList.add('on');$('ob').focus()}},700);
+ }
+}
+function lose(){
+ state='lost';
+ $('ot').textContent='The tide keeps it';
+ $('op').textContent='"'+names[level%5]+'" slips under the water. You saved '+saved+' memor'+(saved===1?'y':'ies')+' this time.';
+ $('ob').textContent='Try the tide again';
+ $('ov').classList.add('on');$('ob').focus();
+}
+$('ob').onclick=function(){
+ if(state==='intro'||state==='lost'){level=0;saved=0;score=0;$('sv').textContent=0;$('sc').textContent=0}
+ else if(state==='won'){level++}
+ newLevel();cv.focus();
+};
+$('pk').onclick=function(){
+ if(state!=='play')return;
+ elapsed+=6;peekUntil=performance.now()+1300;cv.focus();
+};
+function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*(H+HH)]}
+cv.addEventListener('pointerdown',function(e){
+ if(state!=='play')return;
+ var p=pos(e),i=Math.max(0,Math.min(strips-1,Math.floor(p[0]/(W/strips))));
+ sel=i;dragI=i;startY=p[1];drag=0;
+ try{cv.setPointerCapture(e.pointerId)}catch(x){}
+ cv.focus();e.preventDefault();
+});
+cv.addEventListener('pointermove',function(e){
+ if(dragI<0)return;drag=pos(e)[1]-startY;
+});
+function endDrag(){
+ if(dragI<0)return;
+ offs[dragI]=mod(offs[dragI]+Math.round(drag/RH),N);
+ dragI=-1;drag=0;check();
+}
+cv.addEventListener('pointerup',endDrag);
+cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('keydown',function(e){
+ if(state!=='play')return;
+ var k=e.key,used=true;
+ if(k==='ArrowLeft')sel=mod(sel-1,strips);
+ else if(k==='ArrowRight')sel=mod(sel+1,strips);
+ else if(k==='ArrowUp')offs[sel]=mod(offs[sel]-1,N);
+ else if(k==='ArrowDown')offs[sel]=mod(offs[sel]+1,N);
+ else if(k==='p'||k==='P')$('pk').click();
+ else used=false;
+ if(used){e.preventDefault();check()}
+});
+document.title='Lowmere Shutters: Tide Table of Floating Memories';
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

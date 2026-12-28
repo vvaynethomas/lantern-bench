@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telling the Bees: an apology hive</title>
+<style>
+:root{--sky1:#1d1530;--sky2:#4a2a4f;--paper:#f6ead2;--ink:#2b1d14;--honey:#e8a317;--honey2:#b87408;--sting:#a3321f;--ok:#4f7a2a;--mute:#7a6650}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(#1d1530 0,#4a2a4f 260px,#7a4a4a 520px,#2a1c1a 900px) fixed #2a1c1a;color:var(--paper);font-family:Georgia,"Times New Roman",serif;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:2rem;margin:6px 0 2px;letter-spacing:.02em;font-weight:normal;font-style:italic;color:#ffd987}
+.sub{margin:0 0 12px;color:#e2c9b0;font-size:.95rem}
+#sky{position:relative;height:74px;border-bottom:2px dotted #e8a31766;margin-bottom:14px;overflow:hidden}
+#sky .moon{position:absolute;right:12px;top:6px;width:34px;height:34px;border-radius:50%;background:#fff3cf;box-shadow:0 0 24px #fff3cf88}
+.bee{position:absolute;top:30px;left:-30px;font-size:1.1rem;opacity:0;animation:fly 2.4s ease-in-out forwards}
+.bee.back{animation-name:flyback;left:auto;right:-30px}
+@keyframes fly{0%{left:-30px;opacity:0;transform:translateY(0)}10%{opacity:1}50%{transform:translateY(-22px)}100%{left:100%;opacity:0;transform:translateY(6px)}}
+@keyframes flyback{0%{right:-30px;opacity:0}10%{opacity:1}50%{transform:translateY(-18px)}100%{right:100%;opacity:0;transform:translateY(8px)}}
+.slip{background:var(--paper);color:var(--ink);padding:18px 18px 16px;border-radius:3px;box-shadow:0 6px 0 #0004,0 0 0 1px #0003;position:relative;transform:rotate(-.4deg)}
+.slip:before{content:"";position:absolute;inset:6px;border:1px dashed #b8a27c;pointer-events:none}
+.tag{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.who{font-size:1.5rem;font-style:italic;margin:2px 0 6px}
+.story{margin:0 0 8px;line-height:1.45}
+.note{margin:0;padding-left:10px;border-left:3px solid var(--honey);color:#5b4630;font-style:italic;line-height:1.4}
+.pips{float:right;letter-spacing:.2em}
+.pips i{font-style:normal}
+.cmd{margin-top:16px}
+.grammar{font-family:"Courier New",monospace;font-size:.85rem;color:#ffd987;margin:0 0 6px;line-height:1.5}
+.row{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;font:1rem "Courier New",monospace;padding:12px 10px;border:2px solid var(--honey2);background:#fffaf0;color:var(--ink);border-radius:2px}
+input[type=text]:focus{outline:3px solid #ffd98788}
+button{font:inherit;cursor:pointer}
+.go{background:var(--honey);color:#2b1d14;border:2px solid #2b1d14;padding:0 16px;font-weight:bold;border-radius:2px;min-height:46px}
+.go:hover{background:#ffc43d}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;align-items:center}
+.chips b{font-weight:normal;font-size:.75rem;color:#cfb89c;width:58px;flex:none;text-transform:uppercase;letter-spacing:.08em}
+.chip{background:#ffffff14;color:var(--paper);border:1px solid #e8a31788;padding:6px 10px;border-radius:14px;font-size:.88rem;min-height:34px}
+.chip:hover,.chip:focus-visible{background:#e8a31755}
+.chip.on{background:var(--honey);color:#2b1d14}
+#log{margin:14px 0;min-height:92px;background:#00000040;border-left:4px solid var(--honey);padding:10px 12px;line-height:1.5;border-radius:2px}
+#log .bad{color:#ff9d8a}#log .good{color:#c4e58a}
+.comb{display:flex;gap:4px;margin:12px 0 4px;flex-wrap:wrap}
+.cell{width:30px;height:34px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#ffffff22}
+.cell.f1{background:#c98a14}.cell.f2{background:#e8a317}.cell.f3{background:#ffd34d}.cell.f0{background:#6b3a30}
+.big{font-size:1.3rem;font-style:italic;color:#ffd987}
+.hide{display:none}
+details{margin-top:14px;color:#e2c9b0;font-size:.92rem;line-height:1.5}
+summary{cursor:pointer;color:#ffd987}
+footer{margin-top:28px;text-align:center;font-size:.8rem;color:#bfa98d}
+@media(max-width:420px){h1{font-size:1.6rem}.chips b{width:100%}}
+@media(prefers-reduced-motion:reduce){.bee{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Telling the Bees</h1>
+<p class="sub">Old custom: tell the hive what the family cannot say. Tonight the bees will carry apologies that were never sent. Speak to them in their small grammar.</p>
+<div id="sky" aria-hidden="true"><div class="moon"></div></div>
+<div id="comb" class="comb" aria-label="Honeycomb progress"></div>
+
+<div id="game">
+<div class="slip" id="slip"></div>
+<div class="cmd">
+<p class="grammar">VERB "your apology" to NAME [manner]</p>
+<form id="f" class="row" autocomplete="off">
+<input type="text" id="inp" aria-label="Command to the bees" placeholder='carry "I am sorry about..." to Dad plainly' spellcheck="false" autocapitalize="off">
+<button class="go" type="submit">Tell</button>
+</form>
+<div class="chips" id="cv"><b>Verb</b></div>
+<div class="chips" id="cn"><b>To</b></div>
+<div class="chips" id="cm"><b>Manner</b></div>
+<div class="chips" id="cq"><b>Words</b></div>
+</div>
+<div id="log" aria-live="polite">The hive hums, waiting.</div>
+<button class="go hide" id="next" style="padding:10px 18px"></button>
+</div>
+
+<div id="end" class="hide">
+<p class="big" id="endt"></p>
+<p id="endp" style="line-height:1.5"></p>
+<button class="go" id="again" style="padding:10px 18px">Another night</button>
+</div>
+
+<details><summary>How the hive listens</summary>
+<p><b>carry</b> is formal and public. <b>whisper</b> is private. <b>hum</b> is tender, for grief. <b>leave</b> sets it at a door and asks for no answer.</p>
+<p>Manners: softly, plainly, slowly, loudly, at dusk, at dawn. The apology goes in quotes. It must say sorry, name the real thing you did, and offer no excuses. Bees will not carry the words <i>but, because, if, however, although, only</i>.</p>
+<p>You get three flights per slip. Wrong names and malformed sentences are free: bees only complain.</p></details>
+<footer>Seed TX-A-POSTAL-SER · transformation: language to software</footer>
+</div>
+<script>
+(function(){
+document.title="Telling the Bees: an apology hive";
+var VERBS=["carry","hum","whisper","leave"];
+var MANNERS=["softly","plainly","slowly","loudly","at dusk","at dawn"];
+var EXCUSE=["but","because","if","however","although","only","unless"];
+var SLIPS=[
+{name:"Dad",al:["dad","father","papa"],story:"You sold his boat, the Gannet, without asking, and he found the empty mooring himself.",note:"Says little. Distrusts decoration. Answers a straight sentence.",verbs:["carry","leave"],manners:["plainly","slowly"],keys:["boat","gannet","sold","mooring"],
+ r:["He reads it twice in the shed, says nothing, and later leaves a flask of tea on your step.","A nod across the table. He asks if you want to see the new little dinghy he's been eyeing.","The bees return with a single word on their wings: 'Hm.' It is not a no."]},
+{name:"Mara",al:["mara"],story:"You did not go to her mother's funeral. You said you were ill. You were not.",note:"Still grieving. Wants no speeches. Needs to be met gently and given time.",verbs:["hum","whisper"],manners:["softly","slowly"],keys:["funeral","mother","come","came","lied","ill"],
+ r:["She sits on the stairs a long while, then lights a candle for two.","Mara writes back three lines. The last is 'Come for tea on Sunday.'","She holds the paper, but the bees are not sure she read it all."]},
+{name:"Mr Okafor",al:["okafor","mr okafor","teacher","mr. okafor"],story:"You copied your final essay, and he gave you the benefit of the doubt anyway.",note:"A formal man. Values proper delivery, and plain words over flourishes.",verbs:["carry"],manners:["plainly","slowly"],keys:["essay","copied","cheat","cheated","doubt"],
+ r:["He straightens his tie, then pins your note inside his desk drawer, where he keeps the good ones.","A short reply, in green ink: 'Thank you. Come see me about the reading list.'","He folds it neatly. The bees cannot tell whether it is forgiveness or filing."]},
+{name:"Wren",al:["wren","sister","little sister"],story:"You laughed at her drawing of the horse. It had five legs. She stopped drawing.",note:"Seven years old. Likes noise, mornings, and being taken seriously.",verbs:["hum","whisper","carry"],manners:["loudly","at dawn","softly"],keys:["drawing","horse","laughed","legs","drew"],
+ r:["She draws you a horse with six legs and signs it with a flourish.","Wren marches in at breakfast and demands the bees be told to carry it again, louder.","She nods gravely and goes to look for her crayons. Eventually."]},
+{name:"Ines",al:["ines","ex"],story:"You said unkind things in the car, then left her on the doorstep with the engine running.",note:"Needs space and no demand for an answer. Evenings are best.",verbs:["leave"],manners:["at dusk","softly","slowly"],keys:["car","said","words","doorstep","door","engine","left"],
+ r:["The note sits on her porch rail until the light fades. She takes it in. That is the whole answer, and enough.","A light comes on upstairs. Nothing else, and it is the right amount.","The bees wait by her door, but it is not clear she's home."]},
+{name:"myself",al:["me","myself","self"],story:"You have never forgiven yourself for the year you stopped calling everyone.",note:"The hardest listener. Hears every false note. Wants quiet, in private.",verbs:["whisper","hum"],manners:["softly","slowly","at dawn"],keys:["year","calling","called","silence","everyone","forgive","stopped"],
+ r:["You sleep through, for once.","A small loosening behind the ribs. The bees circle you twice, then settle.","The bees come back with something that is almost a shrug. It's a start."]}
+];
+var $=function(i){return document.getElementById(i)};
+var night,idx,tries,honey,results,locked,P={verb:"",quote:null,to:"",manner:""};
+var best=0;try{best=+localStorage.getItem("bees_best")||0}catch(e){}
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function start(){night=shuffle(SLIPS).slice(0,5);idx=0;honey=0;results=[];$("end").className="hide";$("game").className="";renderComb();show()}
+function renderComb(){var h="";for(var i=0;i<5;i++){var r=results[i];h+='<div class="cell f'+(r===undefined?"":r)+'"></div>'}$("comb").innerHTML=h}
+function show(){
+ var s=night[idx];tries=3;locked=false;P={verb:"",quote:null,to:"",manner:""};$("inp").value="";
+ $("next").className="hide";$("f").style.opacity=1;
+ $("slip").innerHTML='<span class="tag">Unsent apology '+(idx+1)+' of 5</span><span class="pips" id="pips"></span><div class="who">To '+esc(s.name)+'</div><p class="story">'+esc(s.story)+'</p><p class="note">'+esc(s.note)+'</p>';
+ pips();
+ $("log").innerHTML="The hive hums, waiting.";
+ chips();
+ $("inp").focus();
+}
+function pips(){var p="";for(var i=0;i<3;i++)p+=i<tries?"<i>&#10052;</i>":"<i style='opacity:.25'>&#10052;</i>";$("pips").innerHTML=p;$("pips").setAttribute("aria-label",tries+" flights left")}
+function mk(box,list,fn,on){list.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="chip"+(on&&on(t)?" on":"");b.textContent=t;b.onclick=function(){if(!locked)fn(t)};box.appendChild(b)})}
+function chips(){
+ ["cv","cn","cm","cq"].forEach(function(id){var b=$(id),l=b.firstChild;b.innerHTML="";b.appendChild(l)});
+ mk($("cv"),VERBS,function(t){P.verb=t;sync()},function(t){return P.verb===t});
+ var names=[];SLIPS.forEach(function(s){names.push(s.name)});
+ mk($("cn"),names,function(t){P.to=t;sync()},function(t){return P.to.toLowerCase()===t.toLowerCase()});
+ mk($("cm"),MANNERS,function(t){P.manner=P.manner===t?"":t;sync()},function(t){return P.manner===t});
+ mk($("cq"),["I am sorry","I was wrong","It was my fault","I should have said so"],function(t){P.quote=(P.quote?P.quote+" ":"")+t+".";sync()});
+}
+function build(){var s=[];if(P.verb)s.push(P.verb);if(P.quote!==null)s.push('"'+P.quote+'"');if(P.to)s.push("to "+P.to);if(P.manner)s.push(P.manner);return s.join(" ")}
+function sync(){$("inp").value=build();chips();$("inp").focus()}
+function loose(v){
+ v=v.replace(/[“”]/g,'"');P={verb:"",quote:null,to:"",manner:""};
+ var m=v.match(/^\s*(\w+)/);if(m&&VERBS.indexOf(m[1].toLowerCase())>=0)P.verb=m[1].toLowerCase();
+ var a=v.indexOf('"'),z=v.lastIndexOf('"'),rest=v;
+ if(a>=0){if(z>a){P.quote=v.slice(a+1,z);rest=v.slice(z+1)}else{P.quote=v.slice(a+1);rest=""}}
+ var t=rest.match(/\bto\s+(.+)$/i);if(t){var n=t[1].trim();MANNERS.forEach(function(x){if(n.toLowerCase().slice(-x.length)===x&&(n.length===x.length||n.charAt(n.length-x.length-1)===" ")){P.manner=x;n=n.slice(0,n.length-x.length).trim()}});P.to=n}
+}
+function log(h){$("log").innerHTML=h}
+function bees(back){for(var i=0;i<5;i++){var b=document.createElement("span");b.className="bee"+(back?" back":"");b.textContent="•·";b.style.animationDelay=(i*0.25)+"s";b.style.color="#ffc43d";b.style.fontSize="1.6rem";$("sky").appendChild(b);(function(x){setTimeout(function(){x.remove()},3800)})(b)}}
+function findPerson(n){n=n.toLowerCase().trim();for(var i=0;i<SLIPS.length;i++){if(SLIPS[i].name.toLowerCase()===n||SLIPS[i].al.indexOf(n)>=0)return SLIPS[i]}return null}
+
+function cast(e){
+ e.preventDefault();if(locked)return;
+ var s=night[idx],raw=$("inp").value.replace(/[“”]/g,'"').trim();
+ var m=raw.match(/^(\S+)\s+"([^"]*)"\s*(.*)$/);
+ if(!raw){log("The bees wait. Say something.");return}
+ if(!m){var w=raw.split(/\s+/)[0].toLowerCase();
+  if(VERBS.indexOf(w)<0){log('<span class="bad">The bees do not know the word "'+esc(w)+'".</span> They know: carry, hum, whisper, leave.');return}
+  log('<span class="bad">The bees carry only what is in quotation marks.</span> Put your apology in "quotes" after the verb.');return}
+ var verb=m[1].toLowerCase(),quote=m[2],rest=m[3].trim();
+ if(VERBS.indexOf(verb)<0){log('<span class="bad">The bees do not know "'+esc(verb)+'".</span> Try carry, hum, whisper or leave.');return}
+ var tm=rest.match(/^to\s+(.+)$/i);
+ if(!tm){log('<span class="bad">To whom?</span> After the quote the bees want: to NAME.');return}
+ var who=tm[1].trim(),manner="";
+ MANNERS.forEach(function(x){var l=who.toLowerCase();if(l.slice(-x.length)===x&&(l.length===x.length||l.charAt(l.length-x.length-1)===" ")){manner=x;who=who.slice(0,who.length-x.length).trim()}});
+ var p=findPerson(who);
+ if(!p){log('<span class="bad">The bees know no one called "'+esc(who)+'".</span> '+(manner?"":"Manners they know: "+MANNERS.join(", ")+".")+' Names tonight: Dad, Mara, Mr Okafor, Wren, Ines, myself.');return}
+ var ql=quote.toLowerCase(),words=ql.split(/[^a-z']+/).filter(Boolean);
+ var bad=null;words.forEach(function(w){if(!bad&&EXCUSE.indexOf(w)>=0)bad=w});
+ tries--;pips();
+ if(p!==s){bees(false);log('<span class="bad">The bees fly off to '+esc(p.name)+' with an apology meant for '+esc(s.name)+'.</span> It means nothing to them. '+flightsMsg());afterFail();return}
+ var pts=0,rep=[];
+ var ack=/sorry|apolog|forgive me|i was wrong|my fault/.test(ql);
+ var spec=s.keys.some(function(k){return ql.indexOf(k)>=0});
+ var long=words.length>=4;
+ if(ack&&long)pts++;else rep.push(ack?"it was too short to mean anything":"it never said sorry");
+ if(spec)pts++;else rep.push("it named nothing you actually did");
+ if(!bad)pts++;else rep.push('it contained an excuse (the word "'+bad+'")');
+ var vok=s.verbs.indexOf(verb)>=0,mok=s.manners.indexOf(manner)>=0;
+ if(vok)pts++;else rep.push("'"+verb+"' is the wrong way to approach "+s.name);
+ if(mok)pts++;else rep.push(manner?"'"+manner+"' is the wrong manner for "+s.name:"you gave no manner at all");
+ if(pts>=3&&ack&&!bad){
+  var stars=pts>=5?3:pts===4?2:1;
+  bees(false);finish(stars,s.r[3-stars],rep);
+ }else{
+  bees(true);
+  log('<span class="bad">The bees return, the paper unread. </span>'+rep.map(esc).join("; ")+". "+flightsMsg());afterFail();
+ }
+}
+function flightsMsg(){return tries>0?tries+" flight"+(tries>1?"s":"")+" left.":"No flights left."}
+function afterFail(){if(tries<=0){locked=true;finish(0,"The slip goes into the stove. Some apologies stay unsent.","")}}
+function finish(stars,reply,rep){
+ locked=true;results[idx]=stars;honey+=stars;renderComb();
+ var h=(stars?'<span class="good">Delivered. '+"★".repeat(stars)+"☆".repeat(3-stars)+"</span> ":'<span class="bad">Unsent. </span>')+esc(reply);
+ if(stars&&stars<3&&rep.length)h+="<br><i>Could have been better: "+esc(rep.join("; "))+".</i>";
+ var cur=$("log").innerHTML;if(!stars)h=cur+"<br>"+h;
+ log(h);
+ $("f").style.opacity=.4;
+ var n=$("next");n.textContent=idx<4?"Next slip":"Close the hive";n.className="go";n.focus();
+}
+$("next").onclick=function(){if(idx<4){idx++;show()}else ending()};
+function ending(){
+ $("game").className="hide";$("end").className="";
+ var nb=honey>best;if(nb){best=honey;try{localStorage.setItem("bees_best",best)}catch(e){}}
+ var t=honey>=14?"A full super of honey":honey>=10?"A good night's work":honey>=6?"Some jars, some silences":honey>0?"A thin harvest":"The hive is quiet";
+ $("endt").textContent=t+" ("+honey+"/15)";
+ var sent=results.filter(function(x){return x>0}).length;
+ $("endp").textContent=sent+" of 5 apologies reached someone. "+(nb&&honey>0?"A new best night. ":"Best night so far: "+best+". ")+"The bees ask to be told again tomorrow, with fewer excuses.";
+ $("again").focus();
+}
+$("again").onclick=start;
+$("f").addEventListener("submit",cast);
+$("inp").addEventListener("input",function(){if(locked)return;loose($("inp").value);chips()});
+start();
+})();
+</script>
+</body>
+</html>

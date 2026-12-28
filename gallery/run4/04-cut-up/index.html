@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Walls Have Ears</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3ead2;color:#222f29;font:16px Georgia,serif}
+main{width:min(880px,94%);margin:auto;padding:3vh 0}
+header,nav,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,footer,.bar,small{font:bold 12px 'Courier New',monospace;letter-spacing:1px}
+header{border-block:2px solid;padding:9px 0}
+h1{font-size:clamp(34px,8.5vw,86px);letter-spacing:-.065em;line-height:1;margin:20px 0 12px}
+p{margin:10px 0 18px}
+#pool{background-color:#126054;background-image:radial-gradient(#ffffff26 1px,transparent 1px);background-size:7px 7px;padding:26px 4%;display:flex;flex-wrap:wrap;justify-content:center;gap:17px 12px;border:2px solid #222f29;box-shadow:inset 0 0 30px #002e2655}
+button{color:inherit;background:transparent;border:1.5px solid;padding:10px 14px;font:bold 14px monospace;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid #ed633b;outline-offset:3px}
+.scrap{border:none;background:#fff9e8;color:#1c251f;padding:8px 11px;font: bold clamp(17px,2.6vw,24px) Georgia;box-shadow:1px 3px 3px #14150f55;touch-action:none;user-select:none;cursor:grab;transform:rotate(var(--r))}
+.scrap.sign{background:#ffcb53;text-transform:uppercase;font:bold clamp(15px,2.2vw,21px) Arial;letter-spacing:-.03em}
+.scrap.voice{font-style:italic;background:#ffc3ac}
+.bar{margin:21px 0 10px}
+#verse{display:flex;align-content:center;align-items:center;gap:9px;flex-wrap:wrap;min-height:118px;padding:16px 10px;border-block:2px dashed #736e60;background:#e6dbc0}
+#verse:empty:after{content:"Drop scraps here";margin:auto;color:#736e60;font-style:italic;font-size:21px}
+#verse button{--r:0deg!important}
+nav{margin:14px 0}
+#read{margin-left:auto;background:#bc3d20;color:white;border-color:#bc3d20}
+#read:disabled{background:#746e60;border-color:#746e60;cursor:default}
+aside{display:flex;align-items:center;gap:20px;padding:14px 0;border-block:2px solid}
+svg{width:105px;flex:none}
+#reply{font-size:clamp(19px,3vw,26px);margin:5px 0;font-style:italic}
+details{margin:16px 0;line-height:1.45}
+summary{cursor:pointer;font:bold 13px monospace}
+footer{font-size:11px;letter-spacing:0}
+.ghost{position:fixed;pointer-events:none;z-index:3;transform:translate(-50%,-50%) rotate(-4deg)}
+.target{outline:3px solid #ff794a}
+article{padding:12px;border-left:4px solid #126054;margin:12px 0;background:#fff8e5}
+@media(max-width:540px){#pool{padding:17px 6px;gap:12px 7px}.scrap{padding:8px 7px}button{padding:10px 8px}svg{width:68px}aside{gap:10px}header,.bar{font-size:11px}main{padding-top:12px}#verse{min-height:100px}p{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>PUBLIC BATHS &nbsp; / &nbsp; 09</span><span id="stage"></span></header>
+<h1>The Walls Have Ears</h1>
+<p>Tap or drag three or more scraps into a line. Let the tiles tell you what they heard.</p>
+<section id="pool" aria-label="Loose scraps"></section>
+<div class="bar"><span id="place"></span><span id="count"></span></div>
+<section id="verse" aria-label="Your line"></section>
+<nav><button id="mix">Shuffle</button><button id="clear">Clear</button><button id="read">Listen</button></nav>
+<aside>
+<svg viewBox="0 0 110 80" aria-hidden="true"><g fill="none" stroke="#126054" stroke-width="4"><path d="M31 47C7 0 93 -10 81 34C77 47 66 49 63 62C58 81 36 78 36 60"/><path d="M39 33C34 11 71 10 70 30Q69 39 57 45T49 61M38 33Q58 34 45 47M17 26Q9 39 19 51M93 21Q102 34 91 47"/></g><circle cx="49" cy="59" r="5" fill="#bc3d20"/></svg>
+<div aria-live="polite"><small id="label">BEHIND THE GROUT</small><p id="reply">“We keep every word that gets wet.”</p></div>
+</aside>
+<div id="history"></div>
+<details><summary>How to play</summary>Make four lines on a walk through the baths. Tap a placed scrap to return it. Drag to reorder, or use Tab and Enter to move scraps and the arrow keys to shift them sideways. Shuffle mixes the loose scraps. Listen again after an edit to change the verdict. Your first and last choices matter.</details>
+<footer>Seed TX-A-LIBRARY-WH · transformation: cut-up</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const rooms=['Changing room','Shallow end','Steam room','Street exit']
+const words=[
+['leave','your name','in locker six','please','I kept','a spare key','under my tongue','nobody saw','the mirror','change','before entering','my skin'],
+['no running','my father','can float','after dark','hold','my hand','below the line','the whistle','I swallowed','all summer','go slowly','the deep end'],
+['keep clear','of the glass','we were','almost','invisible','breathe','through the wall','somebody said','stay','until','the heat','forgets us'],
+['push','to open','I took','the rain','home','in my shoes','come back','when dry','the gate','still warm','admits one','more time']]
+const replies=[
+['You give orders to things that can slip away.','You undress carefully, even in a sentence.','You came to hide something small enough to carry.'],
+['You want a rule sturdy enough to hold on to.','You measure depth in people.','You test the water with a memory.'],
+['You draw a boundary even in steam.','You leave a little room for someone else.','You trust what disappears.'],
+['You like an ending with instructions.','You take a piece of every place with you.','You are already halfway back.']]
+const types=['012020212001','012201201202','021220210202','021212022202']
+let round=0,pool=[],line=[],saved=[],heard=false,done=false,drag=null
+function shuffle(){for(let i=pool.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}}
+function start(){pool=words[round].map((_,i)=>i);line=[];shuffle();heard=done=false;render()}
+function render(focus){
+ $('stage').textContent=done?'AFTER HOURS':'STOP 0'+(round+1)+' / 04'
+ $('place').textContent=rooms[round].toUpperCase()
+ $('count').textContent=line.length+' SCRAPS'
+ for(let [id,list] of [['pool',pool],['verse',line]]){
+ let area=$(id);area.replaceChildren()
+ for(let i of list){
+ let b=document.createElement('button')
+ b.className='scrap '+['sign','voice',''][types[round][i]]
+ b.dataset.i=i;b.textContent=words[round][i];b.style.setProperty('--r',(i*7%11-5)+'deg')
+ b.onclick=()=>move(i,id==='pool',null,true)
+ b.onkeydown=e=>{
+ if(id==='verse'&&['ArrowLeft','ArrowRight'].includes(e.key)){
+ e.preventDefault();let j=line.indexOf(i),k=j+(e.key==='ArrowLeft'?-1:1)
+ if(k>=0&&k<line.length){[line[j],line[k]]=[line[k],line[j]];edit(i)}
+ }}
+ b.onpointerdown=begin
+ area.append(b)
+ if(i===focus)b.focus({preventScroll:true})
+ }}
+ $('read').disabled=line.length<3
+ $('read').textContent=done?'Another swim':heard?(round===3?'Finish':'Next stop'):'Listen'
+}
+function edit(i){if(heard){heard=false;$('reply').textContent='“Say that again.”';$('label').textContent='BEHIND THE GROUT'}render(i)}
+function move(i,into,before,focus){
+ if(i===before){render();return}
+ pool=pool.filter(x=>x!==i);line=line.filter(x=>x!==i)
+ let list=into?line:pool
+ list.splice(before==null?list.length:list.indexOf(before),0,i);edit(focus?i:null)
+}
+function begin(e){
+ if(e.button!==0||drag)return
+ let b=e.currentTarget;b.setPointerCapture(e.pointerId)
+ drag={b,x:e.clientX,y:e.clientY,id:e.pointerId}
+}
+document.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ let d=drag,x=e.clientX,y=e.clientY
+ if(!d.g&&Math.hypot(x-d.x,y-d.y)>6){
+ d.g=d.b.cloneNode(true);d.g.classList.add('ghost');document.body.append(d.g);d.b.style.opacity='.4'
+ }
+ if(d.g){d.g.style.left=x+'px';d.g.style.top=y+'px'
+ for(let el of [$('pool'),$('verse')])el.classList.toggle('target',el.contains(document.elementFromPoint(x,y)))}
+}
+document.onpointerup=document.onpointercancel=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ let d=drag;drag=null
+ if(!d.g)return
+ d.g.remove();d.b.style.opacity=''
+ for(let el of [$('pool'),$('verse')])el.classList.remove('target')
+ d.b.onclick=null
+ let el=document.elementFromPoint(e.clientX,e.clientY),area=el?.closest('section')
+ if(area&&e.type==='pointerup'&&d.b.isConnected){
+ let target=el.closest('button')
+ if(target&&target!==d.b&&e.clientX>target.getBoundingClientRect().left+target.offsetWidth/2)target=target.nextElementSibling
+ move(+d.b.dataset.i,area.id==='verse',target?+target.dataset.i:null,false)
+ }else render()
+}
+$('mix').onclick=()=>{shuffle();render()}
+$('clear').onclick=()=>{pool.push(...line);line=[];edit()}
+$('read').onclick=()=>{
+ if(done){
+ round=0;saved=[];$('history').replaceChildren()
+ for(let id of ['mix','clear','pool','verse'])$(id).hidden=false
+ $('pool').style.display=$('verse').style.display=''
+ $('label').textContent='BEHIND THE GROUT';$('reply').textContent='“Welcome back. We remember your footsteps.”';start();return
+ }
+ if(!heard){
+ heard=true
+ $('label').textContent='THE TILES ANSWER'
+ $('reply').textContent='“'+replies[round][types[round][line[0]]]+' You leave us with ‘'+words[round][line.at(-1)]+'’.”'
+ render();return
+ }
+ saved.push(line.map(i=>words[round][i]).join(' '))
+ if(round<3){
+ round++;$('label').textContent='BEHIND THE GROUT';$('reply').textContent=['','“The water carries voices.”','“Closer. We can barely see you.”','“One last thing before you go.”'][round];start()
+ }else{
+ done=true;render()
+ for(let id of ['mix','clear','pool','verse'])$(id).hidden=true
+ $('pool').style.display=$('verse').style.display='none'
+ $('place').textContent='YOUR FOUR LINES';$('count').textContent='COMPLETE'
+ $('label').textContent='THE BATHS REMEMBER'
+ $('reply').textContent='“Tomorrow someone will hear you through the wall.”'
+ let a=document.createElement('article')
+ for(let s of saved){let p=document.createElement('p');p.textContent=s;a.append(p)}
+ $('history').append(a)
+ }}
+start()
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wish Eater</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#140d14;color:#ffebfa;font:16px system-ui,sans-serif;text-align:center;background-image:linear-gradient(#130b13aa,#130b13aa),repeating-linear-gradient(0deg,transparent 0 29px,#090709 29px 32px),repeating-linear-gradient(90deg,#291821 0 86px,#100a10 86px 90px)}
+main{width:min(96vw,540px);margin:auto;padding:12px 0}
+h1{font:italic bold clamp(49px,11vw,75px)/1.15 "Brush Script MT","Segoe Script",cursive;margin:0;color:#250e21;-webkit-text-stroke:1.6px #ffccf1;text-shadow:0 0 5px #ff238e,0 0 14px #ff007b,0 0 32px #ff007b;transform:rotate(-4deg)}
+h1 span{animation:flick 5s infinite}
+@keyframes flick{0%,46%,48%,51%,100%{opacity:1}47%,50%{opacity:.45}}
+p{margin:12px auto;font-size:15px;line-height:1.45}
+nav,.readout{display:flex;justify-content:space-between;align-items:center;gap:6px;font:bold 13px monospace;letter-spacing:1px;color:#65ffde}
+button,summary{cursor:pointer;color:inherit;font:inherit}
+button{background:#21111f;border:1px solid currentColor;padding:8px 12px;text-transform:uppercase;box-shadow:0 0 7px #27ffc633}
+button:hover,button:focus-visible{color:white;box-shadow:0 0 10px #ff3998}
+canvas{display:block;width:100%;touch-action:none;outline:none}
+canvas:focus-visible{outline:1px dashed #77ffe3}
+.readout{color:#ff88cc;letter-spacing:0}
+#message{min-height:44px;color:#fff;font-weight:600;margin:8px}
+details{font-size:14px;text-align:left;color:#e5c7dc}
+summary{text-align:center;color:#69ffdf}
+footer{font:11px/1.6 monospace;color:#bb9eaf;padding:16px 8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Wish <span>Eater</span></h1>
+<p>Slide both blinds to swing the sweet into Pip’s mouth.<br>Pip dodges each puff until the lights go out.</p>
+<nav><span id="stage"></span><span id="dots"></span><button id="reset">Retry ↻</button></nav>
+<canvas id="canvas" width="960" height="960" tabindex="0" aria-label="Two sliding blinds. Up or down selects a blind, left or right slides it. R retries."></canvas>
+<div class="readout"><span id="memory"></span><span id="lights"></span></div>
+<p id="message" role="status"></p>
+<details><summary>How to play · keys</summary>
+<p>Drag either striped blind sideways or tap its left or right half. Its cord snaps and its candles go out. The sweet swings toward the surviving hook. Slide that blind when the dotted path reaches the mouth. You can wait for another swing.</p>
+<p>With any flame left, Pip runs opposite the slide. In total darkness the thing inside Pip goes where the FIRST slide pointed. Watch for a spare flame between the blinds and Pip. Teeth block a landing.</p>
+<p>↑ ↓ select a blind, ← → slide, R retry. A miss resets the same scene. Enter advances after a catch.</p>
+</details>
+<footer>Seed TX-COSMIC-HORRO · transformation: stripomania · mechanic: cut-the-rope physics</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),canvas=$('canvas'),c=canvas.getContext('2d');
+c.scale(2,2);
+const pink='#ff429e',mint='#50ffdc',violet='#bd79ff',ice='#fff0fb';
+const scenes=[[0,1,0],[0,0,0],[1,0,1],[-1,1,2],[-1,0,3],[1,0,4]];
+let level=0,phase,ropes,x,y,vx,vy,angle,omega,len,hook,first,side,px,selected,drag,time=0,timer,trail,blocked,spare;
+const msg=s=>$('message').textContent=s;
+function reset(){
+ phase='ready';[blocked,spare]=scenes[level];let d=scenes[level][2];
+ ropes=[{x:165-d*4,y:65},{x:303+d*4,y:136}].map(r=>({...r,cut:0,offset:0}));
+ x=240;y=245;vx=vy=first=side=0;px=240;selected=0;drag=null;trail=[];
+ $('stage').textContent='WISH 0'+(level+1)+' / 06';$('dots').textContent='◆'.repeat(level)+'◇'.repeat(6-level);
+ $('reset').textContent='Retry ↻';read();
+ msg(spare?'Pip runs opposite your last slide.':'When both flames die, the guest follows your first slide.');
+}
+function read(){
+ $('memory').textContent='FIRST PUFF '+(first?(first>0?'→ RIGHT':'← LEFT'):'—');
+ let n=spare+ropes.filter(r=>!r.cut).length;
+ $('lights').textContent=n?n+' FLAME'+(n===1?'':'S'):'GUEST AWAKE';
+}
+function slide(i,dir){
+ if(!['ready','swing'].includes(phase)||ropes[i].cut)return;
+ ropes[i].cut=dir;drag=null;
+ if(!first){
+ first=dir;side=-dir;selected=1-i;hook=ropes[selected];
+ len=Math.hypot(x-hook.x,y-hook.y);angle=Math.atan2(x-hook.x,y-hook.y);omega=0;phase='swing';
+ msg(spare?'When the dots reach a landing, slide the other blind away from it.':'The guest remembers '+(first>0?'RIGHT →':'LEFT ←')+'. Slide the other blind when the dots land there.');
+ }else{
+ side=spare?-dir:first;phase='fall';
+ msg(spare?'Pip dodges '+(side>0?'right!':'left!'):'The guest follows the first puff…');
+ }
+ read();
+}
+function finish(ok){
+ phase=ok?'catch':'miss';timer=0;
+ if(ok){
+ let last=level===5;
+ msg(last?'Six wishes swallowed. Pip casts a shadow again.':'Caught! Tap the sign or press Enter to continue.');
+ $('reset').textContent=last?'Replay':'Next →';
+ $('dots').textContent='◆'.repeat(level+1)+'◇'.repeat(5-level);
+ }else msg(Math.abs(x-(240+blocked*155))<43&&blocked?'The teeth got it. Try the other hook.':Math.abs(x-240)>105&&Math.sign(x-240)!==side?'Wrong mouth position. Watch the puffs.':'Missed! Wait for the dots to reach the mouth.');
+}
+function advance(){if(phase==='catch')level=(level+1)%6;reset()}
+$('reset').addEventListener('click',advance);
+function step(dt){
+ time+=dt;
+ let target=240+155*side;
+ px+=Math.sign(target-px)*Math.min(Math.abs(target-px),dt*1050);
+ if(phase==='swing'){
+ let h=dt*.36;
+ omega-=700/len*Math.sin(angle)*h;angle+=omega*h;
+ x=hook.x+len*Math.sin(angle);y=hook.y+len*Math.cos(angle);
+ vx=len*Math.cos(angle)*omega;vy=-len*Math.sin(angle)*omega;
+ }else if(phase==='fall'){
+ x+=vx*dt;y+=vy*dt+350*dt*dt;vy+=700*dt;
+ if(y>=406)finish(side!==blocked&&Math.abs(x-px)<42);
+ }else if(phase==='miss'&&(timer+=dt)>1.8)reset();
+ else if(phase==='catch')timer+=dt;
+}
+function glow(col,w=2){c.strokeStyle=c.fillStyle=c.shadowColor=col;c.shadowBlur=12;c.lineWidth=w;c.lineCap='round';c.lineJoin='round'}
+function line(...p){c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()}
+function oval(a,b,r,s=r,fill=false){c.beginPath();c.ellipse(a,b,r,s,0,0,7);fill?c.fill():c.stroke()}
+function rect(a,b,w,h,col){c.shadowBlur=0;c.fillStyle=col;c.fillRect(a,b,w,h)}
+function label(t,a,b,size,col){glow(col);c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(t,a,b)}
+function flame(a,b){
+ glow(pink,4);line(a,b,a,b-13);glow(ice,1.5);line(a,b,a,b-13);
+ glow('#ff6678');oval(a,b-21,3,5+Math.sin(time*6+a),true);
+}
+function blind(r,i){
+ let b=r.y-26;
+ r.offset+=((r.cut?r.cut*126:drag&&drag.i===i?drag.dx:0)-r.offset)*.24;
+ c.save();c.beginPath();c.rect(10,b-27,460,55);c.clip();
+ rect(10,b-24,460,48,'#231525');
+ let col=r.cut?'#835672':selected===i?mint:violet;
+ glow(col,1.5);line(11,b-23,469,b-23);line(11,b+23,469,b+23);
+ c.save();c.translate(r.offset,0);
+ glow(r.cut?'#392132':'#492447',7);c.shadowBlur=0;
+ for(let j=-160;j<650;j+=24)line(j,b+17,j+21,b-17);
+ if(!r.cut){
+ for(let j of [40,440])for(let k of [0,12]){let z=Math.sign(j-240);glow(col,3);line(j+k*z,b-8,j+(k+8)*z,b,j+k*z,b+8)}
+ flame(r.x,b+13);
+ label(i?'II':'I',240,b+6,18,col);
+ for(let j of [211,216,264,269]){glow(col,1);line(j,b-7,j,b+7)}
+ }else label(r.cut>0?'→':'←',240,b+8,28,col);
+ c.restore();c.restore();
+}
+function pip(){
+ c.save();c.translate(px,406);
+ let alien=first&&!spare&&ropes.every(r=>r.cut),col=alien?violet:pink;
+ glow('#170e19');oval(0,16,55,46,true);
+ glow(col,2.5);oval(0,16,55,46);
+ line(-38,-18,-27,-65,4,-30);line(-34,-39,-18,-46);oval(-27,-68,4);
+ if(alien){
+ for(let s of [-1,1])for(let i=0;i<3;i++){
+ c.beginPath();c.moveTo(s*49,7+i*13);c.bezierCurveTo(s*88,35+i*10,s*57,-40+i*17,s*78,-22+i*22+6*Math.sin(time*5+i));c.stroke()}
+ oval(0,-13,18,8);oval(0,-13,4,6,true);
+ }else for(let s of [-1,1]){oval(s*19,-12,4,6,true);line(s*31,-5,s*37,-7)}
+ glow('#09050c');oval(0,21,42,21,true);glow(col);oval(0,21,42,21);
+ if(alien)for(let j=-24;j<=24;j+=12)line(j-5,5,j,13,j+5,5);
+ if(phase==='catch'){glow(mint);oval(0,21,10,10,true)}
+ c.restore();
+}
+function draw(){
+ c.clearRect(0,0,480,480);
+ for(let i=0;i<15;i++){let a=22+i*83%438,b=167+i*53%194;glow(i%2?pink:violet,1);c.globalAlpha=.45+.25*Math.sin(time*2+i);line(a-4,b,a+4,b);line(a,b-5,a,b+5);c.globalAlpha=1}
+ for(let s of [-1,1]){
+ let a=240+s*155;
+ glow(s===blocked?pink:'#745180',2);line(a-50,463,a+50,463);
+ if(s===blocked){for(let j=-40;j<=40;j+=20)line(a+j-10,458,a+j,387+Math.abs(j)*.5,a+j+10,458);label('×',a,377,28,pink)}
+ else {glow('#88698c',1.5);c.setLineDash([4,6]);oval(a,406,41,12);c.setLineDash([])}
+ c.save();c.translate(240+s*198,225+5*Math.sin(time+s));glow(violet,1.6);oval(0,0,24,32);line(0,32,-4,38,4,38,0,32,6,55,-3,76);oval(0,0,17,8);oval(-s*4,0,3,7,true);c.restore();
+ }
+ ropes.forEach(blind);
+ if(spare)flame(240,334);
+ if(phase==='ready'||phase==='swing'){
+ for(let r of ropes)if(!r.cut){glow(mint,2);line(r.x,r.y,x,y);oval(r.x,r.y,4,4,true)}
+ }
+ if(phase==='swing'){
+ let t=(Math.sqrt(vy*vy+1400*(406-y))-vy)/700;
+ glow(mint);for(let i=1;i<=12;i++){let u=t*i/12;oval(x+vx*u,y+vy*u+350*u*u,i===12?5:1.7, i===12?5:1.7,true)}
+ }
+ pip();
+ if(phase!=='catch'){
+ c.save();c.translate(x,y);c.rotate(x*.015);
+ glow(mint,2);for(let s of [-1,1])line(15*s,0,29*s,-10,26*s,0,29*s,10,15*s,0);
+ glow('#180e20');oval(0,0,17,17,true);glow(mint,2.5);oval(0,0,17);
+ glow(ice,2);c.beginPath();for(let j=0;j<12;j+=.1)c.lineTo(j*Math.cos(j),j*Math.sin(j));c.stroke();c.restore();
+ }else{
+ rect(42,185,396,95,'#180e20');glow(mint);c.strokeRect(42,185,396,95);
+ label(level===5?'DAWN BREAKS':'WISH EATEN',240,231,34,pink);label(level===5?'PLAY AGAIN ↻':'NEXT WISH →',240,261,16,mint);
+ }
+}
+function point(e){let b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*480/b.width,(e.clientY-b.top)*480/b.height]}
+canvas.addEventListener('pointerdown',e=>{
+ if(drag)return;
+ if(phase==='catch'){if(timer>.35)advance();return}
+ let [a,b]=point(e),i=b<75?0:1;
+ if(b>150||ropes[i].cut)return;
+ canvas.setPointerCapture(e.pointerId);selected=i;drag={a,i,dx:0,id:e.pointerId};
+});
+function move(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ drag.dx=point(e)[0]-drag.a;
+ if(Math.abs(drag.dx)>=28)slide(drag.i,Math.sign(drag.dx));
+}
+canvas.addEventListener('pointermove',move);
+canvas.addEventListener('pointerup',e=>{move(e);if(drag&&drag.id===e.pointerId){if(Math.abs(drag.dx)<6)slide(drag.i,drag.a<240?-1:1);drag=null}});
+canvas.addEventListener('pointercancel',()=>drag=null);
+document.addEventListener('keydown',e=>{
+ if(e.repeat)return;
+ if(e.key==='r'||e.key==='R'){reset();return}
+ if(e.key==='Enter'&&phase==='catch'&&e.target===document.body){advance();return}
+ if(e.key==='Enter'&&phase==='catch'&&e.target===canvas){advance();return}
+ if(!e.key.startsWith('Arrow'))return;
+ e.preventDefault();
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){if(phase==='ready')selected=e.key==='ArrowUp'?0:1}
+ else slide(selected,e.key==='ArrowRight'?1:-1);
+});
+reset();
+window.__tenx={progress:()=>(level+(phase==='catch'?1:phase==='swing'?.35:0))/6,ended:()=>level===5&&phase==='catch'?'won':null};
+let last=performance.now();
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;while(dt>0){let h=Math.min(dt,.008);step(h);dt-=h}draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

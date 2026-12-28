@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Folded Gazette</title>
+<style>
+:root{--paper:#e4e4df;--ink:#111;--red:#d01a1a;--rule:#111;--mid:#9a9a94}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif}
+body{padding:10px 14px 24px;max-width:980px;margin:0 auto;overflow-x:hidden}
+.mast{border-top:6px solid var(--ink);border-bottom:2px solid var(--ink);text-align:center;padding:4px 0 2px}
+.mast h1{margin:0;font-family:Impact,"Arial Narrow Bold","Arial Black",sans-serif;font-weight:900;font-size:clamp(34px,9vw,68px);letter-spacing:1px;text-transform:uppercase;line-height:1}
+.mast h1 span{color:var(--red)}
+.bar{display:flex;justify-content:space-between;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:1px;border-bottom:3px double var(--ink);padding:3px 0;flex-wrap:wrap}
+.wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0;margin-top:8px}
+.main{padding-right:14px;border-right:2px solid var(--ink);min-width:0}
+.side{padding-left:14px;min-width:0}
+h2{font-family:Impact,"Arial Narrow Bold","Arial Black",sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(22px,5vw,32px);line-height:1;margin:0 0 4px}
+.lede{font-size:14px;margin:0 0 6px;line-height:1.3}
+canvas{display:block;width:100%;max-width:520px;height:auto;aspect-ratio:1;border:2px solid var(--ink);background:#d8d8d2;margin:0 auto;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,50px);gap:4px;justify-content:center;margin:8px 0}
+button{font:inherit;font-weight:700;text-transform:uppercase;background:var(--paper);color:var(--ink);border:2px solid var(--ink);cursor:pointer;padding:6px 10px;letter-spacing:1px}
+button:hover,button:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+button.red{border-color:var(--red);color:var(--red)}
+button.red:hover,button.red:focus-visible{background:var(--red);color:var(--paper)}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.stat{border-bottom:1px solid var(--ink);padding:4px 0;display:flex;justify-content:space-between;align-items:baseline;font-size:15px;text-transform:uppercase}
+.stat b{font-family:Impact,"Arial Black",sans-serif;font-size:26px;font-weight:900}
+.stat b.r{color:var(--red)}
+.odds{height:14px;border:2px solid var(--ink);margin:6px 0;position:relative}
+.odds i{position:absolute;left:0;top:0;bottom:0;background:var(--red);width:0}
+.log{columns:2;column-gap:12px;column-rule:1px solid var(--ink);font-size:13px;line-height:1.3;margin:8px 0 0;text-align:justify;hyphens:auto;min-height:90px}
+.log p{margin:0 0 5px;break-inside:avoid}
+.log p:first-child{font-weight:700}
+.log p.bad{color:var(--red)}
+details{margin-top:8px;font-size:13px;line-height:1.35;border-top:1px solid var(--ink);padding-top:4px}
+summary{cursor:pointer;font-weight:700;text-transform:uppercase}
+.banner{display:none;border:3px solid var(--ink);padding:8px;margin:8px 0;text-align:center;background:var(--paper)}
+.banner.on{display:block}
+.banner h2{color:var(--red)}
+footer{margin-top:14px;border-top:3px double var(--ink);padding-top:4px;font-size:11px;text-transform:uppercase;letter-spacing:1px;text-align:center}
+@media(max-width:640px){.wrap{grid-template-columns:minmax(0,1fr)}.main{border-right:0;padding-right:0;border-bottom:2px solid var(--ink);padding-bottom:8px}.side{padding-left:0;margin-top:8px}}
+</style>
+</head>
+<body>
+<div class="mast"><h1>The Folded <span>Gazette</span></h1></div>
+<div class="bar"><span id="edn">Edition 1</span><span>Two guests, one fold, no refunds</span><span id="tm">Slips 0 / 5</span></div>
+<div class="wrap">
+<div class="main">
+<h2>Guest and Shadow Both Must Reach the Cake</h2>
+<p class="lede">Move the black guest; the red shadow copies you sideways-reversed. Bring both to the red marks, then take your cake.</p>
+<canvas id="cv" width="540" height="540" tabindex="0" aria-label="game board"></canvas>
+<div class="pad">
+<button class="u" data-k="u" aria-label="up">&#9650;</button>
+<button class="l" data-k="l" aria-label="left">&#9664;</button>
+<button class="d" data-k="d" aria-label="down">&#9660;</button>
+<button class="r" data-k="r" aria-label="right">&#9654;</button>
+</div>
+<div class="row"><button id="cash" class="red">Cash out (Enter)</button><button id="redo">Reset board (R)</button><button id="new">New game</button></div>
+<div class="banner" id="ban"><h2 id="bt"></h2><p id="bp"></p><button id="again">Play again</button></div>
+</div>
+<div class="side">
+<div class="stat"><span>Banked</span><b id="bank">0 / 25</b></div>
+<div class="stat"><span>In your hands</span><b class="r" id="pot">0</b></div>
+<div class="stat"><span>Slip odds per step</span><b id="od">0%</b></div>
+<div class="odds"><i id="odb"></i></div>
+<div class="log" id="log"></div>
+<details><summary>Full rules</summary>
+<p>Arrows or WASD move the guest. The shadow mirrors left and right but copies up and down. A wall stops only the one it touches, so you can shift them out of step on purpose.</p>
+<p>Balloons are worth more the higher they hang. Each one you hold adds 4% to the chance that the next step slips: the pot is lost and both guests go back to the start. The first 20 seconds are safe.</p>
+<p>Finishing banks the pot plus 4. Cashing out early banks only the pot and opens a fresh page. Bank 25 to win; five slips close the paper. The upper pages stay folded until someone climbs to them, and you only see one strip of the next.</p>
+</details>
+</div>
+</div>
+<footer>Seed TX-COSMIC-HORRO · transformation: exquisite corpse · mechanic: reflection control</footer>
+<script>
+(function(){
+var W=9,H=9,C=60,TARGET=25,MAXSLIP=5,GRACE=20000;
+var cv=document.getElementById('cv'),cx=cv.getContext('2d');
+var S={};
+var headlines=["Cake Count Disputed","Shadow Seen Waving First","Candles Lit, Nobody Lit Them","Guest of Honour Is Taller Today","Games Continue Past Bedtime","Uncle Reports Extra Chair","Party Hat Fits Wrong Head","Singing Heard From Under Table"];
+function rng(seed){var s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function solvable(walls,hg,dg){
+var seen=new Uint8Array(W*H*W*H),q=[[0,8,8,8,0]],best=-1;
+function id(a,b,c,d){return((a*H+b)*W+c)*H+d}
+seen[id(0,8,8,8)]=1;
+for(var i=0;i<q.length;i++){var s=q[i],hx=s[0],hy=s[1],dx=s[2],dy=s[3],st=s[4];
+if(hx===hg&&hy===0&&dx===dg&&dy===0){return st}
+var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+for(var k=0;k<4;k++){var mx=dirs[k][0],my=dirs[k][1];
+var nx=hx+mx,ny=hy+my,px=dx-mx,py=dy+my;
+if(nx<0||ny<0||nx>=W||ny>=H||walls[ny][nx]){nx=hx;ny=hy}
+if(px<0||py<0||px>=W||py>=H||walls[py][px]){px=dx;py=dy}
+if(nx===hx&&ny===hy&&px===dx&&py===dy)continue;
+var j=id(nx,ny,px,py);if(seen[j])continue;seen[j]=1;q.push([nx,ny,px,py,st+1])}}
+return best}
+function build(seed){
+for(var t=0;t<400;t++){
+var r=rng(seed*977+t*131+7),walls=[],y,x;
+for(y=0;y<H;y++){walls.push([]);for(x=0;x<W;x++){
+var band=y>5?0:(y>2?1:2);var dens=[0.14,0.2,0.26][band];
+walls[y].push(r()<dens?1:0)}}
+walls[8][0]=0;walls[8][8]=0;walls[7][0]=0;walls[7][8]=0;
+var hg=1+Math.floor(r()*7),dg=Math.floor(r()*W);
+if(dg===8-hg&&S.nb<3)continue;
+walls[0][hg]=0;walls[0][dg]=0;
+var st=solvable(walls,hg,dg);
+if(st<16||st>40)continue;
+var bal=[],tries=0;
+while(bal.length<8&&tries<200){tries++;
+var bx=Math.floor(r()*W),by=Math.floor(r()*7);
+if(walls[by][bx])continue;
+var dup=false;for(var i=0;i<bal.length;i++)if(bal[i].x===bx&&bal[i].y===by)dup=true;
+if(dup||(by===0&&(bx===hg||bx===dg)))continue;
+bal.push({x:bx,y:by,v:by>5?1:(by>2?2:3)})}
+return{walls:walls,hg:hg,dg:dg,bal:bal}}
+var w=[];for(var yy=0;yy<H;yy++){w.push([0,0,0,0,0,0,0,0,0])}
+return{walls:w,hg:4,dg:4,bal:[{x:2,y:5,v:2},{x:6,y:4,v:2}]}}
+function band(y){return y>5?0:(y>2?1:2)}
+function newBoard(){S.nb++;var b=build(S.seed+S.nb*31);S.board=b;
+S.h={x:0,y:8};S.d={x:8,y:8};S.pot=0;S.held=0;S.reach=0;S.over=false;
+setHead();draw();ui()}
+function newGame(){S={seed:(Math.random()*1e6)|0,nb:0,bank:0,slips:0,start:0,ended:null,steps:0};
+document.getElementById('ban').className='banner';
+newBoard();logs(["Doors open. Nothing can go wrong yet."],true)}
+function logs(a,reset,bad){var el=document.getElementById('log');
+if(reset)el.innerHTML='';
+for(var i=a.length-1;i>=0;i--){var p=document.createElement('p');p.textContent=a[i];if(bad)p.className='bad';el.insertBefore(p,el.firstChild)}
+while(el.children.length>8)el.removeChild(el.lastChild)}
+function setHead(){document.getElementById('edn').textContent='Edition '+S.nb+' · '+headlines[(S.seed+S.nb)%headlines.length]}
+function odds(){var g=(S.start&&Date.now()-S.start<GRACE)||!S.start;return g?0:Math.min(60,S.held*4)}
+function ui(){document.getElementById('bank').textContent=S.bank+' / '+TARGET;
+document.getElementById('pot').textContent=S.pot;
+var o=odds();var od=document.getElementById('od');
+var safe=(!S.start||Date.now()-S.start<GRACE);
+od.textContent=safe&&S.held>0?'0% (safe)':o+'%';
+document.getElementById('odb').style.width=Math.min(100,(S.held*4)/60*100)+'%';
+document.getElementById('tm').textContent='Slips '+S.slips+' / '+MAXSLIP}
+function reachedBand(){return Math.max(S.reach,band(S.h.y)===undefined?0:band(Math.min(S.h.y,S.d.y)))}
+function bandNow(){var m=Math.min(S.h.y,S.d.y);var b=band(m);if(b>S.reach)S.reach=b;return S.reach}
+function visible(y){var b=bandNow();var yb=band(y);if(yb<=b)return true;
+if(yb===b+1){var edge=b===0?5:2;return y===edge}
+return false}
+function draw(){
+cx.clearRect(0,0,540,540);
+var y,x;
+for(y=0;y<H;y++)for(x=0;x<W;x++){
+var px=x*C,py=y*C;
+cx.fillStyle=(x+y)%2?'#dcdcd6':'#e6e6e1';cx.fillRect(px,py,C,C);
+if(!visible(y)){cx.fillStyle='#b8b8b2';cx.fillRect(px,py,C,C);
+cx.strokeStyle='#8a8a84';cx.lineWidth=2;cx.beginPath();
+for(var k=-C;k<C;k+=12){cx.moveTo(px+k,py+C);cx.lineTo(px+k+C,py)}
+cx.stroke();continue}
+if(S.board.walls[y][x]){cx.fillStyle='#111';cx.fillRect(px+3,py+3,C-6,C-6);
+cx.strokeStyle='#9a9a94';cx.lineWidth=3;cx.beginPath();cx.moveTo(px+C/2,py+3);cx.lineTo(px+C/2,py+C-3);cx.moveTo(px+3,py+C/2);cx.lineTo(px+C-3,py+C/2);cx.stroke()}}
+cx.strokeStyle='#111';cx.lineWidth=1;
+for(var f=1;f<3;f++){var fy=f*3*C;cx.beginPath();cx.setLineDash([8,6]);cx.moveTo(0,fy);cx.lineTo(540,fy);cx.stroke();cx.setLineDash([])}
+cx.beginPath();cx.moveTo(4*C+C/2,0);cx.lineTo(4*C+C/2,540);cx.strokeStyle='rgba(208,26,26,.35)';cx.setLineDash([3,7]);cx.stroke();cx.setLineDash([]);
+var b=S.board,i;
+cx.lineWidth=4;cx.strokeStyle='#d01a1a';
+[b.hg,b.dg].forEach(function(g,n){var gx=g*C+C/2,gy=C/2;
+cx.beginPath();cx.arc(gx,gy,20,0,7);cx.stroke();cx.beginPath();cx.arc(gx,gy,10,0,7);cx.stroke();
+cx.fillStyle='#d01a1a';cx.font='bold 13px Arial';cx.textAlign='center';cx.fillText(n?'S':'G',gx,gy+4)});
+for(i=0;i<b.bal.length;i++){var a=b.bal[i];if(!visible(a.y))continue;
+cx.fillStyle=a.v>2?'#d01a1a':'#111';cx.beginPath();cx.ellipse(a.x*C+C/2,a.y*C+C/2-3,14,17,0,0,7);cx.fill();
+cx.fillStyle='#e4e4df';cx.font='bold 16px Arial';cx.textAlign='center';cx.fillText(a.v,a.x*C+C/2,a.y*C+C/2+3)}
+cx.fillStyle='#111';cx.beginPath();cx.arc(S.h.x*C+C/2,S.h.y*C+C/2,21,0,7);cx.fill();
+cx.fillStyle='#e4e4df';cx.font='bold 22px Arial';cx.textAlign='center';cx.fillText('G',S.h.x*C+C/2,S.h.y*C+C/2+8);
+cx.fillStyle='#e4e4df';cx.strokeStyle='#d01a1a';cx.lineWidth=5;cx.beginPath();cx.arc(S.d.x*C+C/2,S.d.y*C+C/2,21,0,7);cx.fill();cx.stroke();
+cx.save();cx.translate(S.d.x*C+C/2,S.d.y*C+C/2+8);cx.scale(-1,1);cx.fillStyle='#d01a1a';cx.font='bold 22px Arial';cx.fillText('G',0,0);cx.restore();
+}
+function move(k){
+if(S.ended||S.over)return;
+var mx=k==='l'?-1:k==='r'?1:0,my=k==='u'?-1:k==='d'?1:0;
+var wl=S.board.walls,h=S.h,d=S.d;
+var nx=h.x+mx,ny=h.y+my,px=d.x-mx,py=d.y+my,m=false;
+if(!(nx<0||ny<0||nx>=W||ny>=H||wl[ny][nx])){h.x=nx;h.y=ny;m=true}
+if(!(px<0||py<0||px>=W||py>=H||wl[py][px])){d.x=px;d.y=py;m=true}
+if(!m){flash();return}
+if(!S.start)S.start=Date.now();
+var got=[],bal=S.board.bal;
+for(var i=bal.length-1;i>=0;i--){var a=bal[i];
+if((a.x===h.x&&a.y===h.y)||(a.x===d.x&&a.y===d.y)){S.pot+=a.v;S.held++;got.push(a.v);bal.splice(i,1)}}
+if(got.length)logs(["Balloon taken, worth "+got.join('+')+". The pot swells to "+S.pot+"."]);
+bandNow();
+if(h.x===S.board.hg&&h.y===0&&d.x===S.board.dg&&d.y===0){bankIt(4,true);return}
+var o=odds();
+if(o>0&&Math.random()*100<o){slip();return}
+draw();ui()}
+function flash(){cv.style.borderColor='#d01a1a';setTimeout(function(){cv.style.borderColor='#111'},120)}
+function slip(){S.slips++;var lost=S.pot;S.pot=0;S.held=0;S.h={x:0,y:8};S.d={x:8,y:8};
+logs(["SLIPPED. "+lost+" in balloons gone; both guests sent back to the door."],false,true);
+if(S.slips>=MAXSLIP){end('lost')}
+draw();ui()}
+function bankIt(bonus,done){var gain=S.pot+bonus;S.bank+=gain;
+logs([(done?"Cake reached. ":"Cashed out. ")+"Banked "+gain+(done?" (incl. 4 for the cake)":"")+"."]);
+if(S.bank>=TARGET){S.over=true;end('won');draw();ui();return}
+newBoard()}
+function end(r){S.ended=r;var b=document.getElementById('ban');b.className='banner on';
+document.getElementById('bt').textContent=r==='won'?'Extra! Both Home With Cake':'Paper Folded For Good';
+document.getElementById('bp').textContent=r==='won'?'Banked '+S.bank+' with '+S.slips+' slips.':'Five slips. Banked '+S.bank+' of '+TARGET+'.'}
+document.getElementById('cash').addEventListener('click',function(){cash()});
+function cash(){if(S.ended||S.over)return;if(S.pot<1){logs(["Nothing in your hands to cash."]);return}bankIt(0,false)}
+document.getElementById('redo').addEventListener('click',function(){reset()});
+function reset(){if(S.ended)return;S.h={x:0,y:8};S.d={x:8,y:8};logs(["Board reset. Balloons held stay held."]);draw();ui()}
+document.getElementById('new').addEventListener('click',newGame);
+document.getElementById('again').addEventListener('click',newGame);
+var pads=document.querySelectorAll('.pad button');
+for(var i=0;i<pads.length;i++)(function(b){b.addEventListener('click',function(){move(b.getAttribute('data-k'))})})(pads[i]);
+document.addEventListener('keydown',function(e){
+var m={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r',W:'u',S:'d',A:'l',D:'r'};
+if(m[e.key]){e.preventDefault();move(m[e.key]);return}
+if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();cash()}
+if(e.key==='r'||e.key==='R')reset()});
+var tx=0,ty=0;
+cv.addEventListener('pointerdown',function(e){tx=e.clientX;ty=e.clientY;cv.focus()});
+cv.addEventListener('pointerup',function(e){var dx=e.clientX-tx,dy=e.clientY-ty;
+if(Math.abs(dx)<20&&Math.abs(dy)<20)return;
+if(Math.abs(dx)>Math.abs(dy))move(dx>0?'r':'l');else move(dy>0?'d':'u')});
+setInterval(function(){if(S.start&&!S.ended)ui()},500);
+window.__tenx={progress:function(){return Math.max(0,Math.min(1,(S.bank+(S.over?0:S.pot*0))/TARGET))},ended:function(){return S.ended||null}};
+newGame();
+})();
+</script>
+</body>
+</html>

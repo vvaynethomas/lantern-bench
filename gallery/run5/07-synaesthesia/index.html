@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wick and Comb</title>
+<style>
+:root{--paper:#f1e6cf;--ink:#2a1d17;--brass:#b9852b;--rose:#a2443a;--teal:#2f6b66}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Palatino Linotype",serif;overflow-x:hidden}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px 12px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+h1{font-style:italic;font-weight:normal;letter-spacing:.08em;margin:4px 0 0;font-size:1.5rem;color:var(--rose)}
+#wrap{position:relative;width:100%;max-width:760px}
+canvas{display:block;width:100%;height:320px;background:#e8d8b4;border:3px double var(--brass);border-radius:6px}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem;margin:6px 0;width:100%;max-width:760px}
+#bracewrap{flex:1;height:10px;border:1px solid var(--ink);border-radius:5px;overflow:hidden;min-width:60px}
+#brace{height:100%;width:100%;background:var(--teal)}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(241,230,207,.93);border-radius:6px}
+#ov p{margin:6px 0;max-width:32ch;line-height:1.35}
+button{font-family:inherit;color:var(--ink);cursor:pointer}
+.go{margin-top:10px;font-size:1.1rem;padding:10px 24px;background:var(--brass);border:2px solid var(--ink);border-radius:24px}
+#pads{display:flex;gap:10px;width:100%;max-width:760px;margin-top:6px}
+.pad{flex:1;height:84px;font-size:1.15rem;background:#d9bf86;border:2px solid var(--ink);border-radius:10px;box-shadow:0 4px 0 var(--ink)}
+.pad.on{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);background:var(--brass)}
+details{max-width:760px;width:100%;font-size:.85rem;margin-top:8px}
+footer{margin-top:auto;padding-top:14px;font-size:.72rem;text-align:center;opacity:.8}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.dot.s{background:var(--brass)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<h1>Wick &amp; Comb</h1>
+<div id="hud"><span id="cross">Crossing 1</span><span>Brace</span><div id="bracewrap"><div id="brace"></div></div><span id="tally">0 true</span></div>
+<div id="wrap">
+<canvas id="c"></canvas>
+<div id="ov">
+<p id="ovt">A tiny flame crosses a music-box string, carrying a sleeper's tune. Hold the pads to lean; gusts are marked ahead.</p>
+<div class="dots" id="dots"></div>
+<button class="go" id="go">Wind the box</button>
+</div>
+</div>
+<div id="pads">
+<button class="pad" id="pl">&#9664; Lean left</button>
+<button class="pad" id="pr">Lean right &#9654;</button>
+</div>
+<details><summary>How it works</summary>
+<p>Arrow keys or A / D lean. Press an arrow against each gust as it reaches the flame: stay level through it and its note rings true; slip and the note goes dull, and a dull note returns next crossing as a stronger gust. Hold both pads (or both keys) to brace: steady but slow, and it drains the brace gauge. Holding one pad keeps pushing the tilt, so tap, don't hold. The humming pitch follows your tilt. If you slip off, you only return to the last brass pin.</p></details>
+<footer>Seed TX-A-LIGHTHOUSE · transformation: synaesthesia · mechanic: tightrope balance</footer>
+<script>
+document.title = "Wick and Comb: a music-box string crossing";
+var cv = document.getElementById("c"), ctx = cv.getContext("2d");
+var W = 300, H = 320;
+function resize() {
+  var d = window.devicePixelRatio || 1;
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * d; cv.height = H * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+window.addEventListener("resize", resize);
+resize();
+
+var NOTES = [262, 294, 330, 392, 440, 523, 588, 659];
+var AC = null, master = null, drone = null, droneG = null;
+function audioOn() {
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  var C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return;
+  AC = new C();
+  master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination);
+  drone = AC.createOscillator(); drone.type = "sine"; drone.frequency.value = 130;
+  droneG = AC.createGain(); droneG.gain.value = 0.0;
+  drone.connect(droneG); droneG.connect(master); drone.start();
+}
+function tine(f, vol, dur, dull) {
+  if (!AC) return;
+  var t = AC.currentTime;
+  var parts = dull ? [[f * 0.5, 1, "triangle"]] : [[f, 1, "sine"], [f * 2.76, 0.25, "sine"], [f * 1.5, 0.35, "sine"]];
+  parts.forEach(function (p) {
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = p[2]; o.frequency.value = p[0];
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol * p[1], t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dull ? 0.18 : dur));
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.1);
+  });
+}
+
+var keys = { l: false, r: false }, pads = { l: false, r: false };
+var S = { run: false, a: 0, w: 0, pos: 0, len: 30, cross: 1, gusts: [], brace: 1, t: 0, tot: 0, check: 0, carry: 0, vib: [0,0,0,0,0,0,0,0], sweet: 0, time: 0, falls: 0 };
+var best = 0;
+try { best = +localStorage.getItem("wickcomb") || 0; } catch (e) {}
+
+function rnd() { return Math.random(); }
+function makeCrossing() {
+  var c = S.cross, n = 4 + Math.min(c - 1, 6) + Math.min(S.carry, 4);
+  S.len = Math.min(28 + 6 * c + n * 2, 90);
+  S.gusts = [];
+  var span = (S.len - 10) / n;
+  for (var i = 0; i < n; i++) {
+    var strong = i < S.carry;
+    var s = 2.6 + Math.min(c, 6) * 0.4 + rnd() * 1.2;
+    if (strong) s *= 1.25;
+    S.gusts.push({ x: 6 + i * span + rnd() * Math.min(1.5, span * 0.3), d: rnd() < 0.5 ? -1 : 1, s: Math.min(s, 6.2), n: Math.floor(rnd() * 8), st: 0, t: 0, res: 0, again: strong });
+  }
+  S.gusts.sort(function (a, b) { return a.x - b.x; });
+  S.pos = 0; S.a = 0; S.w = 0; S.check = 0; S.brace = 1; S.carry = 0;
+}
+function resetFrom(p) {
+  S.pos = p; S.a = 0; S.w = 0;
+  S.gusts.forEach(function (g) { if (g.x >= p - 2) { g.st = 0; g.t = 0; g.res = 0; } });
+}
+
+var ov = document.getElementById("ov"), ovt = document.getElementById("ovt"), dots = document.getElementById("dots"), go = document.getElementById("go");
+function start() {
+  audioOn();
+  ov.classList.add("hidden");
+  S.run = true;
+  S.t = 0;
+  makeCrossing();
+  document.getElementById("cross").textContent = "Crossing " + S.cross;
+}
+go.addEventListener("click", function () {
+  if (S.stage === "done") { S.cross++; }
+  S.stage = "play";
+  start();
+});
+
+function finish() {
+  S.run = false; S.stage = "done";
+  if (droneG) droneG.gain.value = 0;
+  var good = S.gusts.filter(function (g) { return g.res === 1; }).length;
+  var miss = S.gusts.length - good;
+  S.carry = miss;
+  var score = S.cross;
+  if (score > best) { best = score; try { localStorage.setItem("wickcomb", String(best)); } catch (e) {} }
+  dots.textContent = "";
+  S.gusts.forEach(function (g, i) {
+    var d = document.createElement("div");
+    d.className = "dot" + (g.res === 1 ? " s" : "");
+    dots.appendChild(d);
+    setTimeout(function () { if (g.res === 1) { tine(NOTES[g.n], 0.22, 1.2, false); flash(g.n); } }, 500 + i * 330);
+  });
+  ovt.textContent = good + " of " + S.gusts.length + " notes rang true. " + (miss ? "The dull ones come back next time, stronger." : "A clean lullaby.") + " Deepest crossing: " + best + ".";
+  go.textContent = "Cross again";
+  ov.classList.remove("hidden");
+}
+function flash(n) { S.vib[n] = 1; }
+
+function bind(el, k) {
+  var dn = function (e) { e.preventDefault(); pads[k] = true; el.classList.add("on"); audioOn(); };
+  var up = function (e) { e.preventDefault(); pads[k] = false; el.classList.remove("on"); };
+  el.addEventListener("pointerdown", dn);
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+  el.addEventListener("pointerleave", up);
+  el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+}
+bind(document.getElementById("pl"), "l");
+bind(document.getElementById("pr"), "r");
+window.addEventListener("keydown", function (e) {
+  var k = e.key;
+  if (k === "ArrowLeft" || k === "a" || k === "A") { keys.l = true; e.preventDefault(); }
+  if (k === "ArrowRight" || k === "d" || k === "D") { keys.r = true; e.preventDefault(); }
+  if (k === " " && S.run) { keys.l = keys.r = true; e.preventDefault(); }
+});
+window.addEventListener("keyup", function (e) {
+  var k = e.key;
+  if (k === "ArrowLeft" || k === "a" || k === "A") keys.l = false;
+  if (k === "ArrowRight" || k === "d" || k === "D") keys.r = false;
+  if (k === " ") keys.l = keys.r = false;
+});
+window.addEventListener("blur", function () { keys.l = keys.r = pads.l = pads.r = false; });
+
+var braceEl = document.getElementById("brace"), tallyEl = document.getElementById("tally");
+var SCALE = 52;
+
+function step(dt) {
+  S.t += dt; S.time += dt;
+  var L = keys.l || pads.l, R = keys.r || pads.r;
+  var brace = L && R && S.brace > 0.02;
+  var u = (R ? 1 : 0) - (L ? 1 : 0);
+  if (brace) { u = 0; S.brace = Math.max(0, S.brace - 0.45 * dt); }
+  else S.brace = Math.min(1, S.brace + 0.12 * dt);
+  var f = 0;
+  S.gusts.forEach(function (g) {
+    if (g.st === 0 && S.pos >= g.x) { g.st = 1; g.t = 0; tine(NOTES[g.n], 0.08, 0.6, false); }
+    if (g.st === 1) {
+      g.t += dt;
+      if (g.t < 0.6) f += g.d * g.s * Math.sin(Math.PI * g.t / 0.6);
+      if (g.t > 1.0) {
+        g.st = 2;
+        if (Math.abs(S.a) < 0.4) { g.res = 1; tine(NOTES[g.n], 0.3, 1.6, false); tine(NOTES[g.n] * 1.5, 0.12, 1.2, false); S.sweet++; }
+        else { g.res = 2; tine(NOTES[g.n], 0.2, 0.3, true); }
+        flash(g.n);
+      }
+    }
+  });
+  var wob = 0.5 * Math.sin(S.time * 1.7) + 0.3 * Math.sin(S.time * 3.1 + 1);
+  var aa = (brace ? 0.3 : 2.0) * S.a + 5.2 * u + f + wob - (brace ? 7 : 1.3) * S.w;
+  S.w += aa * dt; S.a += S.w * dt;
+  if (S.t < 20 && Math.abs(S.a) > 0.95) { S.a = Math.sign(S.a) * 0.95; S.w *= 0.3; }
+  if (Math.abs(S.a) > 1.0) {
+    S.falls++; tine(110, 0.3, 0.5, true);
+    resetFrom(S.check);
+    return;
+  }
+  var sp = 2.2 * (brace ? 0.45 : 1) * (Math.abs(S.a) < 0.7 ? 1 : 0.5);
+  S.pos += sp * dt;
+  var cp = Math.floor(S.pos / 10) * 10;
+  if (cp > S.check) { S.check = cp; tine(1046, 0.1, 0.8, false); }
+  if (droneG && AC) {
+    droneG.gain.value = 0.05;
+    drone.frequency.value = 130 * Math.pow(2, S.a * 0.6);
+  }
+  if (S.pos >= S.len) finish();
+  braceEl.style.width = (S.brace * 100) + "%";
+  tallyEl.textContent = S.sweet + " true";
+}
+
+function hue(n) { return "hsl(" + (n * 40 + 10) + ",55%,38%)"; }
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  var y0 = H * 0.5, fx = W * 0.28, i;
+  ctx.fillStyle = "rgba(120,80,30,.25)";
+  for (i = 0; i < 40; i++) {
+    var px = ((i * 53 - S.pos * 18) % (W + 60) + (W + 60)) % (W + 60) - 30;
+    ctx.beginPath(); ctx.arc(px, 40 + (i * 37) % 70, 2, 0, 7); ctx.fill();
+  }
+  ctx.strokeStyle = "#5a3d1f"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, y0);
+  for (var x = 0; x <= W; x += 10) ctx.lineTo(x, y0 + Math.sin(x * 0.05 + S.time * 6) * Math.abs(S.a) * 2);
+  ctx.stroke();
+  for (var p = 0; p * 10 <= S.len; p++) {
+    var cx = fx + (p * 10 - S.pos) * SCALE;
+    if (cx > -10 && cx < W + 10) { ctx.fillStyle = p * 10 <= S.check ? "#b9852b" : "#7a5a2a"; ctx.fillRect(cx - 3, y0 - 2, 6, 14); }
+  }
+  S.gusts.forEach(function (g) {
+    var gx = fx + (g.x - S.pos) * SCALE;
+    if (gx < -30 || gx > W + 30) return;
+    var col = g.res === 1 ? "#b9852b" : g.res === 2 ? "#888" : hue(g.n);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2;
+    var ay = y0 - 150 + (7 - g.n) * 6, ln = g.s * 8 * g.d;
+    ctx.beginPath(); ctx.moveTo(gx, y0 + 6); ctx.lineTo(gx, ay); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx - ln, ay); ctx.lineTo(gx + ln, ay); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx + ln, ay);
+    ctx.lineTo(gx + ln - 8 * g.d, ay - 6); ctx.lineTo(gx + ln - 8 * g.d, ay + 6); ctx.fill();
+    ctx.beginPath(); ctx.arc(gx, ay - 12, g.again ? 7 : 5, 0, 7); ctx.fill();
+    if (g.st === 1) {
+      ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.arc(gx, y0 - 30, 20 + g.t * 40, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  });
+  var by = y0 - 16, tx = Math.sin(S.a) * 30, ty = Math.cos(S.a) * 30;
+  ctx.strokeStyle = "#2a1d17"; ctx.lineWidth = 3;
+  var py = by - 20, pc = Math.cos(S.a) * 50, ps = Math.sin(S.a) * 50;
+  ctx.beginPath(); ctx.moveTo(fx - pc, py - ps); ctx.lineTo(fx + pc, py + ps); ctx.stroke();
+  ctx.fillStyle = "#a2443a";
+  ctx.beginPath(); ctx.arc(fx - pc, py - ps, 5, 0, 7); ctx.arc(fx + pc, py + ps, 5, 0, 7); ctx.fill();
+  ctx.fillStyle = "#5a3d1f"; ctx.fillRect(fx - 7, by - 8, 14, 18);
+  var fl = 1 + 0.15 * Math.sin(S.time * 14);
+  ctx.fillStyle = "#e9a431";
+  ctx.beginPath(); ctx.ellipse(fx + Math.sin(S.a) * 6, by - 18, 6 * fl, 11 * fl, S.a * 0.6, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff3b0";
+  ctx.beginPath(); ctx.ellipse(fx + Math.sin(S.a) * 6, by - 15, 2.5, 5, S.a * 0.6, 0, 7); ctx.fill();
+  var cw = W / 8;
+  for (i = 0; i < 8; i++) {
+    S.vib[i] *= 0.96;
+    var h = 22 + i * 7;
+    ctx.fillStyle = "#b9852b"; ctx.strokeStyle = "#2a1d17"; ctx.lineWidth = 1;
+    var ox = Math.sin(S.time * 60) * S.vib[i] * 3;
+    ctx.fillRect(i * cw + 6 + ox, H - h - 6, cw - 12, h);
+    ctx.strokeRect(i * cw + 6 + ox, H - h - 6, cw - 12, h);
+    if (S.vib[i] > 0.05) { ctx.fillStyle = "rgba(233,164,49," + S.vib[i] + ")"; ctx.fillRect(i * cw + 6, H - h - 6, cw - 12, h); }
+  }
+}
+
+var last = 0;
+function loop(ts) {
+  var dt = Math.min(0.033, (ts - last) / 1000 || 0.016);
+  last = ts;
+  if (S.run) { var n = 2; for (var i = 0; i < n; i++) if (S.run) step(dt / n); }
+  else S.time += dt;
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

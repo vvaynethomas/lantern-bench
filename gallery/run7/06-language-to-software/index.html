@@ -1,0 +1,199 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Littoral Choir</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:white;color:#203f3b;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 4%}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:1px solid #8ba39b;padding-bottom:14px}
+small,footer,.tag{font:11px/1.5 Consolas,monospace;letter-spacing:1.4px;text-transform:uppercase;color:#526d66}
+h1{font:italic 500 clamp(30px,5vw,58px)/1.15 Georgia,serif;margin:4px 0}
+.issue{border:1px solid #8ba39b;padding:7px 12px;text-align:center}
+.issue b{display:block;font:italic 26px Georgia}
+article{display:grid;grid-template-columns:60% 1fr;align-items:center;gap:4%}
+figure{margin:0}
+svg{display:block;width:100%;overflow:visible}
+figcaption{display:flex;justify-content:space-evenly;font-size:12px;color:#51655f}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#578c79}
+.red{background:#b14546}.grey{background:#acb3b3}.gold{background:#d08b35}
+section{padding:20px 0}
+p{margin:10px 0 18px}
+button{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #9cafa9;padding:10px 13px;min-height:44px;border-radius:2px}
+button:hover:not(:disabled),button[aria-pressed=true]{background:#e0efea;border-color:#286553}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid #b87521}
+#cast{background:#23594e;color:white;flex:1}
+#cast:hover{background:#153e36}
+#spell{font:italic 24px Georgia;margin:16px 0 6px}
+#note{font-size:14px;color:#566961;min-height:3.4em}
+#meter{border-block:1px solid #c9d6d1;padding:12px 0;margin-bottom:16px}
+#score{font-weight:650}
+details{font-size:14px;margin-top:16px}
+summary{cursor:pointer}
+footer{border-top:1px solid #cad7d3;margin-top:22px;padding-top:12px;text-transform:none;letter-spacing:0}
+.link{stroke:#80a499;stroke-width:2.5;fill:none}
+.risk{stroke:#bc4748;stroke-dasharray:6 4}
+.cut{stroke:#bf8b40;stroke-dasharray:2 8;stroke-width:4}
+.hit{cursor:pointer;fill:transparent;stroke:transparent}
+g[role=button]{cursor:pointer;outline:none}
+g:focus-visible .hit,.selected .hit,g[role=button]:hover .hit{stroke:#237162;stroke-width:2;stroke-dasharray:4 3}
+.name{font:bold 18px Georgia;paint-order:stroke;stroke:white;stroke-width:6;fill:#284740}
+@media(max-width:760px){
+main{max-width:520px;padding:12px 12px}
+article{display:flex;flex-direction:column;gap:0}
+figure,section{width:100%}
+header{padding-bottom:6px}
+section{padding:8px 0}
+.issue{padding:2px 8px}
+small,.tag{font-size:10px}
+p{font-size:14px;margin:4px 0 8px}
+#meter{margin-bottom:8px;padding:6px 0}
+#spell{margin:8px 0 2px;font-size:21px}
+#note{min-height:2.9em;font-size:13px}
+button{padding:8px 11px}
+figcaption{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>Intertidal studies &nbsp; / &nbsp; Vocal fauna</small><h1>The Littoral Choir</h1></div><div class="issue"><small>Plate</small><b id="plate">01</b></div></header>
+<article>
+<figure>
+<svg id="pool" viewBox="0 0 560 488" aria-label="Singing sea slugs and their duets"></svg>
+<figcaption><span><i class="gold"></i>Pip</span><span><i></i>In chorus</span><span><i class="red"></i>Possessed</span><span><i class="grey"></i>Adrift</span></figcaption>
+</figure>
+<section>
+<div class="row" id="meter"><span class="tag" id="beat"></span><span id="score"></span></div>
+<p id="goal"></p>
+<div class="row"><button id="hush">Hush</button><button id="ban">Uninvite ×1</button><button id="undo">Undo</button></div>
+<div aria-live="polite"><div id="spell"></div><div id="note"></div></div>
+<div class="row"><button id="cast">Speak &amp; advance</button><button id="reset">Restart</button></div>
+<details><summary>Field notes &amp; grammar</summary>
+<p>In the hollow of a whale bone, Pip turns four. Four bubbles rise as candles. A mouth behind the stars sings along through the shell.</p>
+<p>Each spoken line pops a bubble. The voice travels one duet from every possessed singer, even along lines outside Pip’s chorus. Red dashes show the next wave.</p>
+<p><b>Hush A and B</b> severs one duet. Tap a line or two linked singers. <b>Uninvite A</b> severs every duet of one guest once per party. You can even uninvite a possessed guest. The mouth and Pip must stay.</p>
+<p>Pip’s wish keeps every singer still linked to Pip through clean voices. If Pip falls silent, the score is zero. Survive four beats and meet the target to reach the next pool.</p>
+<p>Use Tab and Enter or Space to select. Escape clears a phrase. Undo works even after the last beat.</p>
+</details>
+</section>
+</article>
+<footer>Seed TX-COSMIC-HORRO · transformation: language to software · mechanic: graph surgery</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const names=['Void','Rue','Kit','Sol','Ash','Bea','Fin','Ivy','Lou','Dot','Mae','Pip']
+const xy=[[280,48],[108,125],[280,140],[452,125],[52,239],[201,242],[359,242],[508,239],[112,350],[280,344],[448,350],[280,438]]
+const base='01 02 03 14 15 25 26 36 37 48 58 59 69 6a 7a 8b 9b ab'
+const extras=['79','12 23 56 89 9a','45 67 29 9a 56']
+let level=0,state,historyStack=[],pick=[],ban=false,ended=false,won=false
+const born=Date.now()
+function start(){
+ state={edges:(base+' '+extras[level]).trim().split(/ +/).filter(e=>e!==['37','15','15'][level]&&!(level===2&&e==='58')&&!(level===0&&e==='26')).map(e=>[...e].map(c=>parseInt(c,16))),sick:[0],turn:0,used:false}
+ historyStack=[]
+ clear()
+}
+function clear(){pick=[];ban=false;draw()}
+function infected(i){return state.sick.includes(i)}
+function linked(a,b){return state.edges.some(e=>e.includes(a)&&e.includes(b)&&a!==b)}
+function sever(e){return pick.length>0&&(ban?e.includes(pick[0]):pick.length===2&&pick.every(i=>e.includes(i)))}
+function chorus(edges){
+ const s=new Set(infected(11)?[]:[11])
+ for(let i of s)for(let e of edges)if(e.includes(i))for(let j of e)if(!infected(j))s.add(j)
+ return s
+}
+function choose(i){
+ if(ended)return
+ if(ban){
+ if(!i||i===11){$('note').textContent='Only guests can be uninvited.';return}
+ pick=[i]
+ }else if(pick.length===1&&linked(pick[0],i))pick.push(i)
+ else pick=[i]
+ draw()
+}
+function slug(i,color){
+ let art=''
+ for(let side of [-1,1]){
+ for(let k=0;k<8;k++){
+ let y=-14+k*5,l=12+Math.sin(k*.55+i)*4
+ art+='<g transform="translate('+side*6+' '+y+') scale('+side+' 1) rotate('+(k*6-28)+')"><path d="M0 3 Q8 5 '+l+' -9 Q2 -8 0 3" fill="url(#tone'+i+')" stroke="#39534c" stroke-width=".75"/><path d="M2 1 L'+(l-2)+' -7" stroke="#36564e" opacity=".55"/><circle cx="'+(l-1)+'" cy="-8" r="1.7" fill="#e4ad69"/></g>'
+ }
+ art+='<path d="M'+side*4+' -14 l'+side*6+' -15" stroke="'+color+'" stroke-width="4" stroke-linecap="round"/>'
+ }
+ art+='<path d="M0 33 C-5 15 -15 -17 -6 -21 Q0 -25 6 -21 C16 -15 7 20 0 33" fill="url(#tone'+i+')" stroke="#304f49"/>'
+ for(let k=0;k<16;k++)art+='<circle cx="'+Math.sin(k*4)*4+'" cy="'+(k*2.5-14)+'" r="'+(k%3?1:2)+'" fill="#fff" opacity=".8"/>'
+ return art+'<path d="M-4 -17h1 M3 -17h1" stroke="#193630" stroke-width="3" stroke-linecap="round"/>'
+}
+function mouth(){
+ let a=''
+ for(let k=0;k<20;k++)a+='<path transform="rotate('+k*18+')" d="M-5 -14 Q-13 -32 2 -39 Q-4 -25 6 -16Z" fill="'+(k%2?'#8c3547':'#d97d70')+'" stroke="#702d40"/>'
+ return a+'<circle r="19" fill="#391d34"/><ellipse rx="15" ry="8" fill="#f9dac0"/><ellipse rx="5" ry="10" fill="#361831"/>'
+}
+function draw(){
+ let live=chorus(state.edges),target=[6,8,7][level]
+ ended=state.turn===4||infected(11)
+ won=ended&&live.size>=target
+ let svg='',nodes=''
+ state.edges.forEach(([a,b],k)=>{
+ const [x,y]=xy[a],[u,v]=xy[b]
+ let d='M'+x+' '+y+' L'+u+' '+v
+ if(a===2&&b===9)d='M280 140 Q235 239 280 344'
+ svg+='<path d="'+d+'" class="link '+(sever([a,b])?'cut':infected(a)!==infected(b)?'risk':'')+'"/><path d="'+d+'" stroke="transparent" stroke-width="30" fill="none" cursor="pointer" data-edge="'+k+'"/>'
+ })
+ xy.forEach(([x,y],i)=>{
+ let c=infected(i)?'#b44350':!live.has(i)?'#929da0':i===11?'#dd9236':['#468f80','#619c93','#487f73'][i%3]
+ nodes+='<g transform="translate('+x+' '+y+')" role="button" tabindex="0" aria-label="'+names[i]+(infected(i)?' possessed':'')+'" data-id="'+i+'" class="'+(pick.includes(i)?'selected':'')+'"><defs><linearGradient id="tone'+i+'"><stop stop-color="'+c+'"/><stop offset=".47" stop-color="#fff"/><stop offset="1" stop-color="'+c+'"/></linearGradient></defs><circle r="31" fill="white"/><g transform="rotate('+(i?i*47%80-40:0)+')">'+(i?slug(i,c):mouth())+'</g><circle class="hit" r="37"/><text class="name" text-anchor="middle" y="46">'+names[i]+'</text></g>'
+ })
+ let bubbles=''
+ for(let k=0;k<4;k++)bubbles+='<circle cx="'+(44+k*24)+'" cy="42" r="9" stroke="#819891" fill="'+(k<4-state.turn?'#efba7c':'white')+'"/>'
+ let focus=document.activeElement?.dataset.id
+ $('pool').innerHTML=svg+nodes+bubbles+'<g font-size="15" font-family="monospace" fill="#687b70"><text x="34" y="22">01 / WISHES</text><text x="396" y="34">02 / MOUTH</text><path d="M385 30 L327 43" stroke="#687b70"/></g>'
+ if(focus!==undefined)$('pool').querySelector('[data-id="'+focus+'"]').focus({preventScroll:true})
+ $('plate').textContent='0'+(level+1)
+ $('beat').textContent='Beat '+state.turn+' / 4'
+ $('score').textContent=live.size+' in chorus · goal '+target
+ $('goal').textContent='Keep '+target+' singers linked for Pip’s fourth birthday. Tap a dashed duet to hush it before the voice spreads one hop per beat.'
+ $('ban').disabled=state.used||ended
+ $('hush').disabled=ended
+ $('undo').disabled=!historyStack.length
+ $('ban').setAttribute('aria-pressed',ban)
+ $('hush').setAttribute('aria-pressed',!ban)
+ let ready=pick.length===(ban?1:2)
+ $('cast').disabled=!ended&&!ready
+ $('cast').textContent=ended?(won&&level<2?'Next plate':'Play again'):'Speak & advance'
+ $('spell').textContent=ended?(won?(level===2?'The whole reef sings!':'Pip makes a wish!'):'The song breaks.'):(ban?'Uninvite '+(names[pick[0]]||'___'):'Hush '+(names[pick[0]]||'___')+' and '+(names[pick[1]]||'___'))+'.'
+ $('note').textContent=ended?(infected(11)?'The mouth spoke through Pip. Undo to try another cut.':live.size+' singers kept their voices. '+(won?'The last bubble rises.':'Undo to bring more guests home.')):ready?'Cut '+state.edges.filter(sever).length+' duet(s) · '+chorus(state.edges.filter(e=>!sever(e))).size+' linked before the wave.':ban?'Pick one guest to cut all their duets. Once per party.':pick.length?'Choose a linked partner for '+names[pick[0]]+'.':'Hush / one duet     Uninvite / all duets of one guest'
+}
+$('pool').addEventListener('click',e=>{
+ let n=e.target.closest('[data-id]')
+ if(n)choose(+n.dataset.id)
+ else if(!ended&&e.target.hasAttribute('data-edge')){ban=false;pick=[...state.edges[+e.target.dataset.edge]];draw()}
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')clear()
+ if(e.target.hasAttribute('data-id')&&['Enter',' '].includes(e.key)){e.preventDefault();choose(+e.target.dataset.id)}
+})
+$('ban').addEventListener('click',()=>{ban=true;pick=[];draw()})
+$('hush').addEventListener('click',clear)
+$('undo').addEventListener('click',()=>{if(historyStack.length){state=historyStack.pop();clear()}})
+$('reset').addEventListener('click',start)
+$('cast').addEventListener('click',()=>{
+ if(ended){if(won&&level<2)level++;start();return}
+ let edges=state.edges.filter(e=>!sever(e))
+ let sick=[...new Set([...state.sick,...edges.filter(e=>e.some(infected)).flat()])]
+ if(Date.now()-born<20000&&(sick.includes(11)||state.turn===3)){
+ $('note').textContent='Practice pause · Undo freely or speak again in '+Math.ceil((20000-Date.now()+born)/1000)+' seconds.'
+ return
+ }
+ historyStack.push(state)
+ state={edges,sick,turn:state.turn+1,used:state.used||ban}
+ clear()
+})
+start()
+</script>
+</body>
+</html>
