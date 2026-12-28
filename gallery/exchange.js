@@ -15,10 +15,10 @@
   let modal;
   function show(title,...children){
     if(modal?.open)modal.close();
-    modal=el('dialog',{class:'menagerie-exchange','aria-label':title},
+    const dialog=el('dialog',{class:'menagerie-exchange','aria-label':title},
       el('div',{class:'mx-head'},el('h2',{text:title}),button('Close',()=>modal.close())),
       ...children);
-    modal.addEventListener('close',()=>modal.remove(),{once:true});document.body.append(modal);modal.showModal();return modal;
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);modal=dialog;dialog.showModal();return dialog;
   }
   function reportError(status,e){status.textContent=e?.message||'The exchange is unavailable. Your private work has not been changed.';}
   function savedReceipt(value){try{localStorage.setItem('menagerie-last-receipt',value);}catch{}}
@@ -31,8 +31,8 @@
   function submit(prefill={}){
     const kind=el('select',{'aria-label':'Destination'},el('option',{value:'seed',text:'Seed for realization'}),el('option',{value:'spec',text:'Specification for realization'}),el('option',{value:'material',text:'Material for other makers'}));
     if(prefill.kind)kind.value=prefill.kind;
-    const title=el('input',{type:'text',maxlength:'160',value:String(prefill.title||'').slice(0,160),placeholder:'Name it (even badly)'});
-    const body=el('textarea',{rows:'6',maxlength:'4000',placeholder:'A seed, proposition, strange mechanism, fragment…'},String(prefill.body||'').slice(0,4000));
+    const title=el('input',{type:'text',maxlength:'160',value:String(prefill.title||''),placeholder:'Name it (even badly)'});
+    const body=el('textarea',{rows:'6',maxlength:'4000',placeholder:'A seed, proposition, strange mechanism, fragment…'},String(prefill.body||''));
     const consent=el('input',{type:'checkbox'}), status=el('p',{role:'status',class:'mx-status'});
     let retry=crypto.randomUUID(), lastPayload='';
     const detail=el('p',{class:'mx-note'});
@@ -41,12 +41,14 @@
     const send=button('Leave it here',async()=>{
       if(!consent.checked){status.textContent='Confirm what you intend to share first.';return;}
       if(!title.value.trim()||!body.value.trim()){status.textContent='Give it a name and some material.';return;}
+      if(title.value.trim().length>160||body.value.trim().length>4000){status.textContent='The shared intake accepts a 160-character title and 4000-character excerpt. Edit the selection; your private original is unchanged.';return;}
       const payload={kind:kind.value,title:title.value.trim(),body:body.value.trim(),specimen:prefill.specimen||null,consent:true};
       const current=JSON.stringify(payload);if(lastPayload&&lastPayload!==current)retry=crypto.randomUUID();lastPayload=current;
       send.disabled=true;status.textContent='Sending…';
       try{const r=await exchange('submit',{...payload,retry});savedReceipt(r.receipt);status.replaceChildren(el('strong',{text:r.state==='published'?'Published as creative material.':'Received — awaiting realization.'}),el('p',{text:'Receipt: '+r.receipt}),button('Copy receipt',async()=>{try{await navigator.clipboard.writeText(r.receipt);}catch{}}));send.textContent='Received';consent.checked=false;}
       catch(e){reportError(status,e);}finally{send.disabled=false;}
     });
+    if(body.value.length>4000||title.value.length>160)status.textContent='Select an excerpt (up to 4000 characters) and a title up to 160; the original remains on your device.';
     show('Leave something in the Menagerie',el('label',{text:'Destination'},kind),el('label',{text:'Name'},title),el('label',{text:'Material'},body),detail,el('label',{class:'mx-check'},consent,'I choose to share this content for the selected purpose.'),send,status,statusPane());
   }
   function galleryLink(id){return GALLERY+'?specimen='+encodeURIComponent(id);}
