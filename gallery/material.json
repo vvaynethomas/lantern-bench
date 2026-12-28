@@ -1,0 +1,1216 @@
+{
+  "schema": "menagerie-material/1",
+  "generated_at": "2026-12-28T17:21:24.253Z",
+  "items": [
+    {
+      "id": "inaugural/lb01-cubomania-keeper",
+      "title": "Lamp Keeper",
+      "seed": "A lighthouse whose beam finds lost things instead of ships.",
+      "transformation": "cubomania",
+      "description": "Reassemble lost objects from a 36-tile cut-up grid.",
+      "source": "https://vvaynethomas.github.io/lb01-cubomania-keeper/",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
+      "mechanic": null,
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "inaugural/lb02-stripomania-slider",
+      "title": "Stripomania Slider",
+      "seed": "A lighthouse whose beam finds lost things instead of ships.",
+      "transformation": "stripomania",
+      "description": "Slide shuffled strips back into a lighthouse night; daily seed.",
+      "source": "https://vvaynethomas.github.io/lb02-stripomania-slider/",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
+      "mechanic": null,
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "inaugural/lb03-exquisite-corpse",
+      "title": "The Finder Lighthouse",
+      "seed": "A lighthouse whose beam finds lost things instead of ships.",
+      "transformation": "exquisite corpse",
+      "description": "Three-player folded drawing, plus a hidden-clause sentence mode.",
+      "source": "https://vvaynethomas.github.io/lb03-exquisite-corpse/",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
+      "mechanic": null,
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "inaugural/lb04-cutup-lost-and-found",
+      "title": "Lost & Found Cut-Up",
+      "seed": "A lighthouse whose beam finds lost things instead of ships.",
+      "transformation": "cut-up",
+      "description": "Beam cuts text into scraps; drag them into a poem.",
+      "source": "https://vvaynethomas.github.io/lb04-cutup-lost-and-found/",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
+      "mechanic": null,
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "inaugural/lb05-inverse-beam",
+      "title": "Inverse Beam",
+      "seed": "A lighthouse whose beam finds lost things instead of ships.",
+      "transformation": "inversion",
+      "description": "A beam of darkness reveals lost things in a bright field.",
+      "source": "https://vvaynethomas.github.io/lb05-inverse-beam/",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
+      "mechanic": null,
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "inaugural/lb06-keeper-parser",
+      "title": "Keeper Parser",
+      "seed": "A lighthouse whose beam finds lost things instead of ships.",
+      "transformation": "language-to-software",
+      "description": "Nine-room parser adventure with three puzzles and an ending.",
+      "source": "https://vvaynethomas.github.io/lb06-keeper-parser/",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
+      "mechanic": null,
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "inaugural/lb07-foghorn-sequencer",
+      "title": "Foghorn Sequencer",
+      "seed": "A lighthouse whose beam finds lost things instead of ships.",
+      "transformation": "synaesthesia",
+      "description": "Circular beam sequencer of foghorns, bells and buoys.",
+      "source": "https://vvaynethomas.github.io/lb07-foghorn-sequencer/",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
+      "mechanic": null,
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "inaugural/lb08-lost-property-tycoon",
+      "title": "Lost Property Tycoon",
+      "seed": "A lighthouse whose beam finds lost things instead of ships.",
+      "transformation": "bureaucratisation",
+      "description": "Idle game of filing and returning lost things; Amnesty prestige.",
+      "source": "https://vvaynethomas.github.io/lb08-lost-property-tycoon/",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
+      "mechanic": null,
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "inaugural/lb09-tide-of-forgotten",
+      "title": "Tide of the Forgotten",
+      "seed": "A lighthouse whose beam finds lost things instead of ships.",
+      "transformation": "liquefaction",
+      "description": "Condense a tide of particles back into lost objects.",
+      "source": "https://vvaynethomas.github.io/lb09-tide-of-forgotten/",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
+      "mechanic": null,
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "inaugural/lb10-chimera-pairs",
+      "title": "Chimera Pairs",
+      "seed": "A lighthouse whose beam finds lost things instead of ships.",
+      "transformation": "chimera",
+      "description": "Memory game where half-matches breed new hybrid creatures.",
+      "source": "https://vvaynethomas.github.io/lb10-chimera-pairs/",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
+      "mechanic": null,
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run1/01-cubomania",
+      "title": "The Dead Letter Sorting Room — Apologies Never Sent",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "cubomania",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run1/02-stripomania",
+      "title": "The Dead Letter Office: Re-Slip the Unsent Apologies",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "stripomania",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run1/03-exquisite-corpse",
+      "title": "The Folded Dead Letter Office",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "exquisite-corpse",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run1/04-cut-up",
+      "title": "Dead Letter Office: Apology Reassembly Desk",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "cut-up",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
+      "browser_check": "reported-smoke-fail"
+    },
+    {
+      "id": "run1/05-inversion",
+      "title": "Return to Sender: The Grudge Keeper's Dodge",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "inversion",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run1/06-language-to-software",
+      "title": "The Dead Letter Desk: Apologies by Command",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "language-to-software",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run1/07-synaesthesia",
+      "title": "Dead Letter Choir — apologies posted as music",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "synaesthesia",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run1/08-bureaucratisation",
+      "title": "Dead Letter Office for Unsent Apologies",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "bureaucratisation",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run1/09-liquefaction",
+      "title": "Dead Letter Ink — post the apologies never sent",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "liquefaction",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run1/10-chimera",
+      "title": "The Dead Letter Menagerie",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "chimera",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run10/01-cubomania",
+      "title": "Tessera Flyway",
+      "seed": "A tax audit conducted by migrating birds",
+      "transformation": "cubomania",
+      "mechanic": "delayed-cooperation",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run10/02-stripomania",
+      "title": "Double Passage",
+      "seed": "A tax audit conducted by migrating birds",
+      "transformation": "stripomania",
+      "mechanic": "chain-reaction",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run10/03-exquisite-corpse",
+      "title": "Pecking Order: Fold and Fly",
+      "seed": "A tax audit conducted by migrating birds",
+      "transformation": "exquisite-corpse",
+      "mechanic": "push-luck",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run10/04-cut-up",
+      "title": "Gullet Psalm",
+      "seed": "A tax audit conducted by migrating birds",
+      "transformation": "cut-up",
+      "mechanic": "word-forge",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run10/05-inversion",
+      "title": "Blackout Concourse",
+      "seed": "A tax audit conducted by migrating birds",
+      "transformation": "inversion",
+      "mechanic": "one-stroke",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run10/06-language-to-software",
+      "title": "Gander Mill",
+      "seed": "A tax audit conducted by migrating birds",
+      "transformation": "language-to-software",
+      "mechanic": "maze-rewrite",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run10/07-synaesthesia",
+      "title": "Slingchime",
+      "seed": "A tax audit conducted by migrating birds",
+      "transformation": "synaesthesia",
+      "mechanic": "orbit-slingshot",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run10/08-bureaucratisation",
+      "title": "Zero Permanent Occupants",
+      "seed": "A tax audit conducted by migrating birds",
+      "transformation": "bureaucratisation",
+      "mechanic": "dialogue-tree",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run10/09-liquefaction",
+      "title": "The Tidemark Press",
+      "seed": "A tax audit conducted by migrating birds",
+      "transformation": "liquefaction",
+      "mechanic": "hidden-rule",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run10/10-chimera",
+      "title": "Plume Tide",
+      "seed": "A tax audit conducted by migrating birds",
+      "transformation": "chimera",
+      "mechanic": "simultaneous-commit",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run11/01-cubomania",
+      "title": "GROUT AND GLEE",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "cubomania",
+      "mechanic": "simultaneous-commit",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run11/02-stripomania",
+      "title": "Wish Eater",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "stripomania",
+      "mechanic": "cutting-rope",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run11/03-exquisite-corpse",
+      "title": "The Folded Gazette",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "exquisite-corpse",
+      "mechanic": "echo-chamber",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run11/04-cut-up",
+      "title": "Another Year for Chair Six",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "cut-up",
+      "mechanic": "dialogue-tree",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run11/05-inversion",
+      "title": "Ledger of the Hungry Guest",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "inversion",
+      "mechanic": "auction",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run11/06-language-to-software",
+      "title": "Eight Fathoms Old",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "language-to-software",
+      "mechanic": "graph-surgery",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run11/07-synaesthesia",
+      "title": "Tinker Tilly's Wrong-Note Music Box",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "synaesthesia",
+      "mechanic": "inventory-crafting",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run11/08-bureaucratisation",
+      "title": "The Wish Molt",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "bureaucratisation",
+      "mechanic": "gardening-automata",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run11/09-liquefaction",
+      "title": "Wickwater",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "liquefaction",
+      "mechanic": "one-stroke",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run11/10-chimera",
+      "title": "Wish Eaters",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "chimera",
+      "mechanic": "relay-baton",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run2/01-cubomania",
+      "title": "Grout & Regret: the Tessera Guild of Unsent Apologies",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "cubomania",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run2/02-stripomania",
+      "title": "The Louvre Line: Apology Shutters",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "stripomania",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run2/03-exquisite-corpse",
+      "title": "The Biscuit Tin of Unsent Sorries",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "exquisite-corpse",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run2/04-cut-up",
+      "title": "Last Tannoy — announcements for the unsaid",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "cut-up",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run2/05-inversion",
+      "title": "Unsent: Hide From the Ones You Wronged",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "inversion",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run2/06-language-to-software",
+      "title": "Telling the Bees: an apology hive",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "language-to-software",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run2/07-synaesthesia",
+      "title": "Tines of Regret — a music box for unsent apologies",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "synaesthesia",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run2/08-bureaucratisation",
+      "title": "Bureau of Unsent Contrition: Form 27-B Processing Desk",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "bureaucratisation",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run2/09-liquefaction",
+      "title": "Inkwash Tide — bottling unsent apologies",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "liquefaction",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run2/10-chimera",
+      "title": "The Sorry Menagerie – Breeding Apologies Nobody Sent",
+      "seed": "A postal service for apologies that were never sent",
+      "transformation": "chimera",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
+      "browser_check": "reported-smoke-fail"
+    },
+    {
+      "id": "run3/01-cubomania",
+      "title": "Grout & Tide: The Low Vesper Tessera Table",
+      "seed": "A tide table for a city that floods with memories",
+      "transformation": "cubomania",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run3/02-stripomania",
+      "title": "Lowmere Shutters: Tide Table of Floating Memories",
+      "seed": "A tide table for a city that floods with memories",
+      "transformation": "stripomania",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run3/03-exquisite-corpse",
+      "title": "Mop & Bucket: The No. 9 Damp Tide Table",
+      "seed": "A tide table for a city that floods with memories",
+      "transformation": "exquisite-corpse",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run3/04-cut-up",
+      "title": "Low Water Notices — Marrowgate Tide Board",
+      "seed": "A tide table for a city that floods with memories",
+      "transformation": "cut-up",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run3/05-inversion",
+      "title": "Ebb of the Forgotten",
+      "seed": "A tide table for a city that floods with memories",
+      "transformation": "inversion",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run3/06-language-to-software",
+      "title": "Slackwater Syntax",
+      "seed": "A tide table for a city that floods with memories",
+      "transformation": "language-to-software",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run3/07-synaesthesia",
+      "title": "Saltmere Tide Carillon",
+      "seed": "A tide table for a city that floods with memories",
+      "transformation": "synaesthesia",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run3/08-bureaucratisation",
+      "title": "Form 7-B: Application to Enter a Recollection in the Tide Table",
+      "seed": "A tide table for a city that floods with memories",
+      "transformation": "bureaucratisation",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run3/09-liquefaction",
+      "title": "Brackwater Tide Table",
+      "seed": "A tide table for a city that floods with memories",
+      "transformation": "liquefaction",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run3/10-chimera",
+      "title": "The Saltmind Almanac",
+      "seed": "A tide table for a city that floods with memories",
+      "transformation": "chimera",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run4/01-cubomania",
+      "title": "The Tessera Floor That Watches",
+      "seed": "A library where the books read their readers",
+      "transformation": "cubomania",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run4/02-stripomania",
+      "title": "The Watching Coast",
+      "seed": "A library where the books read their readers",
+      "transformation": "stripomania",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run4/03-exquisite-corpse",
+      "title": "Nan's Folded Gossip",
+      "seed": "A library where the books read their readers",
+      "transformation": "exquisite-corpse",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run4/04-cut-up",
+      "title": "The Walls Have Ears",
+      "seed": "A library where the books read their readers",
+      "transformation": "cut-up",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run4/05-inversion",
+      "title": "Spine Out - a book dodging readers",
+      "seed": "A library where the books read their readers",
+      "transformation": "inversion",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run4/06-language-to-software",
+      "title": "The Caldera Baths",
+      "seed": "A library where the books read their readers",
+      "transformation": "language-to-software",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run4/07-synaesthesia",
+      "title": "The Walnut Tine Box",
+      "seed": "A library where the books read their readers",
+      "transformation": "synaesthesia",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run4/08-bureaucratisation",
+      "title": "Permit to Remain Unread",
+      "seed": "A library where the books read their readers",
+      "transformation": "bureaucratisation",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run4/09-liquefaction",
+      "title": "Marginalia Tide · an ink that watches back",
+      "seed": "A library where the books read their readers",
+      "transformation": "liquefaction",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run4/10-chimera",
+      "title": "The Tellwing Conservatory",
+      "seed": "A library where the books read their readers",
+      "transformation": "chimera",
+      "mechanic": null,
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run5/01-cubomania",
+      "title": "Leadlight Walk",
+      "seed": "A lighthouse that keeps other people's dreams awake",
+      "transformation": "cubomania",
+      "mechanic": "maze-rewrite",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run5/02-stripomania",
+      "title": "The Velvet Tide",
+      "seed": "A lighthouse that keeps other people's dreams awake",
+      "transformation": "stripomania",
+      "mechanic": "simultaneous-commit",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run5/03-exquisite-corpse",
+      "title": "Yawn Hall: Folded Guests",
+      "seed": "A lighthouse that keeps other people's dreams awake",
+      "transformation": "exquisite-corpse",
+      "mechanic": "graph-surgery",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run5/04-cut-up",
+      "title": "Keep Talking, Sea",
+      "seed": "A lighthouse that keeps other people's dreams awake",
+      "transformation": "cut-up",
+      "mechanic": "sound-painting",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run5/05-inversion",
+      "title": "Dimwick",
+      "seed": "A lighthouse that keeps other people's dreams awake",
+      "transformation": "inversion",
+      "mechanic": "one-stroke",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run5/06-language-to-software",
+      "title": "Hushwater Baths",
+      "seed": "A lighthouse that keeps other people's dreams awake",
+      "transformation": "language-to-software",
+      "mechanic": "territory",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run5/07-synaesthesia",
+      "title": "Wick and Comb: a music-box string crossing",
+      "seed": "A lighthouse that keeps other people's dreams awake",
+      "transformation": "synaesthesia",
+      "mechanic": "rope-walk",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run5/08-bureaucratisation",
+      "title": "The Bureau of Borrowed Hours",
+      "seed": "A lighthouse that keeps other people's dreams awake",
+      "transformation": "bureaucratisation",
+      "mechanic": "gardening-automata",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run5/09-liquefaction",
+      "title": "Wickwater: pour the tide into place",
+      "seed": "A lighthouse that keeps other people's dreams awake",
+      "transformation": "liquefaction",
+      "mechanic": "packing",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run5/10-chimera",
+      "title": "The Lucid Shoal",
+      "seed": "A lighthouse that keeps other people's dreams awake",
+      "transformation": "chimera",
+      "mechanic": "swarm-herding",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run6/01-cubomania",
+      "title": "The Grout Gazette: Tile Tower",
+      "seed": "An apology factory run by the weather",
+      "transformation": "cubomania",
+      "mechanic": "stacking-tower",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run6/02-stripomania",
+      "title": "Oopsie Orchard",
+      "seed": "An apology factory run by the weather",
+      "transformation": "stripomania",
+      "mechanic": "economy-tycoon",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run6/03-exquisite-corpse",
+      "title": "Squall Sorries: the pass-around apology sleepover",
+      "seed": "An apology factory run by the weather",
+      "transformation": "exquisite-corpse",
+      "mechanic": "sacrifice-ritual",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run6/04-cut-up",
+      "title": "Hiss & Make Up",
+      "seed": "An apology factory run by the weather",
+      "transformation": "cut-up",
+      "mechanic": "hidden-rule",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run6/05-inversion",
+      "title": "Overcast Evacuation Plan",
+      "seed": "An apology factory run by the weather",
+      "transformation": "inversion",
+      "mechanic": "swarm-herding",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run6/06-language-to-software",
+      "title": "Low Tide Bellworks",
+      "seed": "An apology factory run by the weather",
+      "transformation": "language-to-software",
+      "mechanic": "simultaneous-commit",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run6/07-synaesthesia",
+      "title": "Pip's Weather Chimes",
+      "seed": "An apology factory run by the weather",
+      "transformation": "synaesthesia",
+      "mechanic": "chain-reaction",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run6/08-bureaucratisation",
+      "title": "Guilt Works!",
+      "seed": "An apology factory run by the weather",
+      "transformation": "bureaucratisation",
+      "mechanic": "word-forge",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run6/09-liquefaction",
+      "title": "Squall Valve No. 9 – brass sluice surgery",
+      "seed": "An apology factory run by the weather",
+      "transformation": "liquefaction",
+      "mechanic": "graph-surgery",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run6/10-chimera",
+      "title": "False Tears",
+      "seed": "An apology factory run by the weather",
+      "transformation": "chimera",
+      "mechanic": "dialogue-tree",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run7/01-cubomania",
+      "title": "Grout Gates: a tile-laying duel",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "cubomania",
+      "mechanic": "simultaneous-commit",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run7/02-stripomania",
+      "title": "Wish Debit",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "stripomania",
+      "mechanic": "cutting-rope",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run7/03-exquisite-corpse",
+      "title": "Mirror Mix-Up: The Folded Birthday",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "exquisite-corpse",
+      "mechanic": "echo-chamber",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run7/04-cut-up",
+      "title": "False Chorus",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "cut-up",
+      "mechanic": "dialogue-tree",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run7/05-inversion",
+      "title": "Hush Under the Table",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "inversion",
+      "mechanic": "auction",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run7/06-language-to-software",
+      "title": "The Littoral Choir",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "language-to-software",
+      "mechanic": "graph-surgery",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run7/07-synaesthesia",
+      "title": "The Last Lullaby Bench",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "synaesthesia",
+      "mechanic": "inventory-crafting",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run7/08-bureaucratisation",
+      "title": "Wish Limit",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "bureaucratisation",
+      "mechanic": "gardening-automata",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run7/09-liquefaction",
+      "title": "The Blotter — one-stroke ink routing",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "liquefaction",
+      "mechanic": "one-stroke",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run7/10-chimera",
+      "title": "Moltday!",
+      "seed": "Cosmic horror at a child's birthday party",
+      "transformation": "chimera",
+      "mechanic": "relay-baton",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run8/01-cubomania",
+      "title": "Grout & Gale: the setters' sway",
+      "seed": "An apology factory run by the weather",
+      "transformation": "cubomania",
+      "mechanic": "stacking-tower",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run8/02-stripomania",
+      "title": "Raincheck Bay",
+      "seed": "An apology factory run by the weather",
+      "transformation": "stripomania",
+      "mechanic": "economy-tycoon",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run8/03-exquisite-corpse",
+      "title": "Drizzle & Sorry: The Folded Apology Party",
+      "seed": "An apology factory run by the weather",
+      "transformation": "exquisite-corpse",
+      "mechanic": "sacrifice-ritual",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run8/04-cut-up",
+      "title": "Static Mill",
+      "seed": "An apology factory run by the weather",
+      "transformation": "cut-up",
+      "mechanic": "hidden-rule",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run8/05-inversion",
+      "title": "Gale Drover",
+      "seed": "An apology factory run by the weather",
+      "transformation": "inversion",
+      "mechanic": "swarm-herding",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run8/06-language-to-software",
+      "title": "Undertone • The Pit Organ",
+      "seed": "An apology factory run by the weather",
+      "transformation": "language-to-software",
+      "mechanic": "simultaneous-commit",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run8/07-synaesthesia",
+      "title": "Tumble-Bell Meadow",
+      "seed": "An apology factory run by the weather",
+      "transformation": "synaesthesia",
+      "mechanic": "chain-reaction",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run8/08-bureaucratisation",
+      "title": "Sob & Sons",
+      "seed": "An apology factory run by the weather",
+      "transformation": "bureaucratisation",
+      "mechanic": "word-forge",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run8/09-liquefaction",
+      "title": "Squall Seam — brass valve board",
+      "seed": "An apology factory run by the weather",
+      "transformation": "liquefaction",
+      "mechanic": "graph-surgery",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run8/10-chimera",
+      "title": "Silk & Perjury",
+      "seed": "An apology factory run by the weather",
+      "transformation": "chimera",
+      "mechanic": "dialogue-tree",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run9/01-cubomania",
+      "title": "Tessera Tide",
+      "seed": "Moving house inside a whale's memory",
+      "transformation": "cubomania",
+      "mechanic": "territory",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/01-cubomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run9/02-stripomania",
+      "title": "Brinewake",
+      "seed": "Moving house inside a whale's memory",
+      "transformation": "stripomania",
+      "mechanic": "simultaneous-commit",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/02-stripomania/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run9/03-exquisite-corpse",
+      "title": "Hush Nana Whale: the Stitch-Song Packers",
+      "seed": "Moving house inside a whale's memory",
+      "transformation": "exquisite-corpse",
+      "mechanic": "sound-painting",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/03-exquisite-corpse/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run9/04-cut-up",
+      "title": "The Echo Plan",
+      "seed": "Moving house inside a whale's memory",
+      "transformation": "cut-up",
+      "mechanic": "gardening-automata",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/04-cut-up/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run9/05-inversion",
+      "title": "Ambergris Allotment",
+      "seed": "Moving house inside a whale's memory",
+      "transformation": "inversion",
+      "mechanic": "economy-tycoon",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/05-inversion/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run9/06-language-to-software",
+      "title": "Low Choir // The Rib Auction",
+      "seed": "Moving house inside a whale's memory",
+      "transformation": "language-to-software",
+      "mechanic": "auction",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/06-language-to-software/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run9/07-synaesthesia",
+      "title": "CRATE CHOIR MK-II",
+      "seed": "Moving house inside a whale's memory",
+      "transformation": "synaesthesia",
+      "mechanic": "swarm-herding",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/07-synaesthesia/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run9/08-bureaucratisation",
+      "title": "Tenancy in Song",
+      "seed": "Moving house inside a whale's memory",
+      "transformation": "bureaucratisation",
+      "mechanic": "word-forge",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/08-bureaucratisation/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run9/09-liquefaction",
+      "title": "Murk Mixer",
+      "seed": "Moving house inside a whale's memory",
+      "transformation": "liquefaction",
+      "mechanic": "inventory-crafting",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/09-liquefaction/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    },
+    {
+      "id": "run9/10-chimera",
+      "title": "Driftkin — The Singing Reef",
+      "seed": "Moving house inside a whale's memory",
+      "transformation": "chimera",
+      "mechanic": "rhythm-lane",
+      "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/10-chimera/index.html",
+      "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
+      "browser_check": "reported-smoke-pass"
+    }
+  ]
+}
