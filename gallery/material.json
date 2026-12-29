@@ -11,7 +11,16 @@
       "source": "https://vvaynethomas.github.io/lb01-cubomania-keeper/",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
       "mechanic": null,
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "lost things",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "wistful",
+        "mysterious"
+      ],
+      "generated_at": null
     },
     {
       "id": "inaugural/lb02-stripomania-slider",
@@ -22,7 +31,16 @@
       "source": "https://vvaynethomas.github.io/lb02-stripomania-slider/",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
       "mechanic": null,
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "lost things",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "wistful",
+        "mysterious"
+      ],
+      "generated_at": null
     },
     {
       "id": "inaugural/lb03-exquisite-corpse",
@@ -33,7 +51,16 @@
       "source": "https://vvaynethomas.github.io/lb03-exquisite-corpse/",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
       "mechanic": null,
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "lost things",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "wistful",
+        "mysterious"
+      ],
+      "generated_at": null
     },
     {
       "id": "inaugural/lb04-cutup-lost-and-found",
@@ -44,7 +71,16 @@
       "source": "https://vvaynethomas.github.io/lb04-cutup-lost-and-found/",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
       "mechanic": null,
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "lost things",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "wistful",
+        "mysterious"
+      ],
+      "generated_at": null
     },
     {
       "id": "inaugural/lb05-inverse-beam",
@@ -55,7 +91,16 @@
       "source": "https://vvaynethomas.github.io/lb05-inverse-beam/",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
       "mechanic": null,
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "lost things",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "wistful",
+        "mysterious"
+      ],
+      "generated_at": null
     },
     {
       "id": "inaugural/lb06-keeper-parser",
@@ -66,7 +111,16 @@
       "source": "https://vvaynethomas.github.io/lb06-keeper-parser/",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
       "mechanic": null,
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "lost things",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "wistful",
+        "mysterious"
+      ],
+      "generated_at": null
     },
     {
       "id": "inaugural/lb07-foghorn-sequencer",
@@ -77,7 +131,16 @@
       "source": "https://vvaynethomas.github.io/lb07-foghorn-sequencer/",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
       "mechanic": null,
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "lost things",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "wistful",
+        "mysterious"
+      ],
+      "generated_at": null
     },
     {
       "id": "inaugural/lb08-lost-property-tycoon",
@@ -88,7 +151,16 @@
       "source": "https://vvaynethomas.github.io/lb08-lost-property-tycoon/",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
       "mechanic": null,
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "lost things",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "wistful",
+        "mysterious"
+      ],
+      "generated_at": null
     },
     {
       "id": "inaugural/lb09-tide-of-forgotten",
@@ -99,7 +171,16 @@
       "source": "https://vvaynethomas.github.io/lb09-tide-of-forgotten/",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
       "mechanic": null,
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "lost things",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "wistful",
+        "mysterious"
+      ],
+      "generated_at": null
     },
     {
       "id": "inaugural/lb10-chimera-pairs",
@@ -110,7 +191,16 @@
       "source": "https://vvaynethomas.github.io/lb10-chimera-pairs/",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/manifest.json",
       "mechanic": null,
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "lost things",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "wistful",
+        "mysterious"
+      ],
+      "generated_at": null
     },
     {
       "id": "run1/01-cubomania",
@@ -120,7 +210,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:20:23.974Z"
     },
     {
       "id": "run1/02-stripomania",
@@ -130,7 +229,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:20:23.974Z"
     },
     {
       "id": "run1/03-exquisite-corpse",
@@ -140,7 +248,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:20:23.974Z"
     },
     {
       "id": "run1/04-cut-up",
@@ -150,7 +267,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
-      "browser_check": "reported-smoke-fail"
+      "browser_check": "reported-smoke-fail",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:20:23.974Z"
     },
     {
       "id": "run1/05-inversion",
@@ -160,7 +286,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:20:23.974Z"
     },
     {
       "id": "run1/06-language-to-software",
@@ -170,7 +305,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:20:23.974Z"
     },
     {
       "id": "run1/07-synaesthesia",
@@ -180,7 +324,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:20:23.974Z"
     },
     {
       "id": "run1/08-bureaucratisation",
@@ -190,7 +343,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:20:23.974Z"
     },
     {
       "id": "run1/09-liquefaction",
@@ -200,7 +362,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:20:23.974Z"
     },
     {
       "id": "run1/10-chimera",
@@ -210,7 +381,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run1/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:20:23.974Z"
     },
     {
       "id": "run10/01-cubomania",
@@ -220,7 +400,16 @@
       "mechanic": "delayed-cooperation",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birds",
+        "bureaucracy"
+      ],
+      "seed_moods": [
+        "satirical",
+        "absurd"
+      ],
+      "generated_at": "2026-12-27T20:51:41.374Z"
     },
     {
       "id": "run10/02-stripomania",
@@ -230,7 +419,16 @@
       "mechanic": "chain-reaction",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birds",
+        "bureaucracy"
+      ],
+      "seed_moods": [
+        "satirical",
+        "absurd"
+      ],
+      "generated_at": "2026-12-27T20:51:41.374Z"
     },
     {
       "id": "run10/03-exquisite-corpse",
@@ -240,7 +438,16 @@
       "mechanic": "push-luck",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birds",
+        "bureaucracy"
+      ],
+      "seed_moods": [
+        "satirical",
+        "absurd"
+      ],
+      "generated_at": "2026-12-27T20:51:41.374Z"
     },
     {
       "id": "run10/04-cut-up",
@@ -250,7 +457,16 @@
       "mechanic": "word-forge",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birds",
+        "bureaucracy"
+      ],
+      "seed_moods": [
+        "satirical",
+        "absurd"
+      ],
+      "generated_at": "2026-12-27T20:51:41.374Z"
     },
     {
       "id": "run10/05-inversion",
@@ -260,7 +476,16 @@
       "mechanic": "one-stroke",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birds",
+        "bureaucracy"
+      ],
+      "seed_moods": [
+        "satirical",
+        "absurd"
+      ],
+      "generated_at": "2026-12-27T20:51:41.374Z"
     },
     {
       "id": "run10/06-language-to-software",
@@ -270,7 +495,16 @@
       "mechanic": "maze-rewrite",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birds",
+        "bureaucracy"
+      ],
+      "seed_moods": [
+        "satirical",
+        "absurd"
+      ],
+      "generated_at": "2026-12-27T20:51:41.374Z"
     },
     {
       "id": "run10/07-synaesthesia",
@@ -280,7 +514,16 @@
       "mechanic": "orbit-slingshot",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birds",
+        "bureaucracy"
+      ],
+      "seed_moods": [
+        "satirical",
+        "absurd"
+      ],
+      "generated_at": "2026-12-27T20:51:41.374Z"
     },
     {
       "id": "run10/08-bureaucratisation",
@@ -290,7 +533,16 @@
       "mechanic": "dialogue-tree",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birds",
+        "bureaucracy"
+      ],
+      "seed_moods": [
+        "satirical",
+        "absurd"
+      ],
+      "generated_at": "2026-12-27T20:51:41.374Z"
     },
     {
       "id": "run10/09-liquefaction",
@@ -300,7 +552,16 @@
       "mechanic": "hidden-rule",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birds",
+        "bureaucracy"
+      ],
+      "seed_moods": [
+        "satirical",
+        "absurd"
+      ],
+      "generated_at": "2026-12-27T20:51:41.374Z"
     },
     {
       "id": "run10/10-chimera",
@@ -310,7 +571,16 @@
       "mechanic": "simultaneous-commit",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run10/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birds",
+        "bureaucracy"
+      ],
+      "seed_moods": [
+        "satirical",
+        "absurd"
+      ],
+      "generated_at": "2026-12-27T20:51:41.374Z"
     },
     {
       "id": "run11/01-cubomania",
@@ -320,7 +590,16 @@
       "mechanic": "simultaneous-commit",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:55:43.645Z"
     },
     {
       "id": "run11/02-stripomania",
@@ -330,7 +609,16 @@
       "mechanic": "cutting-rope",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:55:43.645Z"
     },
     {
       "id": "run11/03-exquisite-corpse",
@@ -340,7 +628,16 @@
       "mechanic": "echo-chamber",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:55:43.645Z"
     },
     {
       "id": "run11/04-cut-up",
@@ -350,7 +647,16 @@
       "mechanic": "dialogue-tree",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:55:43.645Z"
     },
     {
       "id": "run11/05-inversion",
@@ -360,7 +666,16 @@
       "mechanic": "auction",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:55:43.645Z"
     },
     {
       "id": "run11/06-language-to-software",
@@ -370,7 +685,16 @@
       "mechanic": "graph-surgery",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:55:43.645Z"
     },
     {
       "id": "run11/07-synaesthesia",
@@ -380,7 +704,16 @@
       "mechanic": "inventory-crafting",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:55:43.645Z"
     },
     {
       "id": "run11/08-bureaucratisation",
@@ -390,7 +723,16 @@
       "mechanic": "gardening-automata",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:55:43.645Z"
     },
     {
       "id": "run11/09-liquefaction",
@@ -400,7 +742,16 @@
       "mechanic": "one-stroke",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:55:43.645Z"
     },
     {
       "id": "run11/10-chimera",
@@ -410,7 +761,16 @@
       "mechanic": "relay-baton",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run11/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:55:43.645Z"
     },
     {
       "id": "run2/01-cubomania",
@@ -420,7 +780,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:30:18.687Z"
     },
     {
       "id": "run2/02-stripomania",
@@ -430,7 +799,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:30:18.687Z"
     },
     {
       "id": "run2/03-exquisite-corpse",
@@ -440,7 +818,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:30:18.687Z"
     },
     {
       "id": "run2/04-cut-up",
@@ -450,7 +837,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:30:18.687Z"
     },
     {
       "id": "run2/05-inversion",
@@ -460,7 +856,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:30:18.687Z"
     },
     {
       "id": "run2/06-language-to-software",
@@ -470,7 +875,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:30:18.687Z"
     },
     {
       "id": "run2/07-synaesthesia",
@@ -480,7 +894,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:30:18.687Z"
     },
     {
       "id": "run2/08-bureaucratisation",
@@ -490,7 +913,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:30:18.687Z"
     },
     {
       "id": "run2/09-liquefaction",
@@ -500,7 +932,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:30:18.687Z"
     },
     {
       "id": "run2/10-chimera",
@@ -510,7 +951,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run2/manifest.json",
-      "browser_check": "reported-smoke-fail"
+      "browser_check": "reported-smoke-fail",
+      "themes": [
+        "apologies",
+        "postal bureaucracy"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "absurd"
+      ],
+      "generated_at": "2026-12-26T22:30:18.687Z"
     },
     {
       "id": "run3/01-cubomania",
@@ -520,7 +970,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "flooding"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "uncanny"
+      ],
+      "generated_at": "2026-12-26T22:25:54.761Z"
     },
     {
       "id": "run3/02-stripomania",
@@ -530,7 +989,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "flooding"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "uncanny"
+      ],
+      "generated_at": "2026-12-26T22:25:54.761Z"
     },
     {
       "id": "run3/03-exquisite-corpse",
@@ -540,7 +1008,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "flooding"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "uncanny"
+      ],
+      "generated_at": "2026-12-26T22:25:54.761Z"
     },
     {
       "id": "run3/04-cut-up",
@@ -550,7 +1027,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "flooding"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "uncanny"
+      ],
+      "generated_at": "2026-12-26T22:25:54.761Z"
     },
     {
       "id": "run3/05-inversion",
@@ -560,7 +1046,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "flooding"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "uncanny"
+      ],
+      "generated_at": "2026-12-26T22:25:54.761Z"
     },
     {
       "id": "run3/06-language-to-software",
@@ -570,7 +1065,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "flooding"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "uncanny"
+      ],
+      "generated_at": "2026-12-26T22:25:54.761Z"
     },
     {
       "id": "run3/07-synaesthesia",
@@ -580,7 +1084,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "flooding"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "uncanny"
+      ],
+      "generated_at": "2026-12-26T22:25:54.761Z"
     },
     {
       "id": "run3/08-bureaucratisation",
@@ -590,7 +1103,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "flooding"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "uncanny"
+      ],
+      "generated_at": "2026-12-26T22:25:54.761Z"
     },
     {
       "id": "run3/09-liquefaction",
@@ -600,7 +1122,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "flooding"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "uncanny"
+      ],
+      "generated_at": "2026-12-26T22:25:54.761Z"
     },
     {
       "id": "run3/10-chimera",
@@ -610,7 +1141,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run3/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "flooding"
+      ],
+      "seed_moods": [
+        "melancholy",
+        "uncanny"
+      ],
+      "generated_at": "2026-12-26T22:25:54.761Z"
     },
     {
       "id": "run4/01-cubomania",
@@ -620,7 +1160,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "books",
+        "reading"
+      ],
+      "seed_moods": [
+        "uncanny",
+        "playful"
+      ],
+      "generated_at": "2026-12-26T22:32:23.456Z"
     },
     {
       "id": "run4/02-stripomania",
@@ -630,7 +1179,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "books",
+        "reading"
+      ],
+      "seed_moods": [
+        "uncanny",
+        "playful"
+      ],
+      "generated_at": "2026-12-26T22:32:23.456Z"
     },
     {
       "id": "run4/03-exquisite-corpse",
@@ -640,7 +1198,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "books",
+        "reading"
+      ],
+      "seed_moods": [
+        "uncanny",
+        "playful"
+      ],
+      "generated_at": "2026-12-26T22:32:23.456Z"
     },
     {
       "id": "run4/04-cut-up",
@@ -650,7 +1217,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "books",
+        "reading"
+      ],
+      "seed_moods": [
+        "uncanny",
+        "playful"
+      ],
+      "generated_at": "2026-12-26T22:32:23.456Z"
     },
     {
       "id": "run4/05-inversion",
@@ -660,7 +1236,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "books",
+        "reading"
+      ],
+      "seed_moods": [
+        "uncanny",
+        "playful"
+      ],
+      "generated_at": "2026-12-26T22:32:23.456Z"
     },
     {
       "id": "run4/06-language-to-software",
@@ -670,7 +1255,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "books",
+        "reading"
+      ],
+      "seed_moods": [
+        "uncanny",
+        "playful"
+      ],
+      "generated_at": "2026-12-26T22:32:23.456Z"
     },
     {
       "id": "run4/07-synaesthesia",
@@ -680,7 +1274,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "books",
+        "reading"
+      ],
+      "seed_moods": [
+        "uncanny",
+        "playful"
+      ],
+      "generated_at": "2026-12-26T22:32:23.456Z"
     },
     {
       "id": "run4/08-bureaucratisation",
@@ -690,7 +1293,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "books",
+        "reading"
+      ],
+      "seed_moods": [
+        "uncanny",
+        "playful"
+      ],
+      "generated_at": "2026-12-26T22:32:23.456Z"
     },
     {
       "id": "run4/09-liquefaction",
@@ -700,7 +1312,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "books",
+        "reading"
+      ],
+      "seed_moods": [
+        "uncanny",
+        "playful"
+      ],
+      "generated_at": "2026-12-26T22:32:23.456Z"
     },
     {
       "id": "run4/10-chimera",
@@ -710,7 +1331,16 @@
       "mechanic": null,
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run4/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "books",
+        "reading"
+      ],
+      "seed_moods": [
+        "uncanny",
+        "playful"
+      ],
+      "generated_at": "2026-12-26T22:32:23.456Z"
     },
     {
       "id": "run5/01-cubomania",
@@ -720,7 +1350,16 @@
       "mechanic": "maze-rewrite",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "dreams",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "unsettling"
+      ],
+      "generated_at": "2026-12-27T20:19:39.083Z"
     },
     {
       "id": "run5/02-stripomania",
@@ -730,7 +1369,16 @@
       "mechanic": "simultaneous-commit",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "dreams",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "unsettling"
+      ],
+      "generated_at": "2026-12-27T20:19:39.083Z"
     },
     {
       "id": "run5/03-exquisite-corpse",
@@ -740,7 +1388,16 @@
       "mechanic": "graph-surgery",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "dreams",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "unsettling"
+      ],
+      "generated_at": "2026-12-27T20:19:39.083Z"
     },
     {
       "id": "run5/04-cut-up",
@@ -750,7 +1407,16 @@
       "mechanic": "sound-painting",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "dreams",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "unsettling"
+      ],
+      "generated_at": "2026-12-27T20:19:39.083Z"
     },
     {
       "id": "run5/05-inversion",
@@ -760,7 +1426,16 @@
       "mechanic": "one-stroke",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "dreams",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "unsettling"
+      ],
+      "generated_at": "2026-12-27T20:19:39.083Z"
     },
     {
       "id": "run5/06-language-to-software",
@@ -770,7 +1445,16 @@
       "mechanic": "territory",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "dreams",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "unsettling"
+      ],
+      "generated_at": "2026-12-27T20:19:39.083Z"
     },
     {
       "id": "run5/07-synaesthesia",
@@ -780,7 +1464,16 @@
       "mechanic": "rope-walk",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "dreams",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "unsettling"
+      ],
+      "generated_at": "2026-12-27T20:19:39.083Z"
     },
     {
       "id": "run5/08-bureaucratisation",
@@ -790,7 +1483,16 @@
       "mechanic": "gardening-automata",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "dreams",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "unsettling"
+      ],
+      "generated_at": "2026-12-27T20:19:39.083Z"
     },
     {
       "id": "run5/09-liquefaction",
@@ -800,7 +1502,16 @@
       "mechanic": "packing",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "dreams",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "unsettling"
+      ],
+      "generated_at": "2026-12-27T20:19:39.083Z"
     },
     {
       "id": "run5/10-chimera",
@@ -810,7 +1521,16 @@
       "mechanic": "swarm-herding",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run5/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "dreams",
+        "lighthouse"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "unsettling"
+      ],
+      "generated_at": "2026-12-27T20:19:39.083Z"
     },
     {
       "id": "run6/01-cubomania",
@@ -820,7 +1540,16 @@
       "mechanic": "stacking-tower",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:28:23.418Z"
     },
     {
       "id": "run6/02-stripomania",
@@ -830,7 +1559,16 @@
       "mechanic": "economy-tycoon",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:28:23.418Z"
     },
     {
       "id": "run6/03-exquisite-corpse",
@@ -840,7 +1578,16 @@
       "mechanic": "sacrifice-ritual",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:28:23.418Z"
     },
     {
       "id": "run6/04-cut-up",
@@ -850,7 +1597,16 @@
       "mechanic": "hidden-rule",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:28:23.418Z"
     },
     {
       "id": "run6/05-inversion",
@@ -860,7 +1616,16 @@
       "mechanic": "swarm-herding",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:28:23.418Z"
     },
     {
       "id": "run6/06-language-to-software",
@@ -870,7 +1635,16 @@
       "mechanic": "simultaneous-commit",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:28:23.418Z"
     },
     {
       "id": "run6/07-synaesthesia",
@@ -880,7 +1654,16 @@
       "mechanic": "chain-reaction",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:28:23.418Z"
     },
     {
       "id": "run6/08-bureaucratisation",
@@ -890,7 +1673,16 @@
       "mechanic": "word-forge",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:28:23.418Z"
     },
     {
       "id": "run6/09-liquefaction",
@@ -900,7 +1692,16 @@
       "mechanic": "graph-surgery",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:28:23.418Z"
     },
     {
       "id": "run6/10-chimera",
@@ -910,7 +1711,16 @@
       "mechanic": "dialogue-tree",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run6/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:28:23.418Z"
     },
     {
       "id": "run7/01-cubomania",
@@ -920,7 +1730,16 @@
       "mechanic": "simultaneous-commit",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:31:15.374Z"
     },
     {
       "id": "run7/02-stripomania",
@@ -930,7 +1749,16 @@
       "mechanic": "cutting-rope",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:31:15.374Z"
     },
     {
       "id": "run7/03-exquisite-corpse",
@@ -940,7 +1768,16 @@
       "mechanic": "echo-chamber",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:31:15.374Z"
     },
     {
       "id": "run7/04-cut-up",
@@ -950,7 +1787,16 @@
       "mechanic": "dialogue-tree",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:31:15.374Z"
     },
     {
       "id": "run7/05-inversion",
@@ -960,7 +1806,16 @@
       "mechanic": "auction",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:31:15.374Z"
     },
     {
       "id": "run7/06-language-to-software",
@@ -970,7 +1825,16 @@
       "mechanic": "graph-surgery",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:31:15.374Z"
     },
     {
       "id": "run7/07-synaesthesia",
@@ -980,7 +1844,16 @@
       "mechanic": "inventory-crafting",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:31:15.374Z"
     },
     {
       "id": "run7/08-bureaucratisation",
@@ -990,7 +1863,16 @@
       "mechanic": "gardening-automata",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:31:15.374Z"
     },
     {
       "id": "run7/09-liquefaction",
@@ -1000,7 +1882,16 @@
       "mechanic": "one-stroke",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:31:15.374Z"
     },
     {
       "id": "run7/10-chimera",
@@ -1010,7 +1901,16 @@
       "mechanic": "relay-baton",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run7/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "birthday",
+        "cosmic horror"
+      ],
+      "seed_moods": [
+        "unsettling",
+        "camp"
+      ],
+      "generated_at": "2026-12-27T20:31:15.374Z"
     },
     {
       "id": "run8/01-cubomania",
@@ -1020,7 +1920,16 @@
       "mechanic": "stacking-tower",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:39:44.272Z"
     },
     {
       "id": "run8/02-stripomania",
@@ -1030,7 +1939,16 @@
       "mechanic": "economy-tycoon",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:39:44.272Z"
     },
     {
       "id": "run8/03-exquisite-corpse",
@@ -1040,7 +1958,16 @@
       "mechanic": "sacrifice-ritual",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:39:44.272Z"
     },
     {
       "id": "run8/04-cut-up",
@@ -1050,7 +1977,16 @@
       "mechanic": "hidden-rule",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:39:44.272Z"
     },
     {
       "id": "run8/05-inversion",
@@ -1060,7 +1996,16 @@
       "mechanic": "swarm-herding",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:39:44.272Z"
     },
     {
       "id": "run8/06-language-to-software",
@@ -1070,7 +2015,16 @@
       "mechanic": "simultaneous-commit",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:39:44.272Z"
     },
     {
       "id": "run8/07-synaesthesia",
@@ -1080,7 +2034,16 @@
       "mechanic": "chain-reaction",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:39:44.272Z"
     },
     {
       "id": "run8/08-bureaucratisation",
@@ -1090,7 +2053,16 @@
       "mechanic": "word-forge",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:39:44.272Z"
     },
     {
       "id": "run8/09-liquefaction",
@@ -1100,7 +2072,16 @@
       "mechanic": "graph-surgery",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:39:44.272Z"
     },
     {
       "id": "run8/10-chimera",
@@ -1110,7 +2091,16 @@
       "mechanic": "dialogue-tree",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run8/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "apologies",
+        "weather"
+      ],
+      "seed_moods": [
+        "absurd",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:39:44.272Z"
     },
     {
       "id": "run9/01-cubomania",
@@ -1120,7 +2110,16 @@
       "mechanic": "territory",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/01-cubomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "moving house"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:44:09.319Z"
     },
     {
       "id": "run9/02-stripomania",
@@ -1130,7 +2129,16 @@
       "mechanic": "simultaneous-commit",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/02-stripomania/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "moving house"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:44:09.319Z"
     },
     {
       "id": "run9/03-exquisite-corpse",
@@ -1140,7 +2148,16 @@
       "mechanic": "sound-painting",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/03-exquisite-corpse/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "moving house"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:44:09.319Z"
     },
     {
       "id": "run9/04-cut-up",
@@ -1150,7 +2167,16 @@
       "mechanic": "gardening-automata",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/04-cut-up/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "moving house"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:44:09.319Z"
     },
     {
       "id": "run9/05-inversion",
@@ -1160,7 +2186,16 @@
       "mechanic": "economy-tycoon",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/05-inversion/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "moving house"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:44:09.319Z"
     },
     {
       "id": "run9/06-language-to-software",
@@ -1170,7 +2205,16 @@
       "mechanic": "auction",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/06-language-to-software/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "moving house"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:44:09.319Z"
     },
     {
       "id": "run9/07-synaesthesia",
@@ -1180,7 +2224,16 @@
       "mechanic": "swarm-herding",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/07-synaesthesia/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "moving house"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:44:09.319Z"
     },
     {
       "id": "run9/08-bureaucratisation",
@@ -1190,7 +2243,16 @@
       "mechanic": "word-forge",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/08-bureaucratisation/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "moving house"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:44:09.319Z"
     },
     {
       "id": "run9/09-liquefaction",
@@ -1200,7 +2262,16 @@
       "mechanic": "inventory-crafting",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/09-liquefaction/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "moving house"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:44:09.319Z"
     },
     {
       "id": "run9/10-chimera",
@@ -1210,7 +2281,16 @@
       "mechanic": "rhythm-lane",
       "source": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/10-chimera/index.html",
       "manifest": "https://vvaynethomas.github.io/lantern-bench/gallery/run9/manifest.json",
-      "browser_check": "reported-smoke-pass"
+      "browser_check": "reported-smoke-pass",
+      "themes": [
+        "memory",
+        "moving house"
+      ],
+      "seed_moods": [
+        "dreamlike",
+        "wistful"
+      ],
+      "generated_at": "2026-12-27T20:44:09.319Z"
     }
   ]
 }

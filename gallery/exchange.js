@@ -9,7 +9,7 @@
   const button=(label,fn)=>el('button',{type:'button',text:label,onclick:fn});
   let visitor;try {visitor=localStorage.getItem('menagerie-visitor-v1');if(!visitor){visitor=crypto.randomUUID();localStorage.setItem('menagerie-visitor-v1',visitor);}}catch{visitor=crypto.randomUUID();}
   async function exchange(action, data={}){
-    const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,visitor,...data}),signal:AbortSignal.timeout(12000)});
+    const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,visitor,...data}),signal:AbortSignal.timeout(12000),keepalive:action==='launch'});
     const out=await response.json();if(!response.ok||out.error)throw Error(out.error||'Exchange unavailable');return out;
   }
   let modal;
@@ -36,7 +36,7 @@
     const consent=el('input',{type:'checkbox'}), status=el('p',{role:'status',class:'mx-status'});
     let retry=crypto.randomUUID(), lastPayload='';
     const detail=el('p',{class:'mx-note'});
-    const inform=()=>{detail.textContent=kind.value==='material'?'This text becomes publicly reusable creative material immediately. Do not include private recipes or anything you do not have permission to share.':'This sends a seed or specification to the realization queue. A receipt confirms intake, not generation or publication. No fee or automatic compute purchase.';};
+    const inform=()=>{detail.textContent=kind.value==='material'?'This text becomes publicly reusable creative material immediately. Do not include private recipes or anything you do not have permission to share.':'This sends a seed or specification for consideration. A receipt confirms intake, not approval, generation, or publication. No fee or automatic compute purchase.';};
     kind.addEventListener('change',()=>{consent.checked=false;inform();});inform();
     const send=button('Leave it here',async()=>{
       if(!consent.checked){status.textContent='Confirm what you intend to share first.';return;}
@@ -45,7 +45,7 @@
       const payload={kind:kind.value,title:title.value.trim(),body:body.value.trim(),specimen:prefill.specimen||null,consent:true};
       const current=JSON.stringify(payload);if(lastPayload&&lastPayload!==current)retry=crypto.randomUUID();lastPayload=current;
       send.disabled=true;status.textContent='Sending…';
-      try{const r=await exchange('submit',{...payload,retry});savedReceipt(r.receipt);status.replaceChildren(el('strong',{text:r.state==='published'?'Published as creative material.':'Received — awaiting realization.'}),el('p',{text:'Receipt: '+r.receipt}),button('Copy receipt',async()=>{try{await navigator.clipboard.writeText(r.receipt);}catch{}}));send.textContent='Received';consent.checked=false;}
+      try{const r=await exchange('submit',{...payload,retry});savedReceipt(r.receipt);status.replaceChildren(el('strong',{text:r.state==='published'?'Published as creative material.':'Received — awaiting review.'}),el('p',{text:'Receipt: '+r.receipt}),button('Copy receipt',async()=>{try{await navigator.clipboard.writeText(r.receipt);}catch{}}));send.textContent='Received';consent.checked=false;}
       catch(e){reportError(status,e);}finally{send.disabled=false;}
     });
     if(body.value.length>4000||title.value.length>160)status.textContent='Select an excerpt (up to 4000 characters) and a title up to 160; the original remains on your device.';
@@ -58,16 +58,16 @@
     const input=el('textarea',{rows:'3',maxlength:'1200',placeholder:'Leave a marginal note…','aria-label':'Comment'});
     const reuse=el('input',{type:'checkbox'});
     let retry=crypto.randomUUID(),lastText='';
-    const vote=button('Appreciate',async()=>{vote.disabled=true;try{await exchange('vote',{specimen:id});await refresh();}catch(e){reportError(status,e);vote.disabled=false;}});
+    let direction=0;const cast=async(v)=>{up.disabled=down.disabled=true;try{await exchange('vote',{specimen:id,body:direction===v?'clear':v===1?'up':'down'});await refresh();}catch(e){reportError(status,e);}finally{up.disabled=down.disabled=false;}};const up=button('↑ Upvote',()=>cast(1)),down=button('↓ Downvote',()=>cast(-1)),score=el('span',{role:'status'});
     const refresh=async()=>{
-      const data=await exchange('read',{specimen:id});vote.textContent=(data.voted?'Appreciated':'Appreciate')+' · '+data.votes;vote.disabled=data.voted;
+      const data=await exchange('read',{specimen:id});direction=data.direction??(data.voted?1:0);up.textContent='↑ Upvote · '+(data.upvotes??data.votes);down.textContent='↓ Downvote · '+(data.downvotes??0);up.setAttribute('aria-pressed',String(direction===1));down.setAttribute('aria-pressed',String(direction===-1));score.textContent=' Score '+data.votes;
       list.replaceChildren(...(data.comments.length?data.comments.map(c=>el('article',{},
         el('p',{text:c.body}),el('small',{text:new Date(c.created_at).toLocaleDateString()+(c.reuse?' · offered for reuse':'')}),
         button('Report',async()=>{try{await exchange('flag',{specimen:id,receipt:c.id});status.textContent='Report recorded.';}catch(e){reportError(status,e);}}))):[el('p',{text:'No marginalia yet.'})]));
     };
     const send=button('Post marginalia',async()=>{const text=input.value.trim();if(!text)return;if(lastText&&lastText!==text+'|'+reuse.checked)retry=crypto.randomUUID();lastText=text+'|'+reuse.checked;send.disabled=true;
       try{await exchange('comment',{specimen:id,body:text,reuse:reuse.checked,retry});input.value='';reuse.checked=false;retry=crypto.randomUUID();lastText='';status.textContent='Comment recorded.';await refresh();}catch(e){reportError(status,e);}finally{send.disabled=false;}});
-    show(title||'Guestbook',el('p',{class:'mx-note',text:'Appreciations are counted per browser identity; public comments are plain text. Offer a comment for creative reuse only if you choose.'}),vote,list,input,el('label',{class:'mx-check'},reuse,'Offer this as material for future makers'),send,status,button('Refresh',()=>refresh().catch(e=>reportError(status,e))),button('Make something with this',()=>location.href=LAB));
+    show(title||'Guestbook',el('p',{class:'mx-note',text:'Votes are counted per browser identity; click again to clear or switch your vote. Public comments are plain text. Offer a comment for creative reuse only if you choose.'}),el('div',{class:'mx-votes'},up,down,score),list,input,el('label',{class:'mx-check'},reuse,'Offer this as material for future makers'),send,status,button('Refresh',()=>refresh().catch(e=>reportError(status,e))),button('Make something with this',()=>location.href=LAB+'?specimen='+encodeURIComponent(id)));
     try{await refresh();}catch(e){reportError(status,e);}
   }
   let material;
@@ -84,14 +84,14 @@
     for(const a of document.querySelectorAll('a.game')){
       const url=a.href, item=byURL.get(url);
       if(!item)continue;
-      const wrap=el('div',{class:'mx-game'});a.replaceWith(wrap);wrap.append(a,button('Marginalia · vote',()=>guestbook(item.id,item.title)));
+      const wrap=el('div',{class:'mx-game'});a.replaceWith(wrap);wrap.append(a,button('Votes & comments',()=>guestbook(item.id,item.title)));a.addEventListener('click',()=>exchange('launch',{specimen:item.id}).catch(()=>{}));
     }
     const id=new URL(location.href).searchParams.get('specimen');
     if(id){const item=material?.find(x=>x.id===id);if(item)guestbook(id,item.title);}
     document.querySelectorAll('[data-menagerie-submit]').forEach(menu=>menu.addEventListener('click',()=>submit()));
     document.querySelectorAll('[data-menagerie-guestbook]').forEach(menu=>menu.addEventListener('click',()=>chooseGuestbook()));
   }
-  window.MenagerieExchange={submit,guestbook,materials:async()=>{const x=await exchange('material');return x.items;},galleryLink};
+  window.MenagerieExchange={submit,guestbook,metrics:()=>exchange('metrics'),launch:id=>exchange('launch',{specimen:id}),materials:async()=>{const x=await exchange('material');return x.items;},galleryLink};
   document.querySelectorAll('[data-menagerie-new]').forEach(n=>n.addEventListener('click',()=>submit()));
   attachGallery();
 })();
